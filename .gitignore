@@ -1,0 +1,7 @@
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Local harness state, if someone vendors the pack into a project
+.claude/settings.local.json
