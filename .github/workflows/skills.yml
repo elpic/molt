@@ -43,19 +43,24 @@ jobs:
               fail=1
             fi
 
-            if ! grep -qi "rule store" "$dir/SKILL.md"; then
-              echo "::error file=$dir/SKILL.md::does not explain loading rules from the store"
+            if ! grep -qi "harness memory\|memory block\|persistent memory" "$dir/SKILL.md"; then
+              echo "::error file=$dir/SKILL.md::does not explain recall from harness memory"
               fail=1
             fi
 
-            if grep -q "RULES\.md" "$dir/SKILL.md"; then
-              echo "::error file=$dir/SKILL.md::references a local RULES.md; state belongs in the store"
+            if grep -q "molt:[a-z-]*:start" "$dir/SKILL.md" && ! grep -q "molt:[a-z-]*:end" "$dir/SKILL.md"; then
+              echo "::error file=$dir/SKILL.md::unclosed memory block marker"
+              fail=1
+            fi
+
+            if grep -qi "rule store\|molt-state\|gist" "$dir/SKILL.md"; then
+              echo "::error file=$dir/SKILL.md::references an external store; use harness memory"
               fail=1
             fi
           done
 
           if git ls-files 'skills/**/RULES.md' | grep -q .; then
-            echo "::error::committed rule documents found; learned state must live in the store"
+            echo "::error::committed rule documents found; learned state must live in harness memory"
             fail=1
           fi
 
