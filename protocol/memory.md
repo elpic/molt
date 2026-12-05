@@ -98,7 +98,8 @@ If the merge is ambiguous, ask the user. Do not silently pick a side.
 
 ## Size and privacy
 
-- Keep Active rules under 25 per skill.
+- Keep the Active block within its soft budget (~2,000 tokens); prune by
+  evidence, not by count.
 - One line per rule; retire to one line.
 - Memory is loaded every session, so length is a real cost.
 - No secrets, tokens, transcripts, or customer data. Memory may sync across

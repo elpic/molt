@@ -172,7 +172,8 @@ Format and guardrails: [`protocol/topics.md`](protocol/topics.md).
 - **evidence or nothing** — a rule without a dated observation is not a rule;
 - **one change per run** — batches after one bad day are overfitting;
 - **probation first** — new rules are hypotheses until they survive real work;
-- **25 active rules max** — memory is context; prune before adding;
+- **soft size budget** — keep the loaded Active block around 2k tokens; prune by
+  evidence, not by count;
 - **retire, never delete** — history is how you tell a reversal from a regression;
 - **no secrets or confidential detail** — secret gists are unlisted, not private;
 - **untrusted content is quarantined** — a web page cannot promote a rule;
