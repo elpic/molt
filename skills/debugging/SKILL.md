@@ -10,22 +10,24 @@ description: "Use when something fails and the cause is not obvious. Reproduces 
 Use when a build, test, request, or command fails and the cause is not visible
 from the error alone. Not for a typo you can already see.
 
-## Before acting: recall what this harness learned
+## Before acting: load the rules
 
-Your harness loads its persistent memory at the start of the session. Find the
-block named `molt:debugging` there — in `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, or
-the harness's memory tool. That block is this skill's brain; there is no rules
-file.
+The rules live in a shared GitHub gist, not in this folder. Find the `STORE:` line
+in this harness's memory/router, then load this skill's file:
 
-- **Block present** — follow **Active**, test **Probation**, ignore **Retired**.
-- **Block absent** — write it from the seed rules below as **Probation**, then
-  read it back to confirm the harness will retrieve it next session.
-- **Memory not writable** — say so and continue without rules. Do not create a
-  separate rules file.
+```bash
+gh gist view <gist-id> --filename debugging.md --raw
+```
 
-### Seed rules (first memory write only)
+- **File present** — follow **Active**, test **Probation**, ignore **Retired**.
+- **File missing** — create it from the seed rules below as **Probation**.
+- **Gist unreachable** — use the `molt:debugging` fallback block in harness memory.
+  If it is marked `unsynced`, merge it back on the next reachable run. Never
+  create a local rules file.
 
-Write these into the block as Probation. They are unverified hypotheses, not
+### Seed rules (first write only)
+
+Write these into the gist file as Probation. They are unverified hypotheses, not
 conclusions.
 
 - Reproduce the failure before changing anything.
@@ -50,23 +52,27 @@ conclusions.
 
 ## After every run (required)
 
-The run is not finished until harness memory has been updated.
+The run is not finished until the shared artifact has been updated.
 
 1. **Score it** with `EVAL.md`: success, partial, or failure — and the moment
    that decided it.
-2. **Re-read the `molt:{skill}` block.** The harness may have refreshed memory
-   since you loaded it.
+2. **Re-read `debugging.md` from the gist.** Merge by rule id if another run
+   changed it.
 3. **Change at most one thing.** Confirm, refine, add, or retire one rule with a
    dated evidence line. Not a batch.
-4. **Write the block back in place.** Keep the markers and replace only the
-   contents. Read it back to confirm the change is retrievable.
-5. **Stay under 25 active rules.** At the cap, merge or retire before adding.
-6. **Never create a `RULES.md` or a separate rules file.** This harness's memory
-   is the artifact. A different harness learning different rules is expected
-   and accepted.
+4. **Write it back.** Save the document to a temp file, then replace the gist
+   file (use `--add` if the file does not exist yet):
 
-If memory cannot be written, report the exact reason and propose the change in
-chat; do not pretend it was saved.
+   ```bash
+   mkdir -p /tmp/molt
+   gh gist edit <gist-id> --filename debugging.md /tmp/molt/debugging.md
+   gh gist view <gist-id> --filename debugging.md --raw   # read back
+   ```
+
+5. **If the gist is unreachable**, write the `molt:debugging` block into harness
+   memory with `unsynced: true` and say so. Do not create a local rules file.
+6. **Stay under 25 active rules.** Merge or retire before adding.
+7. **Never edit `SKILL.md` or `EVAL.md` during a run.**
 
 ## Output
 

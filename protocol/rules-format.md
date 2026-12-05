@@ -1,36 +1,35 @@
 # Rule format
 
 `molt` rules are plain Markdown so a human, an agent, and a diff viewer all read
-the same thing. They live in a managed block inside the harness's persistent
-memory, not in the skill folder.
+the same thing. The canonical copy is `<skill>.md` in the shared gist; the
+offline fallback is a memory block.
 
 ## Anatomy
 
-The document is a managed block inside the harness's memory file:
+A gist file is dedicated to one skill:
 
 ```markdown
-<!-- molt:debugging:start -->
-### molt: debugging
+# Rules — debugging
 
 updated: 2026-12-05
 
-#### Active
+## Active
 
 - **D1** · 0.9 · Reproduce the failure before changing anything. — confirmed 2026-12-05
 - **D2** · 0.85 · Read the full error before forming a hypothesis. — confirmed 2026-12-04
 
-#### Probation
+## Probation
 
 - **D6** · 0.5 · Try `git bisect` before adding logging — 2026-12-05
 
-#### Retired
+## Retired
 
 - ~~D3~~ — replaced by D6 (2026-11-20)
-<!-- molt:debugging:end -->
 ```
 
-Replace only what is between the markers. The rest of the memory file belongs to
-the user and other skills.
+The offline fallback stores the same content inside a
+`<!-- molt:<skill>:start -->` / `:end` block in harness memory, with
+`unsynced: true`. See [`memory.md`](memory.md).
 
 ## Fields
 
@@ -161,10 +160,10 @@ Retiring a rule:
 
 ## Where the document lives
 
-Inside the harness's persistent memory, as a `molt:<skill>` block: `CLAUDE.md`,
-`AGENTS.md`, `GEMINI.md`, or the memory tool. The harness loads it at the start
-of every session; that is the retrieval guarantee.
+The canonical copy is `<skill>.md` in the shared secret gist. When the gist is
+unreachable, the skill writes the same content to a `molt:<skill>` block in
+harness memory and marks it `unsynced`; the next reachable run merges it back.
 
-There is no `RULES.md` in the skill folder and no external store. Each harness
-has its own block, and divergence between harnesses is accepted. See
-[`memory.md`](memory.md) for the slots and the write procedure.
+There is no `RULES.md` in the skill folder. See
+[`artifact.md`](artifact.md) for the gist contract and
+[`memory.md`](memory.md) for the fallback.
