@@ -1,0 +1,65 @@
+name: Skills
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate skills
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate skill folders
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+
+          for dir in skills/*/; do
+            name=$(basename "$dir")
+
+            for file in SKILL.md EVAL.md; do
+              if [[ ! -f "$dir/$file" ]]; then
+                echo "::error file=$dir::missing $file"
+                fail=1
+              fi
+            done
+
+            for field in name description; do
+              if ! grep -q "^${field}: " "$dir/SKILL.md"; then
+                echo "::error file=$dir/SKILL.md::missing frontmatter field '${field}'"
+                fail=1
+              fi
+            done
+
+            if ! grep -q "^### Seed rules" "$dir/SKILL.md"; then
+              echo "::error file=$dir/SKILL.md::missing '### Seed rules' section"
+              fail=1
+            fi
+
+            if ! grep -qi "rule store" "$dir/SKILL.md"; then
+              echo "::error file=$dir/SKILL.md::does not explain loading rules from the store"
+              fail=1
+            fi
+
+            if grep -q "RULES\.md" "$dir/SKILL.md"; then
+              echo "::error file=$dir/SKILL.md::references a local RULES.md; state belongs in the store"
+              fail=1
+            fi
+          done
+
+          if git ls-files 'skills/**/RULES.md' | grep -q .; then
+            echo "::error::committed rule documents found; learned state must live in the store"
+            fail=1
+          fi
+
+          if (( fail )); then
+            exit 1
+          fi
+          echo "All skill folders look valid."
