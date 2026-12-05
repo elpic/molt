@@ -89,7 +89,7 @@ The run is not finished until the shared artifact has been updated.
 6. **If the gist is unreachable**, write the `molt:planning` block into harness
    memory with `unsynced: true` and say so. Defer topic updates; do not create a
    local rules file.
-7. **Stay under 25 active rules** and **one screen per topic file**. Summarize.
+7. **Keep the Active block within its soft budget** (~2,000 tokens) and each topic file to one screen as a guideline. Prune by evidence, not count.
 8. **Never edit `SKILL.md` or `EVAL.md` during a run.**
 
 ## Output

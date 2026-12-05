@@ -81,11 +81,21 @@ Move it mechanically, not theatrically:
 
 Confidence is not a vote. One good day does not make a rule canonical.
 
-## Caps and pruning
+## Budgets and pruning
 
-**Hard cap: 25 Active rules per skill.**
+There is **no hard count limit**. The real constraint is the context the Active
+block costs when the skill runs. Keep it around **2,000 tokens** — roughly 40
+compact one-line rules — as a soft budget, not a gate.
 
-Prune before you add. A rule is a candidate for retirement when:
+When a skill approaches the budget:
+
+- load only the rules whose `scope` matches the task;
+- move durable subject knowledge into a `topic-*.md` file;
+- retire weak rules before adding new ones;
+- if it still does not fit, the skill is doing too much — split it.
+
+Count is a poor proxy: 50 one-line rules can be cheaper than 10 long ones. Prune
+by evidence, not by number. A rule is a candidate for retirement when:
 
 - it has missed three times and helped fewer;
 - it has not mattered in twenty runs;

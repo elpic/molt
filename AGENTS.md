@@ -45,7 +45,7 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
 - Mark them as unverified in the skill; they enter the gist as Probation.
 - Never present a seed as evidence from real work.
 - Never delete a rule; retire it with a reason.
-- Keep Active rules under 25 per skill.
+- Keep the Active block lean (~2,000 tokens); prune by evidence, not count.
 
 ## Git
 
