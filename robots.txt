@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://elpic.github.io/molt/sitemap.xml
