@@ -1,7 +1,7 @@
 # Install
 
-There is no installer and no external store. Clone once, point your harness at
-the skills, and let it use its own memory.
+There is no installer and no repository for state. Clone once, point your harness
+at the skills, create one secret gist, and put its id in the router.
 
 ```bash
 git clone https://github.com/elpic/molt ~/.molt
@@ -60,47 +60,63 @@ cat ~/.molt/protocol/agents-router.md >> AGENTS.md
 For Cursor, either append the router to `AGENTS.md` or save it as
 `.cursor/rules/molt.mdc` with `alwaysApply: true` prefixed.
 
-Open the router after appending and set the `MEMORY SLOT:` line to the file your
-harness actually loads.
+## 2. Create the shared artifact
 
-## 2. Confirm the memory slot
+One secret gist holds one file per skill:
 
-The skill writes its learned rules into the same file the router lives in. Use a
-slot you know the harness loads:
+```bash
+echo "# molt rules" | gh gist create --desc "molt rules" --filename README.md -
+```
 
-| Harness | Slot |
+Copy the id from the printed URL (the last path segment) into the router's
+`STORE:` line:
+
+```text
+STORE: gist 0123456789abcdef0123456789abcdef
+```
+
+`gh gist create` makes a **secret** gist by default. Secret means unlisted, not
+private: anyone with the URL can read it. Do not put client names, credentials,
+or internal incidents in it.
+
+The first run of each skill adds `<skill>.md` to the gist from its seed rules.
+
+## 3. Set the fallback slot
+
+If GitHub is unreachable, the skill writes a block to the harness's own memory.
+Put that file in `MEMORY SLOT:`:
+
+| Harness | Fallback slot |
 |---|---|
-| Claude Code | `~/.claude/CLAUDE.md` (all projects) or `./CLAUDE.md` |
+| Claude Code | `~/.claude/CLAUDE.md` or `./CLAUDE.md` |
 | OpenCode | `~/.config/opencode/AGENTS.md` or `./AGENTS.md` |
 | Codex | `~/.codex/AGENTS.md` or `./AGENTS.md` |
 | Pi | `./AGENTS.md` or `~/.pi/AGENTS.md` |
 | Gemini CLI | `~/.gemini/GEMINI.md` or `./GEMINI.md` |
 | Cursor | `.cursor/rules/molt.mdc` or `./AGENTS.md` |
 
-Claude Code and OpenCode already have user-level memory files on this machine, so
-there is nothing to create. For Codex, Pi, or Gemini, create the file if it does
-not exist:
-
-```bash
-touch ~/.codex/AGENTS.md   # or ~/.pi/AGENTS.md, ~/.gemini/GEMINI.md
-```
-
-User-level means the skill remembers across every project. Project-level means it
-remembers only in that repo and the rules travel with the code. Pick one per
-harness and stay with it.
-
-Details and the block format: [`protocol/memory.md`](protocol/memory.md).
+Claude.ai is different: an artifact is conversation-scoped and not writable
+through a public API. If Claude.ai has a GitHub connector, use the gist;
+otherwise treat its artifact as a Claude-only fallback.
 
 ## Verifying it loaded
 
 Start a **new session** and ask:
 
-> What does `molt:debugging` remember? Read it from memory and quote the first
-> rule.
+> Read `debugging.md` from the molt gist and quote the first Active rule.
 
-A working install finds the block and quotes a rule. If the block is missing, it
-should offer to seed it from `SKILL.md`. Write a test rule, close the session,
-open a new one, and ask again — that is the persistence check.
+A working install reads the gist (or the fallback block) and quotes a rule. If
+the file is missing, it should offer to seed it.
+
+Then test persistence:
+
+1. add one rule with evidence;
+2. write it back;
+3. close the session;
+4. open a new one and ask for the same rule.
+
+If it is there, the gist is the brain. If the gist was unreachable, the block
+should say `unsynced: true`, and the next reachable run should merge it.
 
 ## Updating the pack
 
@@ -108,7 +124,7 @@ open a new one, and ask again — that is the persistence check.
 cd ~/.molt && git pull
 ```
 
-Learning is untouched because it lives in harness memory, not in this folder.
+The rules are in the gist, so updating the pack never touches them.
 
 ## Moving to another machine
 
@@ -116,8 +132,8 @@ Learning is untouched because it lives in harness memory, not in this folder.
 git clone https://github.com/elpic/molt ~/.molt
 ```
 
-Re-add the symlinks or router, and bring your harness memory with you (dotfiles,
-vendor sync, or a copy). The rules are only as portable as the harness's memory.
+Authenticate `gh`, re-add the symlinks or router, and use the same gist id. The
+rules are already there.
 
 ## Uninstall
 
@@ -126,5 +142,5 @@ rm -rf ~/.molt
 find ~/.claude/skills ~/.config/opencode/skills -maxdepth 1 -type l -delete
 ```
 
-Then remove the `molt:<skill>` blocks and the router block from the memory file.
-Deleting the blocks deletes the learning, which is the point: it lives there.
+Remove the router block from the memory file. Delete the gist separately if you
+want the learning gone.

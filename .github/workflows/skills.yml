@@ -43,24 +43,21 @@ jobs:
               fail=1
             fi
 
-            if ! grep -qi "harness memory\|memory block\|persistent memory" "$dir/SKILL.md"; then
-              echo "::error file=$dir/SKILL.md::does not explain recall from harness memory"
+            if ! grep -q "gh gist view" "$dir/SKILL.md"; then
+              echo "::error file=$dir/SKILL.md::missing gist read command"
               fail=1
             fi
 
-            if grep -q "molt:[a-z-]*:start" "$dir/SKILL.md" && ! grep -q "molt:[a-z-]*:end" "$dir/SKILL.md"; then
-              echo "::error file=$dir/SKILL.md::unclosed memory block marker"
-              fail=1
-            fi
-
-            if grep -qi "rule store\|molt-state\|gist" "$dir/SKILL.md"; then
-              echo "::error file=$dir/SKILL.md::references an external store; use harness memory"
+            if grep -qi "unsynced\|fallback block" "$dir/SKILL.md"; then
+              :
+            else
+              echo "::error file=$dir/SKILL.md::missing offline fallback instructions"
               fail=1
             fi
           done
 
           if git ls-files 'skills/**/RULES.md' | grep -q .; then
-            echo "::error::committed rule documents found; learned state must live in harness memory"
+            echo "::error::committed rule documents found; learned state must live in the gist"
             fail=1
           fi
 

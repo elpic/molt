@@ -1,28 +1,31 @@
 # molt — agent router
 
 <!-- Append this block to AGENTS.md, GEMINI.md, CLAUDE.md, or an always-on Cursor
-     rule. Set the memory slot below to the file the harness actually loads. -->
+     rule. Fill in the STORE id and the fallback memory slot. -->
 
 ## Portable skills
 
 This machine keeps portable skills in `~/.molt/skills/`. Each one is a folder
 with a stable procedure (`SKILL.md`) and an eval rubric (`EVAL.md`).
 
-MEMORY SLOT: `<path this harness loads — e.g. ~/.codex/AGENTS.md or ./AGENTS.md>`
+```text
+STORE: gist <gist-id>
+MEMORY SLOT: <file this harness loads — e.g. ~/.codex/AGENTS.md or ./AGENTS.md>
+```
 
 Before starting a task that matches a skill below:
 
-1. Find the block `molt:<skill>` in this harness's memory. It is loaded
-   automatically; if it is not in context, open the memory slot above or use the
-   memory search tool.
-2. If the block is missing, write it from the skill's **Seed rules** as
-   **Probation**, then read it back to confirm retrieval.
+1. Load `<skill>.md` from the gist:
+   `gh gist view <gist-id> --filename <skill>.md --raw`.
+2. If the file is missing, create it from the skill's **Seed rules** as
+   **Probation**, then read it back.
 3. Obey **Active** rules; treat **Probation** as experiments; ignore **Retired**.
-4. After the task, re-read the block and write back at most one rule change with
-   dated evidence. Keep the `<!-- molt:<skill>:start -->` / `:end` markers.
+4. After the task, re-read the gist file and write back at most one rule change
+   with dated evidence. Read it back to confirm.
 
-Never create a separate rules file. This harness's memory is the artifact.
-Another harness learning different rules is expected.
+If the gist is unreachable, use the `molt:<skill>` block in the memory slot,
+mark it `unsynced: true`, and reconcile on the next reachable run. Never create a
+separate rules file.
 
 | Task | Skill |
 |---|---|

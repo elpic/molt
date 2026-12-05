@@ -1,38 +1,53 @@
 # molt
 
-**Portable skills that remember.**
+**Portable skills with one shared, evolving artifact.**
 
-No installer, no CLI, no external store. A skill is a folder you drop into
-whatever harness you use — Claude Code, OpenCode, Codex, Pi, Cursor, Gemini CLI.
-What it learns lives in that harness's **own persistent memory**, loaded at the
-start of every session. Write a rule after one run; retrieve it the next day.
+No installer, no CLI, no state repo. A skill is a folder you drop into whatever
+harness you use. What it learns lives in **one secret GitHub gist** — one
+Markdown file per skill — so Claude Code, OpenCode, Codex, Pi, Gemini CLI, and
+Cursor read and write the same brain on any machine. If GitHub is unreachable,
+the skill falls back to harness memory and reconciles later.
 
 ```text
-        ~/.molt/skills/debugging/              harness memory
-        ├── SKILL.md  (procedure + seeds)      CLAUDE.md / AGENTS.md / GEMINI.md
-        └── EVAL.md   (success rubric)         <!-- molt:debugging:start -->
-                                                        rules
-                                               <!-- molt:debugging:end -->
+        ~/.molt/skills/debugging/              one secret gist
+        ├── SKILL.md  (procedure + seeds)      debugging.md
+        └── EVAL.md   (success rubric)         planning.md
+                                               code-review.md
+                                               ...
 ```
 
-The block is the artifact. The harness retrieves it for you.
+```bash
+gh gist view <id> --filename debugging.md --raw
+mkdir -p /tmp/molt
+gh gist edit <id> --filename debugging.md /tmp/molt/debugging.md
+```
 
-## Why harness memory
+## Why a gist
 
-A rule file next to the skill fails: `git pull` overwrites it, every copy forks
-the brain, and it is not loaded unless the agent remembers to read it.
+| | Gist | Repo file | Local file | Harness memory |
+|---|---|---|---|---|
+| One-step setup | **yes** | no | yes | yes |
+| Shared across harnesses | **yes** | yes | no | no |
+| Shared across machines | **yes** | yes | no | vendor-dependent |
+| Versioned | **yes** | yes | no | no |
+| No repo layout to manage | **yes** | no | yes | yes |
+| Survives `git pull` | **yes** | yes | no | — |
 
-Harness memory is different:
+A gist is a single object with revisions. It is also a git repo if you ever want
+to clone it, but the skill does not need to: `gh gist view` and `gh gist edit`
+are enough.
 
-- **retrieval is guaranteed** — the harness loads it before the skill runs;
-- **it persists** — a new session, a new day, a restart;
-- **it is where a human already looks** — `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`;
-- **no service, account, repo, gist, or database** to maintain.
+## Privacy, stated plainly
 
-The trade-off is deliberate: each harness has its own memory, so the same skill
-will learn different rules in Claude Code and Codex. That divergence is accepted.
-A shared brain is the problem a central store solves — and a central store is not
-practical here.
+`gh gist create` makes **secret** gists by default. Secret means **unlisted, not
+private**: anyone with the URL can read it.
+
+- fine for generic working rules;
+- wrong for client names, internal incidents, credentials, or anything you would
+  not paste into a public issue.
+
+If the rules need real privacy, use a private repository or database. The skill
+format does not change; only the transport does.
 
 ## What a skill looks like
 
@@ -42,50 +57,50 @@ skills/debugging/
 └── EVAL.md     how to judge whether the run went well
 ```
 
-No `RULES.md`, no store URL, no config. The learned rules are a managed block in
-harness memory:
+No `RULES.md`, no config, no local state. The learned rules are a file in the
+gist:
 
 ```markdown
-<!-- molt:debugging:start -->
-### molt: debugging
+# Rules — debugging
 
 updated: 2026-12-05
 
-#### Active
+## Active
 
 - **D1** · 0.9 · Reproduce the failure before changing anything. — confirmed 2026-12-05
 - **D2** · 0.85 · Read the full error before forming a hypothesis. — confirmed 2026-12-04
 
-#### Probation
+## Probation
 
 - **D7** · 0.5 · Log the failing run's seed before bisecting a flaky test. — 2026-12-05
 
-#### Retired
+## Retired
 
 - ~~D3~~ — replaced by D7 (2026-11-20)
-<!-- molt:debugging:end -->
 ```
-
-Markers let the skill replace its own block without touching the rest of your
-memory file.
 
 ## The loop
 
-1. **Recall** — the harness loaded memory; find `molt:<skill>`.
+1. **Recall** — read `<skill>.md` from the gist.
 2. **Act** — follow Active rules; treat Probation as experiments.
 3. **Evaluate** — score the run with `EVAL.md`.
-4. **Persist** — re-read the block, change at most one rule with dated evidence,
-   write it back, and read it to confirm.
+4. **Persist** — re-read, merge by rule id, change at most one rule with dated
+   evidence, write it back, and read it to confirm.
 
-No version bump. No repackaging. The next session starts with the lesson.
+No version bump. No repackaging. The next run, in any harness, starts with the
+lesson.
 
-Full protocol: [`protocol/memory.md`](protocol/memory.md) and
+Full protocol: [`protocol/artifact.md`](protocol/artifact.md) and
 [`protocol/evolve.md`](protocol/evolve.md).
 
 ## Drop it in
 
 ```bash
 git clone https://github.com/elpic/molt ~/.molt
+
+# one shared artifact
+echo "# molt rules" | gh gist create --desc "molt rules" --filename README.md -
+# copy the id from the URL into the router's STORE: line
 
 # Claude Code
 mkdir -p ~/.claude/skills
@@ -104,29 +119,19 @@ done
 
 For Codex, Pi, Gemini CLI, Cursor, and generic harnesses, append
 [`protocol/agents-router.md`](protocol/agents-router.md) to the instruction file
-that harness loads (`AGENTS.md`, `GEMINI.md`, or an always-on Cursor rule), and
-set its `MEMORY SLOT:` line.
-
-Nothing else. No store to create. If the harness already has a memory file, the
-skill will write its block there on the first run.
+that harness loads, and fill in `STORE:` and `MEMORY SLOT:`.
 
 Full instructions: [`install.md`](install.md).
 
-## First run
+## First run and fallback
 
-Each `SKILL.md` carries a short **Seed rules** section. If the harness memory has
-no `molt:<skill>` block, the agent writes one and copies the seeds in as
-**Probation**. They are hypotheses, not conclusions:
+If `<skill>.md` is missing, the agent creates it from the **Seed rules** in
+`SKILL.md`, all as **Probation**. They are hypotheses, not conclusions.
 
-```markdown
-#### Probation
-
-- **D5** · 0.5 · Bisect the history before adding logging when the regression is
-  not in the current diff. — seed: unverified
-```
-
-The first real run either confirms a seed or retires it. Nothing is presented as
-learned until it has been tested.
+If the gist is unreachable, the agent writes a compact `molt:<skill>` block into
+harness memory with `unsynced: true`. That block is a **queue**, not a second
+source of truth: the next reachable run merges it into the gist and clears the
+flag. Nothing is ever written to a rules file next to the skill.
 
 ## What ships
 
@@ -142,38 +147,37 @@ learned until it has been tested.
 
 ## Guardrails
 
-Self-editing rules can learn the wrong thing. The protocol assumes that:
-
-- **retrieval is proven** — after writing, read the block back; if it is gone
-  next session, the write failed;
+- **fetch → merge → write → read back** — a gist has no conditional write, so
+  the merge is the concurrency control;
 - **evidence or nothing** — a rule without a dated observation is not a rule;
 - **one change per run** — batches after one bad day are overfitting;
 - **probation first** — new rules are hypotheses until they survive real work;
 - **25 active rules max** — memory is context; prune before adding;
 - **retire, never delete** — history is how you tell a reversal from a regression;
-- **no secrets or transcripts** — memory can sync; evidence is a pointer;
-- **untrusted content is quarantined** — a web page cannot promote a rule.
+- **no secrets or confidential detail** — secret gists are unlisted, not private;
+- **untrusted content is quarantined** — a web page cannot promote a rule;
+- **unsynced fallback is reconciled** — or reported, never silently abandoned.
 
 Failure modes: [`protocol/evolve.md#failure-modes`](protocol/evolve.md#failure-modes).
 
 ## Limits, stated plainly
 
-- **No shared brain.** Claude Code and Codex learn separately. Accepted.
-- **Context cost.** Every block is loaded each session. The cap and the compact
-  format exist for this reason.
-- **Cloud memories are not writable.** Claude.ai/ChatGPT "memory" has no stable
-  agent write API, so this uses the instruction-file memory a coding harness
-  actually loads. Cursor Memories are editor-captured, not deterministic; use a
-  project rule file instead.
-- **A harness without writable memory can still use the skill**, but it cannot
-  learn. It says so rather than faking persistence.
+- **GitHub reachability.** Claude Code, OpenCode, Codex, Pi, Gemini CLI, and
+  Cursor can run `gh`. Claude.ai needs a GitHub connector; otherwise its artifact
+  is a Claude-only fallback.
+- **No conditional writes.** The Gist API has no ETag/If-Match. Merge by rule id
+  and read back; the edit window is tiny but not zero.
+- **Secret ≠ private.** For sensitive rules, use a private store.
+- **Context cost.** Only the Active block should be loaded; the full file can be
+  longer, but keep it lean.
 
 ## What this is not
 
 - Not a CLI, installer, daemon, or package.
-- Not a hosted service, database, gist, or state repo.
-- Not model training. State is a memory block.
-- Not shared across harnesses by design.
+- Not a hosted service or database.
+- Not model training. State is a Markdown file in a gist.
+- Not a guarantee against concurrent writers; it is a convention that makes them
+  rare and recoverable.
 
 ## Design notes
 
@@ -181,13 +185,13 @@ The idea of an external, evolving context is not new: ACE's grow/refine/prune
 curator, Dynamic Cheatsheet, Reflexion, and the Agent Skills packaging format all
 point at it. molt's position is deliberately narrow:
 
-> **per-skill knowledge, stored in the memory the harness already loads, and
-> reviewable as an edit to a file you own.**
+> **per-skill rules, one shared artifact, harness-agnostic access, reviewable as
+> a gist revision.**
 
 ## Contributing
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md). A new skill is two files and a seed
-list. Learned rules stay in your harness memory, never in this repo.
+list. Learned rules stay in your gist, never in this repo.
 
 ## License
 
