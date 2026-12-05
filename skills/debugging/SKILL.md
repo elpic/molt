@@ -10,20 +10,35 @@ description: "Use when something fails and the cause is not obvious. Reproduces 
 Use when a build, test, request, or command fails and the cause is not visible
 from the error alone. Not for a typo you can already see.
 
-## Before acting: load the rules
+## Before acting: load the rules and the topic knowledge
 
-The rules live in a shared GitHub gist, not in this folder. Find the `STORE:` line
-in this harness's memory/router, then load this skill's file:
+The rules live in the shared gist, not in this folder. Find the `STORE:` line in
+this harness's memory/router.
 
-```bash
-gh gist view <gist-id> --filename debugging.md --raw
-```
+1. Load this skill's rules:
 
-- **File present** — follow **Active**, test **Probation**, ignore **Retired**.
-- **File missing** — create it from the seed rules below as **Probation**.
-- **Gist unreachable** — use the `molt:debugging` fallback block in harness memory.
-  If it is marked `unsynced`, merge it back on the next reachable run. Never
-  create a local rules file.
+   ```bash
+   gh gist view <gist-id> --filename debugging.md --raw
+   ```
+
+2. Read the topic index and load the `topic-*.md` files the task touches:
+
+   ```bash
+   gh gist view <gist-id> --filename index.md --raw
+   ```
+
+3. If a central topic is missing or thin, research it before acting: 1–3 primary
+   sources, then write `topic-<slug>.md` with sources, dates, confidence, and
+   `review_after`. Add it to `index.md`. Mark unverified claims as hypotheses.
+4. Apply the rules and the practices, and run the topic's **fit check**. If a
+   pattern does not fit the codebase or scale, say why instead of forcing it.
+
+- **Skill file present** — follow **Active**, test **Probation**, ignore
+  **Retired**.
+- **Skill file missing** — create it from the seed rules below as **Probation**.
+- **Gist unreachable** — use the `molt:debugging` fallback block in harness memory,
+  mark it `unsynced: true`, and defer topic learning. Never create a local rules
+  file.
 
 ### Seed rules (first write only)
 
@@ -56,12 +71,14 @@ The run is not finished until the shared artifact has been updated.
 
 1. **Score it** with `EVAL.md`: success, partial, or failure — and the moment
    that decided it.
-2. **Re-read `debugging.md` from the gist.** Merge by rule id if another run
-   changed it.
-3. **Change at most one thing.** Confirm, refine, add, or retire one rule with a
-   dated evidence line. Not a batch.
-4. **Write it back.** Save the document to a temp file, then replace the gist
-   file (use `--add` if the file does not exist yet):
+2. **Re-read `debugging.md` and every `topic-*.md` you touched.** Merge by rule id
+   if another run changed them.
+3. **Skill rule:** change at most one rule with a dated evidence line.
+4. **Topic knowledge:** if the task taught or corrected something durable, make
+   one change to one topic file with a source and access date. If nothing new
+   was learned, say "no topic update" and change nothing. Do not invent best
+   practices.
+5. **Write back.** Save the changed documents to `/tmp/molt/`, then:
 
    ```bash
    mkdir -p /tmp/molt
@@ -69,10 +86,11 @@ The run is not finished until the shared artifact has been updated.
    gh gist view <gist-id> --filename debugging.md --raw   # read back
    ```
 
-5. **If the gist is unreachable**, write the `molt:debugging` block into harness
-   memory with `unsynced: true` and say so. Do not create a local rules file.
-6. **Stay under 25 active rules.** Merge or retire before adding.
-7. **Never edit `SKILL.md` or `EVAL.md` during a run.**
+6. **If the gist is unreachable**, write the `molt:debugging` block into harness
+   memory with `unsynced: true` and say so. Defer topic updates; do not create a
+   local rules file.
+7. **Stay under 25 active rules** and **one screen per topic file**. Summarize.
+8. **Never edit `SKILL.md` or `EVAL.md` during a run.**
 
 ## Output
 

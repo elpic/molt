@@ -7,17 +7,29 @@ state branch, no file next to the skill.
 ```text
 gist <id>/
 ├── README.md
-├── planning.md
+├── index.md                        # topic index
+├── planning.md                     # skill rules
 ├── debugging.md
 ├── code-review.md
 ├── writing-edit.md
 ├── research-brief.md
-└── commit-hygiene.md
+├── commit-hygiene.md
+├── topic-hexagonal-architecture.md # domain knowledge
+└── topic-<slug>.md
 ```
 
 The skill reads its file before acting and writes one evidence-backed change
-after the run. Because the gist is remote, the same brain is available to Claude
-Code, OpenCode, Codex, Pi, Gemini CLI, and Cursor on any machine.
+after the run. Topic files hold what the system has learned about the *subject*
+(architecture, testing, security, a domain), indexed by `index.md`. Because the
+gist is remote, the same brain is available to Claude Code, OpenCode, Codex, Pi,
+Gemini CLI, and Cursor on any machine.
+
+Two kinds of files, one namespace:
+
+| File | Holds | Indexed |
+|---|---|---|
+| `<skill>.md` | procedural rules for a skill | no |
+| `topic-<slug>.md` | sourced domain knowledge | yes, in `index.md` |
 
 ## Why a gist
 
@@ -48,10 +60,13 @@ database instead. The skill format is the same; only the transport changes.
 
 ## Setup
 
-Create the gist once:
+Create the gist once, with a README and an empty topic index:
 
 ```bash
-echo "# molt rules" | gh gist create --desc "molt rules" --filename README.md -
+mkdir -p /tmp/molt
+printf '# molt rules\n' > /tmp/molt/README.md
+printf '# Topic index\n\n| Topic | File | Confidence | Updated | Review after |\n|---|---|---|---|---|\n' > /tmp/molt/index.md
+gh gist create --desc "molt rules" /tmp/molt/README.md /tmp/molt/index.md
 ```
 
 It prints the gist URL. Copy the id (the part after the last `/`) into the
@@ -62,7 +77,8 @@ STORE: gist 0123456789abcdef0123456789abcdef
 ```
 
 Then symlink the skills and start a session. On the first run for a skill, the
-agent adds `<skill>.md` to the gist from the seed rules.
+agent adds `<skill>.md` to the gist from the seed rules. Topic files are added
+when a task needs knowledge that is not there yet.
 
 If you do not have a gist id yet, the skill should offer to create one instead of
 guessing.
@@ -71,10 +87,14 @@ guessing.
 
 ```bash
 gh gist view <id> --filename debugging.md --raw
+gh gist view <id> --filename index.md --raw     # topic index
 ```
 
-If the file is missing, that is a first run: seed it. If the command fails
-because GitHub is unreachable, use the fallback (below).
+Load the skill file, then the `topic-*.md` files the task touches. Topic format
+and the learning protocol: [`topics.md`](topics.md).
+
+If a skill file or the index is missing, that is a first run: create it. If the
+command fails because GitHub is unreachable, use the fallback (below).
 
 ## Writing
 
@@ -91,6 +111,8 @@ First time, add it instead:
 ```bash
 gh gist edit <id> --add /tmp/molt/debugging.md
 ```
+
+Topic files and `index.md` are written the same way.
 
 Then read it back:
 
@@ -155,7 +177,11 @@ If `<skill>.md` does not exist in the gist:
 - add the file to the gist;
 - tell the user the gist now holds the skill's rules.
 
-The first real run confirms or retires the seeds.
+If `index.md` does not exist, create it with the table header before adding a
+topic.
+
+The first real run confirms or retires the seeds. Topic knowledge is created on
+demand, with sources — see [`topics.md`](topics.md).
 
 ## Failure modes
 
@@ -164,6 +190,8 @@ The first real run confirms or retires the seeds.
 | Gist unreachable | write to harness memory with `unsynced: true`; report it |
 | No gist id configured | offer to create one; do not invent a store |
 | File missing | seed it from `SKILL.md` |
+| Topic missing | research 1–3 primary sources, write `topic-<slug>.md`, update `index.md` |
+| Topic contradicts a source | record the conflict, lower confidence, do not silently rewrite |
 | Write did not persist | report; retry; do not pretend |
 | Concurrent write | merge by rule id, keep evidence, write again |
 | Sensitive content | it does not belong in a secret gist; stop and ask |

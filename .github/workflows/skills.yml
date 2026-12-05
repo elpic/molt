@@ -48,10 +48,23 @@ jobs:
               fail=1
             fi
 
-            if grep -qi "unsynced\|fallback block" "$dir/SKILL.md"; then
-              :
-            else
+            if ! grep -qi "unsynced\|fallback block" "$dir/SKILL.md"; then
               echo "::error file=$dir/SKILL.md::missing offline fallback instructions"
+              fail=1
+            fi
+
+            if ! grep -q "index.md" "$dir/SKILL.md"; then
+              echo "::error file=$dir/SKILL.md::missing topic index step"
+              fail=1
+            fi
+
+            if ! grep -Eq "topic-\*\.md|topic-<slug>" "$dir/SKILL.md"; then
+              echo "::error file=$dir/SKILL.md::missing topic knowledge step"
+              fail=1
+            fi
+
+            if ! grep -qi "fit check" "$dir/SKILL.md"; then
+              echo "::error file=$dir/SKILL.md::missing topic fit check"
               fail=1
             fi
           done

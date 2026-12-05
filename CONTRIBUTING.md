@@ -31,6 +31,22 @@ Seeds ship in `SKILL.md`; rules live in the gist.
 
 Changing a rule in your gist needs no PR here.
 
+## Topic knowledge
+
+The system also learns the **subject**: architecture, testing, security, a
+domain. Those files live in the gist too (`topic-<slug>.md`, indexed by
+`index.md`) and are written at runtime, not shipped here.
+
+If you contribute a skill, make sure its inlined loop keeps the topic steps:
+
+- read `index.md` and load the topics the task touches;
+- research a missing central topic before acting;
+- run the topic's **fit check** and say why when a pattern does not fit;
+- update one topic after the run only if something durable was learned.
+
+Do not add topic files to this repo. Format and guardrails:
+[`protocol/topics.md`](protocol/topics.md).
+
 ## Changing the protocol
 
 `protocol/` is the source of truth for the artifact, the loop, the format, the
@@ -58,13 +74,15 @@ There is no test runner by design. Verify by using the skill:
 2. Give it a real task that matches the skill.
 3. Confirm it read the gist file, wrote one change, and read it back.
 4. Start a **new session** and confirm it retrieves the change.
-5. Simulate an outage (unset `GH_TOKEN` or use a bad id) and confirm the
+5. Give it a task that needs domain knowledge and confirm it loads a topic,
+   runs the fit check, and updates at most one topic file with a source.
+6. Simulate an outage (unset `GH_TOKEN` or use a bad id) and confirm the
    `unsynced` fallback is written and later reconciled.
-6. Check that `git status` shows **no** rules file in the pack.
+7. Check that `git status` shows **no** rules or topic file in the pack.
 
 CI checks structure only: every skill folder has `SKILL.md` and `EVAL.md`, valid
-frontmatter, a seed section, gist instructions, and no committed rule file.
-Behavior and persistence are tested by use.
+frontmatter, a seed section, gist and topic instructions, and no committed rule
+file. Behavior, topic learning, and persistence are tested by use.
 
 ## Commit messages
 
