@@ -15,6 +15,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check install script
+        shell: bash
+        run: |
+          bash -n install.sh
+          ./install.sh --help >/dev/null
+          HOME=$(mktemp -d) ./install.sh --dry-run --no-store --no-config >/dev/null
+
       - name: Validate skill folders
         shell: bash
         run: |
