@@ -95,6 +95,27 @@ Full protocol: [`protocol/artifact.md`](protocol/artifact.md) and
 
 ## Drop it in
 
+One command for Claude Code and OpenCode:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/elpic/molt/main/install.sh | bash
+```
+
+It clones into `~/.molt`, symlinks the skills into both harnesses, creates a
+secret gist if `gh` is authenticated, and writes the `STORE:` pointer into
+`~/.claude/CLAUDE.md` and `~/.config/opencode/AGENTS.md`. Idempotent.
+
+```bash
+# reuse an existing gist
+curl -fsSL .../install.sh | bash -s -- --store <gist-id>
+# skills only, no store yet
+curl -fsSL .../install.sh | bash -s -- --no-store
+# see what it would do
+curl -fsSL .../install.sh | bash -s -- --dry-run
+```
+
+Manual setup for any harness:
+
 ```bash
 git clone https://github.com/elpic/molt ~/.molt
 

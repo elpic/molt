@@ -1,0 +1,215 @@
+#!/usr/bin/env bash
+# molt installer: clone the pack, link the skills, create the shared gist,
+# and record the STORE pointer in harness memory. Idempotent.
+#
+#   curl -fsSL https://raw.githubusercontent.com/elpic/molt/main/install.sh | bash
+#
+# Flags:
+#   --store <gist-id>   use an existing gist instead of creating one
+#   --no-store          install skills only, do not create a gist
+#   --no-claude         skip Claude Code
+#   --no-opencode       skip OpenCode
+#   --no-config         do not write the STORE pointer into memory files
+#   --dir <path>        install directory (default: ~/.molt)
+#   --dry-run           print actions, change nothing
+#   -h, --help          show this help
+
+set -euo pipefail
+shopt -s nullglob
+
+REPO_URL="https://github.com/elpic/molt.git"
+MOLT_DIR="${MOLT_DIR:-$HOME/.molt}"
+CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+OPENCODE_DIR="${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}"
+
+INSTALL_CLAUDE=1
+INSTALL_OPENCODE=1
+CREATE_STORE=1
+WRITE_CONFIG=1
+DRY_RUN=0
+STORE_ID="${MOLT_STORE:-}"
+
+usage() {
+  cat <<'EOF'
+molt installer: clone the pack, link the skills, create the shared gist,
+and record the STORE pointer in harness memory. Idempotent.
+
+  curl -fsSL https://raw.githubusercontent.com/elpic/molt/main/install.sh | bash
+
+Flags:
+  --store <gist-id>   use an existing gist instead of creating one
+  --no-store          install skills only, do not create a gist
+  --no-claude         skip Claude Code
+  --no-opencode       skip OpenCode
+  --no-config         do not write the STORE pointer into memory files
+  --dir <path>        install directory (default: ~/.molt)
+  --dry-run           print actions, change nothing
+  -h, --help          show this help
+EOF
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --store) STORE_ID="${2:?--store needs a gist id}"; shift 2 ;;
+    --no-store) CREATE_STORE=0; shift ;;
+    --no-claude) INSTALL_CLAUDE=0; shift ;;
+    --no-opencode) INSTALL_OPENCODE=0; shift ;;
+    --no-config) WRITE_CONFIG=0; shift ;;
+    --dir) MOLT_DIR="${2:?--dir needs a path}"; shift 2 ;;
+    --dry-run) DRY_RUN=1; shift ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "molt: unknown option: $1" >&2; usage >&2; exit 1 ;;
+  esac
+done
+
+# Accept a full gist URL as well as a bare id.
+STORE_ID="${STORE_ID##*/}"
+
+say() { printf '%s\n' "$*"; }
+run() {
+  if [ "$DRY_RUN" = 1 ]; then
+    say "  would: $*"
+  else
+    "$@"
+  fi
+}
+
+check_prereqs() {
+  command -v git >/dev/null 2>&1 || { echo "molt: git is required" >&2; exit 1; }
+}
+
+clone_or_update() {
+  if [ -d "$MOLT_DIR/.git" ]; then
+    say "==> updating $MOLT_DIR"
+    run git -C "$MOLT_DIR" pull --ff-only
+  else
+    say "==> cloning into $MOLT_DIR"
+    run git clone --depth 1 "$REPO_URL" "$MOLT_DIR"
+  fi
+}
+
+link_skills() {
+  local dest="$1" label="$2"
+  say "==> linking skills for $label ($dest)"
+
+  [ -d "$MOLT_DIR/skills" ] || { [ "$DRY_RUN" = 1 ] || { echo "molt: $MOLT_DIR/skills missing" >&2; exit 1; }; }
+
+  run mkdir -p "$dest"
+  for dir in "$MOLT_DIR"/skills/*/; do
+    local name
+    name=$(basename "$dir")
+    [ "$name" = "_template" ] && continue
+    run ln -sfn "${dir%/}" "$dest/$name"
+  done
+
+  # Remove links that point into this install but whose skill was deleted.
+  for link in "$dest"/*; do
+    [ -L "$link" ] || continue
+    case "$(readlink "$link")" in
+      "$MOLT_DIR"/skills/*)
+        if [ ! -e "$link" ]; then
+          run rm -f "$link"
+        fi
+        ;;
+    esac
+  done
+}
+
+create_store() {
+  [ -n "$STORE_ID" ] && return 0
+  [ "$CREATE_STORE" = 1 ] || return 0
+
+  if ! command -v gh >/dev/null 2>&1; then
+    say "==> gh not found; skipping store creation (use --store <gist-id>)"
+    return 0
+  fi
+  if ! gh auth status >/dev/null 2>&1; then
+    say "==> gh is not authenticated; skipping store creation (use --store <gist-id>)"
+    return 0
+  fi
+
+  say "==> creating a secret gist for the rules"
+  if [ "$DRY_RUN" = 1 ]; then
+    STORE_ID="<new-gist-id>"
+    say "  would: create gist with README.md and index.md"
+    return 0
+  fi
+
+  local work url
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  printf '# molt rules\n' > "$work/README.md"
+  {
+    printf '# Topic index\n\n'
+    printf '| Topic | File | Confidence | Updated | Review after |\n'
+    printf '|---|---|---|---|---|\n'
+  } > "$work/index.md"
+
+  url=$(gh gist create --desc "molt rules" "$work/README.md" "$work/index.md")
+  STORE_ID="${url##*/}"
+  say "    $url"
+}
+
+write_config() {
+  local file="$1" slot="$2"
+  local tmp
+  tmp=$(mktemp)
+  if [ -f "$file" ]; then
+    sed '/<!-- molt:config:start -->/,/<!-- molt:config:end -->/d' "$file" > "$tmp"
+  fi
+
+  cat >> "$tmp" <<EOF
+
+<!-- molt:config:start -->
+## molt
+
+STORE: gist $STORE_ID
+MEMORY SLOT: $file
+
+Portable skills live in $MOLT_DIR/skills. Before a matching task, load
+\`<skill>.md\` from the gist, follow the procedure, and update the gist afterwards.
+See $MOLT_DIR/protocol/ for the loop, topic knowledge, and fallback rules.
+Never create a local rules file.
+<!-- molt:config:end -->
+EOF
+
+  run mkdir -p "$(dirname "$file")"
+  if [ "$DRY_RUN" = 1 ]; then
+    say "  would: write STORE block to $file ($slot)"
+  else
+    mv "$tmp" "$file"
+    say "    $file"
+  fi
+}
+
+main() {
+  check_prereqs
+  clone_or_update
+  create_store
+
+  if [ "$INSTALL_CLAUDE" = 1 ]; then
+    link_skills "$CLAUDE_DIR/skills" "Claude Code"
+  fi
+  if [ "$INSTALL_OPENCODE" = 1 ]; then
+    link_skills "$OPENCODE_DIR/skills" "OpenCode"
+  fi
+
+  if [ "$WRITE_CONFIG" = 1 ]; then
+    if [ -z "$STORE_ID" ]; then
+      say "==> no store configured; skills installed but learning is off"
+      say "    create a gist and re-run with --store <gist-id>"
+    else
+      say "==> recording the store pointer"
+      [ "$INSTALL_CLAUDE" = 1 ] && write_config "$CLAUDE_DIR/CLAUDE.md" "Claude Code"
+      [ "$INSTALL_OPENCODE" = 1 ] && write_config "$OPENCODE_DIR/AGENTS.md" "OpenCode"
+    fi
+  fi
+
+  say ""
+  say "Done."
+  [ -d "$MOLT_DIR" ] && say "Pack:  $MOLT_DIR"
+  [ -n "$STORE_ID" ] && say "Store: gist $STORE_ID"
+  say "Next:  start a new session and ask what \`molt:debugging\` remembers."
+}
+
+main

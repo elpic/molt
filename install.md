@@ -1,7 +1,35 @@
 # Install
 
-There is no installer and no repository for state. Clone once, point your harness
-at the skills, create one secret gist, and put its id in the router.
+## One command
+
+For Claude Code and OpenCode:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/elpic/molt/main/install.sh | bash
+```
+
+It clones into `~/.molt`, symlinks the skills into both harnesses, creates a
+secret gist if `gh` is authenticated, and writes the `STORE:` pointer into
+`~/.claude/CLAUDE.md` and `~/.config/opencode/AGENTS.md`.
+
+```bash
+# reuse an existing gist (id or URL)
+curl -fsSL .../install.sh | bash -s -- --store <gist-id>
+# skills only, configure the store later
+curl -fsSL .../install.sh | bash -s -- --no-store
+# preview
+curl -fsSL .../install.sh | bash -s -- --dry-run
+# one harness only
+curl -fsSL .../install.sh | bash -s -- --no-opencode
+```
+
+The script is idempotent: re-running pulls the pack and updates the config block
+in place. It never writes a rules file.
+
+## Manual setup
+
+There is no installer beyond the bootstrap; the skills are files. Clone once and
+point your harness at them.
 
 ```bash
 git clone https://github.com/elpic/molt ~/.molt
