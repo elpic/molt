@@ -1,0 +1,23 @@
+# GitHub Pages configuration.
+# The site is a single static page plus the installer script.
+title: molt
+description: Portable agent skills with one shared, evolving rule gist.
+
+# Do not publish the pack as web pages; only index.html and install.sh are served.
+exclude:
+  - skills
+  - protocol
+  - journal
+  - AGENTS.md
+  - CLAUDE.md
+  - CONTRIBUTING.md
+  - README.md
+  - LICENSE
+  - install.md
+  - .github
+  - .gitignore
+  - .editorconfig
+
+# Keep extensionless behavior predictable.
+include:
+  - install.sh
