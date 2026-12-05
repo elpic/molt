@@ -1,38 +1,36 @@
 # Rule format
 
-`molt` rule documents are plain Markdown so a human, an agent, and a diff viewer
-all read the same thing. The document lives in the [rule store](rule-store.md),
-not in the skill folder.
+`molt` rules are plain Markdown so a human, an agent, and a diff viewer all read
+the same thing. They live in a managed block inside the harness's persistent
+memory, not in the skill folder.
 
 ## Anatomy
 
+The document is a managed block inside the harness's memory file:
+
 ```markdown
-# Rules — debugging
+<!-- molt:debugging:start -->
+### molt: debugging
 
 updated: 2026-12-05
-revision: 14
 
-Follow **Active**. Test **Probation**, then promote or retire it. Never follow
-**Retired** — it is kept for history.
+#### Active
 
-## Active
+- **D1** · 0.9 · Reproduce the failure before changing anything. — confirmed 2026-12-05
+- **D2** · 0.85 · Read the full error before forming a hypothesis. — confirmed 2026-12-04
 
-- **D1** · 0.9 · Reproduce the failure before changing anything.
-  - 2026-10-14 · a "fix" without a failing case turned out to be unrelated.
-  - 2026-11-02 · confirmed on three separate incidents.
+#### Probation
 
-## Probation
+- **D6** · 0.5 · Try `git bisect` before adding logging — 2026-12-05
 
-- **D6** · 0.5 · Try `git bisect` before adding logging when the regression is
-  older than the last commit.
-  - 2026-12-05 · one incident; worked, but the history was unusually clean.
+#### Retired
 
-## Retired
-
-- ~~D3~~ · retired 2026-11-20 · "always add defensive logging" made the diff
-  unreadable and hid the real cause.
-  - replaced by D6.
+- ~~D3~~ — replaced by D6 (2026-11-20)
+<!-- molt:debugging:end -->
 ```
+
+Replace only what is between the markers. The rest of the memory file belongs to
+the user and other skills.
 
 ## Fields
 
@@ -163,10 +161,10 @@ Retiring a rule:
 
 ## Where the document lives
 
-In the rule store, keyed by the skill slug. That can be a private GitHub repo
-(`rules/<skill>.md`), a Notion page, an MCP memory entry, or another artifact the
-harness can read and write.
+Inside the harness's persistent memory, as a `molt:<skill>` block: `CLAUDE.md`,
+`AGENTS.md`, `GEMINI.md`, or the memory tool. The harness loads it at the start
+of every session; that is the retrieval guarantee.
 
-The pack is read-only. There is no `RULES.md` in a skill folder, and a local copy
-is never canonical. See [`rule-store.md`](rule-store.md) for the contract and
-[`../store/README.md`](../store/README.md) for bindings.
+There is no `RULES.md` in the skill folder and no external store. Each harness
+has its own block, and divergence between harnesses is accepted. See
+[`memory.md`](memory.md) for the slots and the write procedure.

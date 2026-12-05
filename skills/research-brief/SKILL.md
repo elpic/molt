@@ -10,22 +10,23 @@ description: "Use when asked for research, a comparison, or a briefing. Produces
 Use when the user wants to understand a topic, compare options, or make a
 decision from sources. Not for a quick fact you already know.
 
-## Before acting: load the rules
+## Before acting: recall what this harness learned
 
-This skill's knowledge lives in the **rule store**, not in this folder. Open the
-document keyed `research-brief` (the default binding is `rules/research-brief.md` in a private
-`molt-state` repo; see `protocol/rule-store.md`).
+Your harness loads its persistent memory at the start of the session. Find the
+block named `molt:research-brief` there — in `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, or
+the harness's memory tool. That block is this skill's brain; there is no rules
+file.
 
-- **Document exists** — follow **Active**, test **Probation**, ignore **Retired**.
-- **Document missing** — create it from the seed rules below, all as
-  **Probation**, and tell the user where you stored it.
-- **No writable store** — say so and continue without rules. Never write the
-  rules into a local file.
+- **Block present** — follow **Active**, test **Probation**, ignore **Retired**.
+- **Block absent** — write it from the seed rules below as **Probation**, then
+  read it back to confirm the harness will retrieve it next session.
+- **Memory not writable** — say so and continue without rules. Do not create a
+  separate rules file.
 
-### Seed rules (first run only)
+### Seed rules (first memory write only)
 
-Copy these into an empty store document as Probation. They are unverified
-hypotheses, not conclusions.
+Write these into the block as Probation. They are unverified hypotheses, not
+conclusions.
 
 - Every factual claim has a source and an access date.
 - Separate what the sources say from what you infer; label inference.
@@ -46,21 +47,22 @@ hypotheses, not conclusions.
 
 ## After every run (required)
 
-The run is not finished until the rule store has been considered.
+The run is not finished until harness memory has been updated.
 
 1. **Score it** with `EVAL.md`: success, partial, or failure — and the moment
    that decided it.
-2. **Re-read the document.** Another harness may have changed it since you
-   loaded it.
+2. **Re-read the `molt:{skill}` block.** The harness may have refreshed memory
+   since you loaded it.
 3. **Change at most one thing.** Confirm, refine, add, or retire one rule with a
    dated evidence line. Not a batch.
-4. **Write it back to the store** and update `updated:` (plus a revision note if
-   the store keeps history).
+4. **Write the block back in place.** Keep the markers and replace only the
+   contents. Read it back to confirm the change is retrievable.
 5. **Stay under 25 active rules.** At the cap, merge or retire before adding.
-6. **Never edit `SKILL.md` or `EVAL.md` during a run, and never copy the rules
-   into a local file.** The store is the only home for knowledge.
+6. **Never create a `RULES.md` or a separate rules file.** This harness's memory
+   is the artifact. A different harness learning different rules is expected
+   and accepted.
 
-If the store is unreachable, report the exact reason and propose the change in
+If memory cannot be written, report the exact reason and propose the change in
 chat; do not pretend it was saved.
 
 ## Output

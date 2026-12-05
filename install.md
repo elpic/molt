@@ -1,7 +1,7 @@
 # Install
 
-There is no installer. Clone once, point your harness at the skills, and give it
-a store to write to.
+There is no installer and no external store. Clone once, point your harness at
+the skills, and let it use its own memory.
 
 ```bash
 git clone https://github.com/elpic/molt ~/.molt
@@ -26,9 +26,6 @@ If your build does not follow directory symlinks, copy instead:
 ```bash
 cp -R ~/.molt/skills/* ~/.claude/skills/
 ```
-
-Copying is safe now: the rules are not in the folder, so a copy and the original
-still share one store.
 
 ### OpenCode
 
@@ -63,46 +60,47 @@ cat ~/.molt/protocol/agents-router.md >> AGENTS.md
 For Cursor, either append the router to `AGENTS.md` or save it as
 `.cursor/rules/molt.mdc` with `alwaysApply: true` prefixed.
 
-Paths for Codex, Pi, and Gemini are their config directories. If your build reads
-a project-level `AGENTS.md`/`GEMINI.md` instead, use that.
+Open the router after appending and set the `MEMORY SLOT:` line to the file your
+harness actually loads.
 
-## 2. Give it a store
+## 2. Confirm the memory slot
 
-The agent needs somewhere remote and writable to keep what it learns. Pick one:
+The skill writes its learned rules into the same file the router lives in. Use a
+slot you know the harness loads:
 
-**GitHub private repo (default).** Zero new services, full history:
+| Harness | Slot |
+|---|---|
+| Claude Code | `~/.claude/CLAUDE.md` (all projects) or `./CLAUDE.md` |
+| OpenCode | `~/.config/opencode/AGENTS.md` or `./AGENTS.md` |
+| Codex | `~/.codex/AGENTS.md` or `./AGENTS.md` |
+| Pi | `./AGENTS.md` or `~/.pi/AGENTS.md` |
+| Gemini CLI | `~/.gemini/GEMINI.md` or `./GEMINI.md` |
+| Cursor | `.cursor/rules/molt.mdc` or `./AGENTS.md` |
+
+Claude Code and OpenCode already have user-level memory files on this machine, so
+there is nothing to create. For Codex, Pi, or Gemini, create the file if it does
+not exist:
 
 ```bash
-gh repo create <you>/molt-state --private --add-readme
+touch ~/.codex/AGENTS.md   # or ~/.pi/AGENTS.md, ~/.gemini/GEMINI.md
 ```
 
-Then edit the `STORE:` line in the router block you appended to say:
+User-level means the skill remembers across every project. Project-level means it
+remembers only in that repo and the rules travel with the code. Pick one per
+harness and stay with it.
 
-```text
-STORE: GitHub repo <you>/molt-state, path rules/<skill>.md
-```
-
-The GitHub MCP server or `gh` reads and writes it. Pass the file `sha` when
-updating.
-
-**Notion.** Create a `molt rules` database with one page per skill; point the
-router at it.
-
-**MCP memory server.** Use one entry per skill, keyed `molt/<skill>`.
-
-Recipes and trade-offs: [`store/README.md`](store/README.md). Do not use a local
-file; the pack is read-only by design.
+Details and the block format: [`protocol/memory.md`](protocol/memory.md).
 
 ## Verifying it loaded
 
-Ask the agent:
+Start a **new session** and ask:
 
-> Which molt skill would you use to debug a failing test? Load its rules from the
-> store and tell me what `D1` says and where the document lives.
+> What does `molt:debugging` remember? Read it from memory and quote the first
+> rule.
 
-A working install names `debugging`, quotes a rule, and gives you a store
-location. On a fresh store it should offer to create the document from the seed
-rules.
+A working install finds the block and quotes a rule. If the block is missing, it
+should offer to seed it from `SKILL.md`. Write a test rule, close the session,
+open a new one, and ask again — that is the persistence check.
 
 ## Updating the pack
 
@@ -110,8 +108,7 @@ rules.
 cd ~/.molt && git pull
 ```
 
-Learning is untouched because it lives in the store. This is the main reason the
-rules are not stored next to the skills.
+Learning is untouched because it lives in harness memory, not in this folder.
 
 ## Moving to another machine
 
@@ -119,8 +116,8 @@ rules are not stored next to the skills.
 git clone https://github.com/elpic/molt ~/.molt
 ```
 
-Re-add the symlinks or router and keep the same store credentials. The brain is
-already there.
+Re-add the symlinks or router, and bring your harness memory with you (dotfiles,
+vendor sync, or a copy). The rules are only as portable as the harness's memory.
 
 ## Uninstall
 
@@ -129,5 +126,5 @@ rm -rf ~/.molt
 find ~/.claude/skills ~/.config/opencode/skills -maxdepth 1 -type l -delete
 ```
 
-Then delete the router block from whichever `AGENTS.md` or `GEMINI.md` you edited.
-Your store is untouched — delete it separately if you want the learning gone.
+Then remove the `molt:<skill>` blocks and the router block from the memory file.
+Deleting the blocks deletes the learning, which is the point: it lives there.
