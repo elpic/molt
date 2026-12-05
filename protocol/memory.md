@@ -78,6 +78,10 @@ Only when the gist is unreachable:
 
 Never create a separate rules file. The block is the only fallback.
 
+Topic learning is **deferred** while the gist is unreachable. Do not write topic
+files into harness memory; note the gap and research/update on the next
+reachable run.
+
 ## Reconciling
 
 On the next run where the gist is reachable:

@@ -17,15 +17,19 @@ Before starting a task that matches a skill below:
 
 1. Load `<skill>.md` from the gist:
    `gh gist view <gist-id> --filename <skill>.md --raw`.
-2. If the file is missing, create it from the skill's **Seed rules** as
+2. Read `index.md` and load the `topic-*.md` files the task touches. If a central
+   topic is missing or thin, research 1–3 primary sources first, write the topic
+   file, and add it to the index.
+3. If the skill file is missing, create it from the skill's **Seed rules** as
    **Probation**, then read it back.
-3. Obey **Active** rules; treat **Probation** as experiments; ignore **Retired**.
-4. After the task, re-read the gist file and write back at most one rule change
-   with dated evidence. Read it back to confirm.
+4. Obey **Active** rules; treat **Probation** as experiments; ignore **Retired**.
+   Apply topic practices only after the topic's **fit check**.
+5. After the task, re-read the gist files and write back at most one rule change
+   and one topic change, with dated evidence and sources. Read them back.
 
 If the gist is unreachable, use the `molt:<skill>` block in the memory slot,
-mark it `unsynced: true`, and reconcile on the next reachable run. Never create a
-separate rules file.
+mark it `unsynced: true`, and reconcile on the next reachable run. Defer topic
+learning. Never create a separate rules file.
 
 | Task | Skill |
 |---|---|

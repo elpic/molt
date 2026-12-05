@@ -62,10 +62,14 @@ For Cursor, either append the router to `AGENTS.md` or save it as
 
 ## 2. Create the shared artifact
 
-One secret gist holds one file per skill:
+One secret gist holds one file per skill and one file per topic, indexed by
+`index.md`:
 
 ```bash
-echo "# molt rules" | gh gist create --desc "molt rules" --filename README.md -
+mkdir -p /tmp/molt
+printf '# molt rules\n' > /tmp/molt/README.md
+printf '# Topic index\n\n| Topic | File | Confidence | Updated | Review after |\n|---|---|---|---|---|\n' > /tmp/molt/index.md
+gh gist create --desc "molt rules" /tmp/molt/README.md /tmp/molt/index.md
 ```
 
 Copy the id from the printed URL (the last path segment) into the router's
@@ -80,6 +84,18 @@ private: anyone with the URL can read it. Do not put client names, credentials,
 or internal incidents in it.
 
 The first run of each skill adds `<skill>.md` to the gist from its seed rules.
+Topic files are added when a task needs knowledge that is not there yet.
+
+## 2b. Topic knowledge
+
+There is nothing to configure. Before acting, the skill reads `index.md` and
+loads the topics the task touches. If a central topic is missing, it researches
+1–3 primary sources, writes `topic-<slug>.md`, and adds a row to the index.
+
+The first software task that needs architectural guidance will create
+`topic-hexagonal-architecture.md` (or whatever the task actually needs). The
+point is that the system learns the subject, not only the procedure. Format and
+guardrails: [`protocol/topics.md`](protocol/topics.md).
 
 ## 3. Set the fallback slot
 
@@ -117,6 +133,14 @@ Then test persistence:
 
 If it is there, the gist is the brain. If the gist was unreachable, the block
 should say `unsynced: true`, and the next reachable run should merge it.
+
+Test topic learning:
+
+> Use the debugging skill on this task, and name the topics you loaded.
+
+A working system names at least one topic from `index.md`, applies it after the
+fit check, and updates at most one topic file afterwards. On a fresh gist it
+should offer to create the topic file with sources.
 
 ## Updating the pack
 

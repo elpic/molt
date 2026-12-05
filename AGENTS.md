@@ -11,10 +11,11 @@ Read-only distribution for portable skills. A skill is a folder under
   run.
 - `EVAL.md` — how to judge a run.
 
-Learned rules are **not here**. They live in a `<skill>.md` file inside the shared
-secret gist configured by the router, with harness memory as the offline
+Learned rules and topic knowledge are **not here**. They live in the shared
+secret gist configured by the router: `<skill>.md` for rules, `topic-<slug>.md`
+for domain knowledge, indexed by `index.md`. Harness memory is the offline
 fallback. There is no runtime, no CLI, no state repo, and no dependency to
-install. Do not add one, and do not add a `RULES.md`.
+install. Do not add one, and do not add a `RULES.md` or a topic file here.
 
 ## Making a change
 
@@ -31,6 +32,8 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
   go to your gist, not into the pack.
 - Protocol changes: update `protocol/` and every skill that inlines the loop, so
   they do not drift apart.
+- Topic learning changes: update `protocol/topics.md` and every skill's inlined
+  topic steps together.
 - Artifact changes: update `protocol/artifact.md`, `protocol/memory.md`,
   `protocol/harnesses.md`, and `install.md` together.
 - Harness claims: only document paths you have actually tested. Say which

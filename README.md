@@ -98,8 +98,11 @@ Full protocol: [`protocol/artifact.md`](protocol/artifact.md) and
 ```bash
 git clone https://github.com/elpic/molt ~/.molt
 
-# one shared artifact
-echo "# molt rules" | gh gist create --desc "molt rules" --filename README.md -
+# one shared artifact: a secret gist with a topic index
+mkdir -p /tmp/molt
+printf '# molt rules\n' > /tmp/molt/README.md
+printf '# Topic index\n\n| Topic | File | Confidence | Updated | Review after |\n|---|---|---|---|---|\n' > /tmp/molt/index.md
+gh gist create --desc "molt rules" /tmp/molt/README.md /tmp/molt/index.md
 # copy the id from the URL into the router's STORE: line
 
 # Claude Code
@@ -132,6 +135,23 @@ If the gist is unreachable, the agent writes a compact `molt:<skill>` block into
 harness memory with `unsynced: true`. That block is a **queue**, not a second
 source of truth: the next reachable run merges it into the gist and clears the
 flag. Nothing is ever written to a rules file next to the skill.
+
+## It learns the subject, not only the procedure
+
+Each skill reads the topic index and loads the knowledge the task actually
+touches. On a software task that might be `topic-hexagonal-architecture.md`,
+`topic-testing-strategy.md`, or a domain model.
+
+- **Topic exists** — apply it, after its **fit check**. Hexagonal architecture on
+  a 200-line CLI is a worse answer than "not needed here, and here is why".
+- **Topic missing and central** — research 1–3 primary sources before acting,
+  write the topic file with sources, access dates, `confidence`, and
+  `review_after`, then add it to `index.md`.
+- **After the run** — update one topic only if the work taught or corrected
+  something durable. Otherwise say "no topic update".
+
+No source, no fact: unsourced claims are hypotheses and are not applied strongly.
+Format and guardrails: [`protocol/topics.md`](protocol/topics.md).
 
 ## What ships
 
