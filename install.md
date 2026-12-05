@@ -5,7 +5,7 @@
 For Claude Code and OpenCode:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/elpic/molt/main/install.sh | bash
+curl -fsSL https://elpic.github.io/molt/install.sh | bash
 ```
 
 It clones into `~/.molt`, symlinks the skills into both harnesses, creates a

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>molt — portable skills that learn</title>
+<meta name="description" content="Portable agent skills with one shared, evolving rule gist. No CLI, no runtime. Install in one command.">
+<style>
+  :root {
+    --bg: #0b0d10;
+    --panel: #12161b;
+    --panel-2: #171c23;
+    --text: #e7e9ee;
+    --muted: #9aa4b2;
+    --line: #232a33;
+    --accent: #7dd3a0;
+    --accent-2: #8ab4ff;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #fbfbfa;
+      --panel: #ffffff;
+      --panel-2: #f4f4f2;
+      --text: #16181d;
+      --muted: #5f6875;
+      --line: #e2e2de;
+      --accent: #1f7a4d;
+      --accent-2: #2b5fa8;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre { font-family: var(--mono); font-size: 0.92em; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+  header {
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    position: sticky; top: 0; backdrop-filter: blur(8px); z-index: 10;
+  }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brand { font-family: var(--mono); font-weight: 700; letter-spacing: -0.02em; }
+  .brand span { color: var(--accent); }
+  nav a { color: var(--muted); margin-left: 18px; font-size: 14px; }
+  nav a:hover { color: var(--text); }
+  .hero { padding: 78px 0 40px; }
+  .kicker { color: var(--accent); font-family: var(--mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+  h1 { font-size: clamp(38px, 6vw, 60px); line-height: 1.05; letter-spacing: -0.035em; margin: 14px 0 16px; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { color: var(--muted); font-size: clamp(17px, 2.2vw, 20px); max-width: 660px; margin: 0 0 28px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 48px 0 14px; font-family: var(--mono); }
+  .install {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    overflow: hidden; margin-bottom: 10px;
+  }
+  .install .bar {
+    display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+    border-bottom: 1px solid var(--line); background: var(--panel-2);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+  .install .bar .label { margin-left: 4px; color: var(--muted); font: 12px var(--mono); }
+  .copy {
+    margin-left: auto; background: transparent; color: var(--muted); border: 1px solid var(--line);
+    border-radius: 6px; padding: 4px 9px; font: 12px var(--mono); cursor: pointer;
+  }
+  .copy:hover { color: var(--text); border-color: var(--muted); }
+  .install pre { margin: 0; padding: 16px; overflow-x: auto; color: var(--text); }
+  .install pre .prompt { color: var(--accent); user-select: none; }
+  .note { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .card h3 { margin: 0 0 8px; font-size: 15px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  td code { white-space: nowrap; }
+  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 0; }
+  .steps li { position: relative; padding: 0 0 18px 42px; border-left: 1px solid var(--line); margin-left: 12px; }
+  .steps li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .steps li::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; left: -13px; top: -2px; width: 25px; height: 25px;
+    display: grid; place-items: center; border-radius: 50%;
+    background: var(--panel-2); border: 1px solid var(--line);
+    font: 12px var(--mono); color: var(--accent);
+  }
+  .steps strong { display: block; margin-bottom: 2px; }
+  .steps span { color: var(--muted); font-size: 14px; }
+  footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 24px 0 48px; color: var(--muted); font-size: 13px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
+  .pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; font: 12px var(--mono); color: var(--muted); }
+  .ok { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">molt<span>_</span></div>
+    <nav>
+      <a href="#install">Install</a>
+      <a href="#shells">Shells</a>
+      <a href="#how">How it works</a>
+      <a href="https://github.com/elpic/molt">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div class="kicker">portable agent skills</div>
+    <h1>Skills that <em>remember</em>.<br>One shared gist.</h1>
+    <p class="lede">
+      Drop the skills into Claude Code, OpenCode, Codex, Pi, Gemini CLI, or Cursor.
+      The rules live in a secret gist, so every harness reads the same brain and
+      keeps learning after every run. No CLI, no runtime, no state repo.
+    </p>
+
+    <div id="install" class="install">
+      <div class="bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="label">bash</span>
+        <button class="copy" data-copy="curl -fsSL https://elpic.github.io/molt/install.sh | bash">Copy</button>
+      </div>
+      <pre><span class="prompt">$ </span>curl -fsSL https://elpic.github.io/molt/install.sh | bash</pre>
+    </div>
+    <p class="note">Clones to <code>~/.molt</code>, links the skills, creates a secret gist if <code>gh</code> is authenticated, and writes the <code>STORE:</code> pointer.</p>
+  </section>
+
+  <section class="wrap" id="shells">
+    <h2>Other shells</h2>
+    <div class="scroll">
+      <table>
+        <tr><th>Shell</th><th>Command</th></tr>
+        <tr>
+          <td><strong>Bash</strong></td>
+          <td><code>curl -fsSL https://elpic.github.io/molt/install.sh | bash</code></td>
+        </tr>
+        <tr>
+          <td><strong>Zsh</strong></td>
+          <td><code>curl -fsSL https://elpic.github.io/molt/install.sh | bash</code></td>
+        </tr>
+        <tr>
+          <td><strong>Fish</strong></td>
+          <td><code>curl -fsSL https://elpic.github.io/molt/install.sh | bash</code></td>
+        </tr>
+        <tr>
+          <td><strong>Nushell</strong></td>
+          <td><code>http get https://elpic.github.io/molt/install.sh | save -f /tmp/molt-install.sh; ^bash /tmp/molt-install.sh</code></td>
+        </tr>
+        <tr>
+          <td><strong>PowerShell / WSL</strong></td>
+          <td><code>curl.exe -fsSL https://elpic.github.io/molt/install.sh | bash</code> <span class="pill">needs WSL or Git Bash</span></td>
+        </tr>
+        <tr>
+          <td><strong>Manual</strong></td>
+          <td><code>git clone https://github.com/elpic/molt ~/.molt</code></td>
+        </tr>
+      </table>
+    </div>
+    <p class="note">The installer is a bash script. Zsh, Fish, and Nu invoke it; there is no separate runtime.</p>
+
+    <h2>Options</h2>
+    <div class="scroll">
+      <table>
+        <tr><th>Flag</th><th>What it does</th></tr>
+        <tr><td><code>--store &lt;id|url&gt;</code></td><td>Use an existing gist instead of creating one.</td></tr>
+        <tr><td><code>--no-store</code></td><td>Install skills only; configure the gist later.</td></tr>
+        <tr><td><code>--no-claude</code> / <code>--no-opencode</code></td><td>Skip one harness.</td></tr>
+        <tr><td><code>--no-config</code></td><td>Do not write the <code>STORE:</code> pointer into memory.</td></tr>
+        <tr><td><code>--dir &lt;path&gt;</code></td><td>Install somewhere other than <code>~/.molt</code>.</td></tr>
+        <tr><td><code>--dry-run</code></td><td>Print the actions, change nothing.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap" id="how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Recall</strong><span>The skill reads its file from the gist, plus the topic index and the knowledge the task touches.</span></li>
+      <li><strong>Act</strong><span>It follows the procedure and applies the topic practices — after a fit check, so it does not cargo-cult a pattern.</span></li>
+      <li><strong>Evaluate</strong><span>It scores the run against the skill's <code>EVAL.md</code>.</span></li>
+      <li><strong>Persist</strong><span>One rule change and at most one topic change, with dated evidence and sources, written back to the gist and read back to confirm.</span></li>
+    </ol>
+
+    <h2>What gets installed</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Six skills</h3>
+        <p><code>planning</code>, <code>debugging</code>, <code>code-review</code>, <code>writing-edit</code>, <code>research-brief</code>, <code>commit-hygiene</code> — plus a template.</p>
+      </div>
+      <div class="card">
+        <h3>One artifact</h3>
+        <p>A secret gist with one file per skill, one per topic, and an <code>index.md</code>. Any harness with <code>gh</code> reads and writes it.</p>
+      </div>
+      <div class="card">
+        <h3>Offline fallback</h3>
+        <p>If GitHub is unreachable, the skill writes an <code>unsynced</code> block to harness memory and reconciles on the next reachable run.</p>
+      </div>
+      <div class="card">
+        <h3>No runtime</h3>
+        <p>No daemon, no package, no database. The installer writes files the harness already reads, then gets out of the way.</p>
+      </div>
+    </div>
+
+    <h2>Harnesses</h2>
+    <div class="scroll">
+      <table>
+        <tr><th>Harness</th><th>Skills load from</th><th>Reaches the gist</th></tr>
+        <tr><td>Claude Code</td><td><code>~/.claude/skills/</code></td><td><code>gh</code> / GitHub MCP</td></tr>
+        <tr><td>OpenCode</td><td><code>~/.config/opencode/skills/</code></td><td><code>gh</code> / MCP</td></tr>
+        <tr><td>Codex</td><td><code>AGENTS.md</code></td><td><code>gh</code></td></tr>
+        <tr><td>Pi</td><td><code>AGENTS.md</code></td><td><code>gh</code></td></tr>
+        <tr><td>Gemini CLI</td><td><code>GEMINI.md</code></td><td><code>gh</code></td></tr>
+        <tr><td>Cursor</td><td><code>.cursor/rules/</code> or <code>AGENTS.md</code></td><td><code>gh</code> / GitHub connector</td></tr>
+      </table>
+    </div>
+    <p class="note">The one-command installer covers Claude Code and OpenCode. The other harnesses use the router in <a href="https://github.com/elpic/molt/blob/main/protocol/agents-router.md">protocol/agents-router.md</a>.</p>
+
+    <h2>After installing</h2>
+    <div class="install">
+      <div class="bar"><span class="label">ask your agent</span></div>
+      <pre>What does <span class="ok">molt:debugging</span> remember? Read it from the gist.</pre>
+    </div>
+    <p class="note">On a fresh gist it seeds the file from the skill's seed rules as probation. The next session retrieves it.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>MIT · <a href="https://github.com/elpic/molt">github.com/elpic/molt</a></span>
+    <span>Short install URL: <code>https://elpic.github.io/molt/install.sh</code></span>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll(".copy").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const text = button.getAttribute("data-copy") || "";
+      try {
+        await navigator.clipboard.writeText(text);
+        const previous = button.textContent;
+        button.textContent = "Copied";
+        setTimeout(() => { button.textContent = previous; }, 1200);
+      } catch (_) {
+        button.textContent = "Copy failed";
+      }
+    });
+  });
+</script>
+</body>
+</html>
