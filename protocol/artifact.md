@@ -110,6 +110,17 @@ gh gist view <id> --filename index.md --raw      # only when a topic exists
 Load the skill file, then the `topic-*.md` files the task touches. Topic format
 and the learning protocol: [`topics.md`](topics.md).
 
+Announce the load in one line before acting, so the user sees which rules are in
+play and whether they are still on probation:
+
+```text
+molt: debugging — 0 active, 6 probation
+```
+
+The counts come from the file you just read, not from memory. Say `no store` when
+there is no gist to read, and `rules unreachable` when the fetch fails; silence
+looks like the skill did nothing.
+
 If a skill file is missing, that is a first run: create it. If the
 command fails because GitHub is unreachable, use the fallback (below).
 

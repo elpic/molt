@@ -19,6 +19,10 @@ Load the skill's file from the gist:
 gh gist view <id> --filename <skill>.md --raw
 ```
 
+Say so in one line before acting — `molt: debugging — 0 active, 6 probation` —
+with the counts from the file you just read. The user should never have to guess
+whether a skill is in play.
+
 Then read the topic index, when it exists, and load the `topic-*.md` files the
 task touches:
 

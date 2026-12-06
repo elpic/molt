@@ -16,7 +16,8 @@ MEMORY SLOT: <file this harness loads — e.g. ~/.codex/AGENTS.md or ./AGENTS.md
 Before starting a task that matches a skill below:
 
 1. Load `<skill>.md` from the gist:
-   `gh gist view <gist-id> --filename <skill>.md --raw`.
+   `gh gist view <gist-id> --filename <skill>.md --raw`. Say so in one line
+   before acting: `molt: <skill> — <active> active, <probation> probation`.
 2. Read `index.md` when it exists and load the `topic-*.md` files the task
    touches. If a central topic is missing or thin, research 1–3 primary sources
    first, write the topic file, and add it to the index (creating `index.md`
