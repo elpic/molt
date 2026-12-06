@@ -1,5 +1,8 @@
 # Rule format
 
+> A YAML prototype is in [`rules-yaml.md`](rules-yaml.md). Markdown is still the
+> canonical format until every command reads and writes YAML.
+
 `molt` rules are plain Markdown so a human, an agent, and a diff viewer all read
 the same thing. The canonical copy is `<skill>.md` in the shared gist; the
 offline fallback is a memory block.

@@ -16,6 +16,9 @@ All notable changes are documented here. The format follows
 
 ### Added
 
+- YAML rule-store prototype: a per-skill schema, a read-only Markdown-to-YAML
+  migrator, and a fixture test. Markdown stays canonical until the write path
+  moves.
 - A skill announces itself in one line before it acts — `molt: debugging — 0
   active, 6 probation` — so the user can see which rules are in play and whether
   they are still on probation. OpenCode also shows a toast.

@@ -21,6 +21,7 @@ exclude:
   - CHANGELOG.md
   - findability
   - scripts
+  - tests
   - .github
   - .gitignore
   - .editorconfig

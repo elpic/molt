@@ -69,6 +69,18 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
   sitemap, and the homepage grid, with the count derived. Never hand-edit those
   listings or write a command count into prose.
 
+## YAML rule store (prototype)
+
+- `protocol/rules-yaml.md` defines the proposed per-skill schema and the
+  `applies_to` field.
+- `scripts/migrate_rule_store.py` converts one Markdown rule file. It is
+  read-only and never edits the gist.
+- Do not migrate a live store until `add`, `review`, `sync`, `inspect`,
+  `history`, and `prune-store.sh` all read and write YAML. Two formats in one
+  store means one silently wins.
+- Test with
+  `uv run --no-project --with pyyaml python scripts/test_migrate_rule_store.py`.
+
 ## Delivery
 
 - `.github/workflows/delivery.yml` updates the Pages version badge, opens a
