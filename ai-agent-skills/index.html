@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Skills: Definition, Examples, and How They Work</title>
+<meta name="description" content="Agent skills are reusable capabilities that AI agents load from SKILL.md files to perform specific tasks. Learn how agent skills work, with examples and tooling.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="canonical" href="https://elpic.github.io/molt/ai-agent-skills/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agent Skills: Definition, Examples, and How They Work">
+<meta property="og:description" content="Agent skills are reusable capabilities that AI agents load from SKILL.md files to perform specific tasks. Learn how agent skills work, with examples and tooling.">
+<meta property="og:url" content="https://elpic.github.io/molt/ai-agent-skills/">
+<meta property="og:image" content="https://elpic.github.io/molt/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agent Skills: Definition, Examples, and How They Work">
+<meta name="twitter:description" content="Agent skills are reusable capabilities that AI agents load from SKILL.md files to perform specific tasks. Learn how agent skills work, with examples and tooling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{--bg:#0a0a0a;--panel:#12161b;--text:#f5f5f5;--muted:#9aa4b2;--line:#232a33;--accent:#7dd3a0;--sans:Inter,-apple-system,system-ui,sans-serif;--mono:ui-monospace,"JetBrains Mono",Menlo,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:820px;margin:0 auto;padding:0 24px}
+  header.site{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,10,10,.9);backdrop-filter:blur(8px);z-index:10}
+  header.site .wrap{display:flex;align-items:center;gap:10px;height:56px;font:13px var(--mono);color:var(--muted)}
+  header.site a{color:var(--muted)}
+  header.site a:hover{color:var(--text)}
+  header.site nav{margin-left:auto;display:flex;gap:18px}
+  main{padding:56px 0 40px}
+  .kicker{font:12px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin:0}
+  h1{font-size:clamp(34px,5vw,48px);line-height:1.1;letter-spacing:-1px;margin:12px 0 12px}
+  .meta{color:var(--muted);font:13px var(--mono);margin:0 0 36px}
+  article h2{font-size:26px;letter-spacing:-.4px;margin:38px 0 10px}
+  article h3{font-size:19px;margin:26px 0 8px}
+  article p{margin:0 0 16px;color:#d7dbe3}
+  article ul,article ol{margin:0 0 18px;padding-left:22px;color:#d7dbe3}
+  article li{margin:6px 0}
+  article a{text-decoration:underline;text-decoration-color:#2f6b4a}
+  code{font:13px var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+  pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto}
+  pre code{background:none;border:0;padding:0}
+  blockquote{border-left:2px solid var(--accent);margin:20px 0;padding:2px 0 2px 16px;color:var(--muted)}
+  .callout{margin:40px 0 0;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);font-size:14px}
+  footer.site{border-top:1px solid var(--line);margin-top:64px;padding:22px 0 40px;color:var(--muted);font:12px var(--mono)}
+  footer.site .wrap{display:flex;gap:12px;flex-wrap:wrap}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Agent Skills: Definition, Examples, and How They Work","description":"Agent skills are reusable capabilities that AI agents load from SKILL.md files to perform specific tasks. Learn how agent skills work, with examples and tooling.","datePublished":"2026-12-06","dateModified":"2026-12-06","author":{"@type":"Person","name":"elpic"},"publisher":{"@type":"Organization","name":"molt"},"mainEntityOfPage":"https://elpic.github.io/molt/ai-agent-skills/"}</script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="/molt/">elpic</a><span>/</span><a href="/molt/">molt</a><span>/</span><a href="/molt/docs/">guides</a>
+  <nav><a href="/molt/">Home</a><a href="https://github.com/elpic/molt/tree/main/protocol">Protocol</a><a href="https://github.com/elpic/molt">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <p class="kicker">guide</p>
+  <h1>Agent Skills: Definition, Examples, and How They Work</h1>
+  <p class="meta">Updated 2026-12-06 · ai agent skills</p>
+  <article><p>Agent skills are reusable, self-contained capabilities that an AI agent loads on demand to perform a specific task. Each skill is typically defined in a markdown file (often called <code>SKILL.md</code>) that describes the skill's purpose, inputs, outputs, and the steps an agent should follow. When an agent encounters a task matching a skill's description, it can load that skill and execute it. This pattern lets agents extend their abilities without retraining, and lets developers ship new capabilities as plain text files rather than code changes.</p><h2>What an agent skill looks like</h2><p>A skill is a small package: a markdown description plus any supporting files the agent needs. The description tells the agent when to use the skill and what it does. Supporting files can include prompts, scripts, or reference data. According to <a href="https://www.ud.hk/">UD</a>, the <code>SKILL.md</code> format was designed so non-developers can read and author skills, lowering the barrier to extending an agent.</p><p>A minimal skill in molt looks like this:</p><pre><code>---
+name: summarize-url
+description: Fetch a URL and return a 3-bullet summary.
+---
+
+# Summarize URL
+
+## When to use
+When the user pastes a URL and asks for a summary.
+
+## Steps
+1. Fetch the URL with curl.
+2. Extract the main text.
+3. Return exactly three bullets.</code></pre><h2>How agents discover and load skills</h2><p>Agents scan a known directory for skill files and read each <code>SKILL.md</code> frontmatter. The <code>description</code> field is matched against the current task. If a match is found, the agent loads the full skill body into its context and follows the steps inside. <a href="https://www.ifeed.cc/">IFeed</a> describes this as a capability registry pattern: skills advertise what they do, and the agent picks the right one at runtime.</p><p>This is different from tool calling, where the agent invokes a function with structured arguments. A skill is closer to a playbook: it is a procedure the agent reads and follows, often combining multiple tools in sequence. <a href="https://www.useparagon.com/">Paragon</a> frames agent skills broadly as any modular capability an agent can invoke; molt takes the narrower view that a skill is a versioned, inspectable procedure, not an opaque API call.</p><h2>Concrete examples of agent skills</h2><ul><li><strong>Summarize URL</strong>: fetch a page, strip boilerplate, return three bullets.</li><li><strong>Format CSV</strong>: take pasted rows, normalize headers, output valid CSV.</li><li><strong>Draft release notes</strong>: read a git log range, group commits, write a changelog entry.</li><li><strong>Triage inbox</strong>: classify messages into folders and draft replies.</li><li><strong>Convert units</strong>: parse a measurement, return the equivalent in a target unit.</li></ul><p>Each of these is a single markdown file plus, at most, a small script. <a href="https://tacylop.dev/">Tacylop</a> walks through building skills like these in practice, including how to test them against a fixed set of prompts and how to iterate on the description so the agent picks the right skill more reliably.</p><h2>Why skills beat hardcoded prompts</h2><p>Hardcoded prompts live inside the agent's source code. Skills live outside it. That separation has three practical benefits:</p><ol><li><strong>Versioning</strong>: skills are files, so they can be diffed, reviewed, and rolled back like any other code.</li><li><strong>Sharing</strong>: a skill written for one agent can be dropped into another agent that reads the same format.</li><li><strong>Composition</strong>: an agent can load several skills at once and chain them, the same way a developer imports libraries.</li></ol><p>Skills also make behavior auditable. When a skill fails, you can read the markdown and see exactly what the agent was told to do. With a hardcoded prompt buried in source, the same failure often requires reading application code.</p><h2>Building skills with molt</h2><p><a href="https://elpic.github.io/molt/">molt</a> is an open-source pack of self-evolving agent skills. Each skill in the pack is a markdown file that an agent can load, run, and improve over time based on feedback. The <a href="https://github.com/elpic/molt/tree/main/protocol">molt protocol</a> defines how skills advertise themselves, how agents score their own output, and how a skill gets updated when a better version is found.</p><p>The self-evolving part is what separates molt from a static skill collection. After an agent runs a skill, it records whether the output met the skill's stated criteria. If a variant of the skill produces better results across many runs, the protocol promotes that variant. Skills are treated as living artifacts, not frozen instructions.</p><h2>Getting started</h2><ul><li>Read the <a href="https://elpic.github.io/molt/">molt site</a> for the design goals and the current skill catalog.</li><li>Read the <a href="https://github.com/elpic/molt/tree/main/protocol">protocol docs</a> for the file format, frontmatter fields, and discovery rules.</li><li>Pick one skill from the pack, copy its <code>SKILL.md</code>, and modify the description to match your task.</li><li>Point your agent at the <code>skills/</code> directory and watch it pick the right skill for each prompt.</li></ul><p>Once a skill works for you, contribute it back. New skills are added as markdown files, so a pull request is just a text change.</p></article>
+  <aside class="callout"><strong>Try it.</strong> Install molt with <code>curl -fsSL https://elpic.github.io/molt/install.sh | bash</code>.</aside>
+</main>
+<footer class="site"><div class="wrap"><a href="/molt/">molt</a><span>·</span><a href="/molt/docs/">guides</a><span>·</span><a href="https://github.com/elpic/molt">GitHub</a><span>·</span><span>MIT</span></div></footer>
+</body>
+</html>
