@@ -97,7 +97,7 @@ seed_rules() {
     f && /^- /       { print }
   ' "$skill_md" > "$seeds"
   {
-    printf '# molt rules, one file per skill. Schema: protocol/rules-format.md\n'
+    printf '# molt, one file per skill. Schema: protocol/rules-format.md\n'
     printf 'version: 1\n'
     printf 'skill: %s\n' "$skill"
     printf 'prefix: %s\n' "$prefix"

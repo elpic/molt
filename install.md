@@ -141,7 +141,7 @@ no `README.md`, and `topics.yml` only once a topic exists.
 ```bash
 mkdir -p /tmp/molt
 bash ~/.molt/scripts/seed-store.sh --dir /tmp/molt   # <skill>.yml per skill
-gh gist create --desc "molt rules" /tmp/molt/*.yml
+gh gist create --desc "molt" /tmp/molt/*.yml
 ```
 
 Copy the id from the printed URL (the last path segment) into the router's

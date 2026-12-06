@@ -7,7 +7,7 @@ the offline fallback is a `molt:<skill>` block in harness memory.
 ## Anatomy
 
 ```yaml
-# molt rules, one file per skill
+# molt, one file per skill
 version: 1
 skill: debugging
 prefix: D

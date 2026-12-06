@@ -10,6 +10,7 @@ All notable changes are documented here. The format follows
 
 ### Changed
 
+- The store gist is named `molt`; the files stay one per skill.
 - The store is now one `<skill>.yml` per skill. `SKILL.md` keeps the general
   procedure and seed rules; the variable state is YAML with `applies_to`,
   `scope`, `confidence`, and dated evidence.

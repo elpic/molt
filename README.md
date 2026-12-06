@@ -146,7 +146,7 @@ git clone https://github.com/elpic/molt ~/.molt
 # one shared artifact: a secret gist holding only the skill files
 mkdir -p /tmp/molt
 bash ~/.molt/scripts/seed-store.sh --dir /tmp/molt   # <skill>.yml per skill
-gh gist create --desc "molt rules" /tmp/molt/*.yml
+gh gist create --desc "molt" /tmp/molt/*.yml
 # copy the id from the URL into the router's STORE: line
 ~/.molt/scripts/seed-store.sh --store <gist-id>
 

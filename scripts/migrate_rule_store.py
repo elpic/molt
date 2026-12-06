@@ -290,7 +290,7 @@ RuleDumper.add_representer(str, _represent_string)
 
 def to_yaml(document: dict) -> str:
     """Render the document with a stable header and key order."""
-    header = "# molt rules, one file per skill. Schema: protocol/rules-format.md\n"
+    header = "# molt, one file per skill. Schema: protocol/rules-format.md\n"
     body = yaml.dump(
         document,
         Dumper=RuleDumper,
