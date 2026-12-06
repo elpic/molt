@@ -22,6 +22,13 @@ Set these repository secrets:
 - `DATAFORSEO_LOGIN`
 - `DATAFORSEO_PASSWORD`
 - `OPENCODE_CLIENT_ID` (the OIDC client created by OpenCode for this repo)
+- `AUTOMATION_TOKEN` (fine-grained PAT with Contents and Pull requests read/write)
+
+`AUTOMATION_TOKEN` is required for automatic drafts. Pull requests created with
+the default `GITHUB_TOKEN` do not trigger workflows, so the required
+`Validate skills` check never runs and branch protection blocks the merge. A
+fine-grained PAT scoped to this repository fixes that. The act job skips with a
+warning when the token is absent.
 
 Use the credentials from **API Access** in the DataForSEO dashboard, not the
 account email and password.
