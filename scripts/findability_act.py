@@ -87,7 +87,7 @@ def call_model(prompt: str, model: str) -> dict:
                 {"role": "user", "content": prompt},
             ],
             "temperature": 0.4,
-            "max_tokens": 4000,
+            "max_tokens": 6000,
         }
     ).encode("utf-8")
     request = urllib.request.Request(API_URL, data=payload, method="POST")
@@ -117,9 +117,16 @@ def call_model(prompt: str, model: str) -> dict:
         raise SystemExit(f"OpenCode request failed: {last}")
 
     try:
-        content = data["choices"][0]["message"]["content"].strip()
+        choice = data["choices"][0]
+        content = (choice.get("message") or {}).get("content") or ""
+        content = content.strip()
     except (KeyError, IndexError, TypeError) as exc:
         raise SystemExit(f"unexpected OpenCode response: {str(data)[:300]}") from exc
+    if not content:
+        raise SystemExit(
+            f"empty model content (finish_reason={choice.get('finish_reason')}); "
+            "try a non-reasoning model"
+        )
     if content.startswith("```"):
         content = re.sub(r"^```[a-zA-Z]*\s*", "", content)
         content = re.sub(r"\s*```$", "", content)
@@ -194,7 +201,7 @@ def main() -> int:
     parser.add_argument("--home", type=Path, default=Path("index.html"))
     parser.add_argument("--pr-out", type=Path, default=Path("findability/pr.json"))
     parser.add_argument("--body-out", type=Path, default=Path("findability/pr-body.md"))
-    parser.add_argument("--model", default=os.environ.get("OPENCODE_MODEL", "deepseek-v4-pro"))
+    parser.add_argument("--model", default=os.environ.get("OPENCODE_MODEL", "glm-5.2"))
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--response-file", type=Path, default=None, help="Use a saved model response (testing).")
     args = parser.parse_args()
