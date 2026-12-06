@@ -1,6 +1,7 @@
 ---
 name: planning
 description: "Use when a request is vague, large, or ambiguous enough to need a plan before work. Turns it into a short, verifiable plan and names the riskiest assumption."
+prefix: P
 ---
 
 # Planning

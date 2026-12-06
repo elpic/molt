@@ -1,6 +1,7 @@
 ---
 name: writing-edit
 description: "Use when asked to edit, tighten, or rewrite prose. Preserves the author's voice while cutting what does not earn its place."
+prefix: W
 ---
 
 # Writing Edit

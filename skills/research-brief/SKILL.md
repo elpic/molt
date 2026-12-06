@@ -1,6 +1,7 @@
 ---
 name: research-brief
 description: "Use when asked for research, a comparison, or a briefing. Produces a short, sourced brief that separates evidence from inference."
+prefix: RB
 ---
 
 # Research Brief

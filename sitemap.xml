@@ -30,6 +30,7 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <!-- molt:commands:start -->
   <url>
     <loc>https://elpic.github.io/molt/docs/commands/inspect/</loc>
     <lastmod>2026-12-06</lastmod>
@@ -66,4 +67,17 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://elpic.github.io/molt/docs/commands/history/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://elpic.github.io/molt/docs/commands/clear/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<!-- molt:commands:end -->
 </urlset>
