@@ -40,6 +40,9 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
   `protocol/harnesses.md`, and `install.md` together.
 - Harness claims: only document paths you have actually tested. Say which
   version, and whether `gh` works there.
+- Installer changes: run `/bin/bash scripts/test-install.sh` before pushing. It
+  covers store reuse, flag preservation across the bootstrap re-exec, dry run,
+  and seed failure. CI runs it on Ubuntu and on macOS with bash 3.2.
 
 ## Writing seeds
 
