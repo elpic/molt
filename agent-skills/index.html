@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Skills: A Practical Guide for LLM Agents</title>
+<meta name="description" content="Agent skills are reusable instructions, tools, and workflows that LLM agents load on demand. Learn how to write, package, and evolve skills with the molt open protocol.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="canonical" href="https://elpic.github.io/molt/agent-skills/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agent Skills: A Practical Guide for LLM Agents">
+<meta property="og:description" content="Agent skills are reusable instructions, tools, and workflows that LLM agents load on demand. Learn how to write, package, and evolve skills with the molt open protocol.">
+<meta property="og:url" content="https://elpic.github.io/molt/agent-skills/">
+<meta property="og:image" content="https://elpic.github.io/molt/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agent Skills: A Practical Guide for LLM Agents">
+<meta name="twitter:description" content="Agent skills are reusable instructions, tools, and workflows that LLM agents load on demand. Learn how to write, package, and evolve skills with the molt open protocol.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{--bg:#0a0a0a;--panel:#12161b;--text:#f5f5f5;--muted:#9aa4b2;--line:#232a33;--accent:#7dd3a0;--sans:Inter,-apple-system,system-ui,sans-serif;--mono:ui-monospace,"JetBrains Mono",Menlo,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:820px;margin:0 auto;padding:0 24px}
+  header.site{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,10,10,.9);backdrop-filter:blur(8px);z-index:10}
+  header.site .wrap{display:flex;align-items:center;gap:10px;height:56px;font:13px var(--mono);color:var(--muted)}
+  header.site a{color:var(--muted)}
+  header.site a:hover{color:var(--text)}
+  header.site nav{margin-left:auto;display:flex;gap:18px}
+  main{padding:56px 0 40px}
+  .kicker{font:12px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin:0}
+  h1{font-size:clamp(34px,5vw,48px);line-height:1.1;letter-spacing:-1px;margin:12px 0 12px}
+  .meta{color:var(--muted);font:13px var(--mono);margin:0 0 36px}
+  article h2{font-size:26px;letter-spacing:-.4px;margin:38px 0 10px}
+  article h3{font-size:19px;margin:26px 0 8px}
+  article p{margin:0 0 16px;color:#d7dbe3}
+  article ul,article ol{margin:0 0 18px;padding-left:22px;color:#d7dbe3}
+  article li{margin:6px 0}
+  article a{text-decoration:underline;text-decoration-color:#2f6b4a}
+  code{font:13px var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+  pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto}
+  pre code{background:none;border:0;padding:0}
+  blockquote{border-left:2px solid var(--accent);margin:20px 0;padding:2px 0 2px 16px;color:var(--muted)}
+  .callout{margin:40px 0 0;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);font-size:14px}
+  footer.site{border-top:1px solid var(--line);margin-top:64px;padding:22px 0 40px;color:var(--muted);font:12px var(--mono)}
+  footer.site .wrap{display:flex;gap:12px;flex-wrap:wrap}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Agent Skills: A Practical Guide for LLM Agents","description":"Agent skills are reusable instructions, tools, and workflows that LLM agents load on demand. Learn how to write, package, and evolve skills with the molt open protocol.","datePublished":"2026-12-06","dateModified":"2026-12-06","author":{"@type":"Person","name":"elpic"},"publisher":{"@type":"Organization","name":"molt"},"mainEntityOfPage":"https://elpic.github.io/molt/agent-skills/"}</script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="/molt/">elpic</a><span>/</span><a href="/molt/">molt</a><span>/</span><a href="/molt/docs/">guides</a>
+  <nav><a href="/molt/">Home</a><a href="https://github.com/elpic/molt/tree/main/protocol">Protocol</a><a href="https://github.com/elpic/molt">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <p class="kicker">guide</p>
+  <h1>Agent Skills</h1>
+  <p class="meta">Updated 2026-12-06 · agent skills</p>
+  <article><p>Agent skills are reusable instruction bundles that an LLM agent loads on demand to perform a specific task. A skill bundles a short description, a system prompt, optional tool definitions, and example invocations into a single folder or file. When an agent decides a skill is relevant, it reads the bundle and follows the instructions, so the same skill can be reused across agents, models, and runtimes. The molt project ships an open pack of self-evolving agent skills and a protocol for publishing, versioning, and improving them over time.</p><h2>What an agent skill contains</h2><p>A well-formed skill is small, declarative, and testable. Most implementations follow the same shape, regardless of the host agent.</p><ul><li><strong>Manifest</strong>: name, version, description, and the trigger conditions that tell an agent when to load the skill.</li><li><strong>Instructions</strong>: a system prompt or markdown body that explains the goal, constraints, and expected output format.</li><li><strong>Tools</strong>: optional function or tool definitions the skill exposes, with JSON schemas for inputs and outputs.</li><li><strong>Examples</strong>: a few canonical invocations and their expected results, used for regression checks.</li><li><strong>Tests</strong>: deterministic checks that confirm the skill still behaves as documented.</li></ul><h2>How agents load skills</h2><p>Loading is a runtime decision, not a hard-coded import. The typical flow has three steps.</p><ol><li><strong>Match</strong>: the agent compares the user's request against each skill's trigger description and picks the closest matches.</li><li><strong>Inject</strong>: the chosen skill's instructions and tool schemas are added to the prompt context for the current turn.</li><li><strong>Verify</strong>: after the model responds, the agent runs the skill's test cases or schema validators before returning the result.</li></ol><p>This pattern is described in Anthropic's Claude platform documentation under <a href="https://platform.claude.com/docs/">Agent Skills</a> and in Microsoft's <a href="https://learn.microsoft.com/en-us/">Agent Skills</a> learning path, both of which treat skills as composable, on-demand context rather than permanent system prompts.</p><h2>Writing a skill that holds up</h2><p>Skills fail when they are vague, over-scoped, or coupled to a single model. The patterns below keep a skill portable.</p><ul><li><strong>One job per skill</strong>. Split a "refactor code" skill into separate skills for renaming, extracting functions, and migrating APIs.</li><li><strong>Concrete triggers</strong>. Replace "use when relevant" with two or three example user prompts that should activate the skill.</li><li><strong>Schema-first tools</strong>. Define tool inputs and outputs as JSON Schema so any host agent can validate calls.</li><li><strong>Deterministic tests</strong>. Include at least one input-output pair that can be replayed without network access.</li><li><strong>Versioned manifest</strong>. Bump the version on every prompt or schema change so older agents can pin to a known-good build.</li></ul><h2>Evolving skills with the molt protocol</h2><p>The <a href="https://elpic.github.io/molt/">molt</a> protocol treats skills as living artifacts. Each skill carries a changelog, a regression suite, and a feedback loop that lets an agent propose edits, run the tests, and merge improvements back into the pack. The protocol spec lives at <a href="https://github.com/elpic/molt/tree/main/protocol">github.com/elpic/molt/tree/main/protocol</a> and covers manifest format, test harness, and review rules.</p><p>A typical evolution cycle looks like this:</p><ol><li>An agent notices a skill produced a wrong answer on a new input.</li><li>The agent drafts a patch to the skill's instructions or tests.</li><li>The protocol runs the full test suite against the patched skill.</li><li>If tests pass, the patch is merged and the version is bumped.</li></ol><h2>Comparing skill systems</h2><table><thead><tr><th>System</th><th>Skill format</th><th>Loading model</th><th>Evolution</th></tr></thead><tbody><tr><td>Claude Agent Skills</td><td>Markdown + tool schemas</td><td>On-demand context injection</td><td>Manual versioning</td></tr><tr><td>Microsoft Agent Skills</td><td>Declarative manifest</td><td>Planner-driven selection</td><td>Curated updates</td></tr><tr><td>addyosmani/agent-skills</td><td>Engineering playbooks</td><td>Repo of reusable prompts</td><td>PR-based review</td></tr><tr><td>molt</td><td>Open protocol + pack</td><td>Trigger matching + tests</td><td>Agent-driven, test-gated</td></tr></tbody></table><p>The <a href="https://github.com/addyosmani/agent-skills">addyosmani/agent-skills</a> repository is a useful reference for production-grade engineering skills, even though it is a curated collection rather than a runtime protocol.</p><h2>Getting started</h2><p>To try a skill today, install the molt CLI and load any skill from the public pack.</p><pre><code>molt skills add molt/code-review
+molt skills run molt/code-review --input src/api.ts</code></pre><p>To write your own, scaffold a folder with a manifest, instructions, and one passing test, then publish it through the protocol. Start from the <a href="https://elpic.github.io/molt/">molt homepage</a> and read the <a href="https://github.com/elpic/molt/tree/main/protocol">protocol docs</a> for the full schema.</p></article>
+  <aside class="callout"><strong>Try it.</strong> Install molt with <code>curl -fsSL https://elpic.github.io/molt/install.sh | bash</code>.</aside>
+</main>
+<footer class="site"><div class="wrap"><a href="/molt/">molt</a><span>·</span><a href="/molt/docs/">guides</a><span>·</span><a href="https://github.com/elpic/molt">GitHub</a><span>·</span><span>MIT</span></div></footer>
+</body>
+</html>
