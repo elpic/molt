@@ -157,15 +157,19 @@ Six prompt files ship in `commands/molt/` and are linked into both harnesses:
 
 | Claude Code | OpenCode | Purpose |
 |---|---|---|
-| `/molt:inspect [scope]` | `/molt/inspect [scope]` | List skills, rule counts, topics, flags |
+| `/molt:inspect [scope] [--open]` | `/molt/inspect [scope] [--open]` | List skills, rules, topics, flags. `--open` opens the gist |
 | `/molt:add <skill> <rule>` | `/molt/add <skill> <rule>` | Add one rule with evidence |
 | `/molt:review <skill>` | `/molt/review <skill>` | Propose confirm, refine, or retire |
-| `/molt:sync` | `/molt/sync` | Merge unsynced fallback blocks |
+| `/molt:sync` | `/molt/sync` | Reconcile queued changes. Automatic at session start |
 | `/molt:doctor` | `/molt/doctor` | Check pack, links, store, and gist |
 | `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill |
 
 They are prompts, not a runtime. The agent uses the same `gh` and file tools it
 already has. Local skills live in `~/.molt-local/skills/` and survive updates.
+Each command has a page at
+[`elpic.github.io/molt/docs/commands`](https://elpic.github.io/molt/docs/commands/).
+Sync runs automatically: the molt block tells the agent to reconcile unsynced
+changes at session start, and `/molt/sync` forces it immediately.
 
 ## First run and fallback
 

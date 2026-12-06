@@ -8,8 +8,12 @@ fallback.
 
 ## 1. Recall
 
-Read the `STORE:` line from harness memory/router. Load the skill's file from the
-gist:
+Read the `STORE:` line from harness memory/router. Before loading the skill's
+file, check for a `molt:<skill>` block marked `unsynced: true`. If one exists and
+the gist is reachable, reconcile it first: fetch, merge by rule id, write, read
+back, clear the flag. Do not wait for a manual sync.
+
+Load the skill's file from the gist:
 
 ```bash
 gh gist view <id> --filename <skill>.md --raw

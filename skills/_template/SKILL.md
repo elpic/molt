@@ -18,6 +18,10 @@ you to …". If it would fire on half of all tasks, it is too broad.
 The rules live in the shared gist, not in this folder. Find the `STORE:` line in
 this harness's memory/router.
 
+Before loading the rules, reconcile any `molt:<skill>` block marked
+`unsynced: true`. Fetch the gist file, merge by rule id, write it, read it back,
+and clear the flag. A queued change must not wait for a manual sync.
+
 1. Load this skill's rules:
 
    ```bash

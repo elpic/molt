@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""Build one docs page per molt command.
+
+Reads docs/command-template.html, fills the placeholders from the PAGES table,
+and writes docs/commands/<name>/index.html. Standard library only.
+"""
+
+from __future__ import annotations
+
+import html
+from pathlib import Path
+
+DATE = "2026-12-06"
+ROOT = Path(__file__).resolve().parent.parent
+TEMPLATE = ROOT / "docs" / "command-template.html"
+
+PAGES = {
+    "inspect": {
+        "title": "molt inspect: read the rule store",
+        "description": "Use /molt/inspect to list every skill, rule status, topic confidence, and unsynced fallback block. Add --open to open the gist in the browser.",
+        "tag": "read-only",
+        "command": "/molt/inspect [scope] [--open]",
+        "claude": "/molt:inspect [scope] [--open]",
+        "body": """
+<p><code>/molt/inspect</code> is the read-only view of the store. It answers one question: what does molt know right now? It reads the gist and the fallback blocks, then prints a compact report. It never writes.</p>
+
+<h2>What it shows</h2>
+<ul>
+<li><strong>Skills.</strong> Every <code>&lt;skill&gt;.md</code> in the gist with Active, Probation, and Retired counts, the oldest <code>last_confirmed</code>, and any rule that has no evidence line.</li>
+<li><strong>Topics.</strong> Rows from <code>index.md</code> with confidence, updated date, and review after. Overdue topics are flagged.</li>
+<li><strong>Unseeded skills.</strong> Skills that have no file in the gist yet, so you know a first run will create one.</li>
+<li><strong>Fallback queue.</strong> Any <code>molt:&lt;skill&gt;</code> block marked <code>unsynced: true</code>.</li>
+</ul>
+
+<h2>Usage</h2>
+<pre><code>/molt/inspect
+/molt/inspect debugging
+/molt/inspect --open</code></pre>
+<p>Scope it to one skill or one topic name. With no argument it reports everything.</p>
+
+<h2>Open the gist</h2>
+<p><code>--open</code> resolves the <code>STORE:</code> id and runs <code>gh gist view &lt;id&gt; --web</code>, which opens the gist in your default browser. The report still prints, so you can read the summary and edit the raw Markdown in one step.</p>
+
+<h2>How it finds the store</h2>
+<p>It reads the <code>STORE:</code> line from the molt block in harness memory. If no store is configured it stops and tells you to run the installer with <code>--store</code> instead of guessing. If the gist is unreachable it reads the fallback blocks and says so.</p>
+
+<h2>What it does not do</h2>
+<p>Inspect never seeds, repairs, or updates a rule. Use <code>/molt/add</code> to write one rule, <code>/molt/review</code> to change a skill after an evaluation, and <code>/molt/sync</code> to flush the fallback queue.</p>
+
+<h2>Output</h2>
+<pre><code>skill        active  probation  retired  oldest confirmed
+debugging         9          2        1  2026-11-18
+code-review       7          1        0  2026-11-30
+
+topics        confidence  updated     review after
+hexagonal     0.8         2026-11-22  2027-02-22
+
+flags: debugging D11 has no evidence; 1 unsynced block in ~/.claude/CLAUDE.md</code></pre>
+<p>A fresh gist lists every skill as unseeded. That is expected: the first real run creates the skill file from its seed rules.</p>
+""",
+    },
+    "add": {
+        "title": "molt add: write one evidence-backed rule",
+        "description": "Use /molt/add to append one rule to a skill file in the gist. It seeds a missing file, merges by rule id, writes, and reads back.",
+        "tag": "writes the gist",
+        "command": "/molt/add <skill> <rule>",
+        "claude": "/molt:add <skill> <rule>",
+        "body": """
+<p><code>/molt/add</code> writes one rule to one skill file in the gist. It is the manual version of the persist step in the evolve loop: evidence first, one change, then a read-back.</p>
+
+<h2>Usage</h2>
+<pre><code>/molt/add debugging "Log the failing seed before bisecting a flaky test."
+/molt/add code-review "Lead with blocking findings, then nits."
+/molt/add topic hexagonal-architecture "Ports and adapters fit when the domain has more than one delivery edge."</code></pre>
+
+<h2>What happens</h2>
+<ol>
+<li>Reads the <code>STORE:</code> line and the current <code>&lt;skill&gt;.md</code>.</li>
+<li>If the file is missing, seeds it from <code>skills/&lt;skill&gt;/SKILL.md</code> as Probation.</li>
+<li>Merges by rule id. Existing evidence lines are kept.</li>
+<li>Adds the new rule as Probation with a dated evidence line and a specific reason.</li>
+<li>Writes with <code>gh gist edit</code>, reads the file back, and confirms the rule is present.</li>
+</ol>
+
+<h2>Topic variant</h2>
+<p>Prefix the target with <code>topic</code> to write knowledge instead of procedure. The page is saved as <code>topic-&lt;slug&gt;.md</code> with sources, access dates, confidence, <code>review_after</code>, and a fit check, and its row is added to <code>index.md</code>.</p>
+
+<h2>Guardrails</h2>
+<ul>
+<li>One rule per call. A batch after one bad day is overfitting.</li>
+<li>Evidence is a pointer, not a story: date, what happened, why the rule changed.</li>
+<li>Never delete a rule. Retire it with a reason.</li>
+<li>No secrets, client names, or confidential detail. A secret gist is unlisted, not private.</li>
+<li>No read-back, no success. The write is not persisted until the read proves it.</li>
+</ul>
+
+<h2>When not to use it</h2>
+<p>If the run was not evaluated, do not add anything. If a rule needs to be narrowed, confirmed, or retired, use <code>/molt/review</code>.</p>
+""",
+    },
+    "review": {
+        "title": "molt review: confirm, refine, or retire rules",
+        "description": "Use /molt/review to score one skill's rules against EVAL.md, flag contradictions and stale rules, and apply changes only after approval.",
+        "tag": "proposes changes",
+        "command": "/molt/review <skill>",
+        "claude": "/molt:review <skill>",
+        "body": """
+<p><code>/molt/review</code> scores one skill against its <code>EVAL.md</code> and proposes changes to its rules. It is read-only until you approve the diff.</p>
+
+<h2>Usage</h2>
+<pre><code>/molt/review debugging
+/molt/review code-review</code></pre>
+
+<h2>What it checks</h2>
+<ul>
+<li><strong>Confirm.</strong> The rule prevented a mistake, with a specific reason.</li>
+<li><strong>Refine.</strong> The rule was followed but the result was still wrong, so the scope or wording is off.</li>
+<li><strong>Retire.</strong> The rule never applies, contradicts another rule, or stopped being true.</li>
+<li><strong>Leave.</strong> No evidence either way. Doing nothing is a valid outcome.</li>
+</ul>
+<p>It also flags rules with no evidence, Active content over the soft budget, contradictions, and stale topic rows.</p>
+
+<h2>Approval flow</h2>
+<ol>
+<li>Loads the skill file and the topics it touches.</li>
+<li>Shows a compact proposed diff: rule id, current status, proposed status, reason.</li>
+<li>Waits for your approval.</li>
+<li>Fetches the file again, merges by rule id, writes, and reads back.</li>
+</ol>
+
+<h2>Rules of the review</h2>
+<ul>
+<li>Never delete a rule. Retire it with a reason and keep the history.</li>
+<li>One change per run unless you explicitly ask for a cleanup.</li>
+<li>Confirmation needs a specific reason, not "it went well".</li>
+<li>Do not rewrite a topic from memory. A fact needs a source and an access date.</li>
+</ul>
+
+<h2>Why approval first</h2>
+<p>A review is a judgment call about trade-offs. The point is to see the diff before the store changes, especially when two rules disagree. If the agent writes first, the history hides the decision.</p>
+""",
+    },
+    "sync": {
+        "title": "molt sync: flush the offline queue",
+        "description": "molt reconciles unsynced fallback blocks automatically at session start. Use /molt/sync to force the merge when you do not want to wait.",
+        "tag": "reconciles",
+        "command": "/molt/sync",
+        "claude": "/molt:sync",
+        "body": """
+<p>molt merges queued fallback changes at the start of the next session. <code>/molt/sync</code> forces that merge now.</p>
+
+<h2>When a queue exists</h2>
+<p>When the gist is unreachable, molt writes a compact <code>molt:&lt;skill&gt;</code> block into harness memory and marks it <code>unsynced: true</code>. That block is a queue, not a second source of truth.</p>
+<ul>
+<li>You worked offline or without <code>gh</code> auth.</li>
+<li>A run changed a rule but could not reach GitHub.</li>
+<li>A new machine still has an unsynced block.</li>
+</ul>
+
+<h2>What it does</h2>
+<ol>
+<li>Finds every <code>molt:&lt;skill&gt;</code> block marked <code>unsynced: true</code>.</li>
+<li>Reads the matching gist file.</li>
+<li>Merges by rule id, keeping every evidence line.</li>
+<li>Writes the merged file and reads it back.</li>
+<li>Marks the block synced or removes it.</li>
+</ol>
+
+<h2>Usage</h2>
+<pre><code>/molt/sync</code></pre>
+<p>It reports what merged, what failed, and anything still queued. If GitHub is still unreachable, the queue stays intact.</p>
+
+<h2>Automatic path</h2>
+<p>The molt block in harness memory tells the agent to reconcile at session start, before it uses any rules. The installer also reports how many unsynced files it found. The command exists for the cases where you want the merge immediately.</p>
+
+<h2>Guardrails</h2>
+<ul>
+<li>Never drop an evidence line.</li>
+<li>Never overwrite a newer gist rule with an older fallback.</li>
+<li>If the read-back fails, the block stays unsynced.</li>
+<li>Do not create a local rules file as a workaround. That is the failure this command exists to prevent.</li>
+</ul>
+""",
+    },
+    "doctor": {
+        "title": "molt doctor: check the install",
+        "description": "Use /molt/doctor to verify the pack, skill links, command links, store pointer, and gist reachability, with the exact fix for each failure.",
+        "tag": "read-only",
+        "command": "/molt/doctor",
+        "claude": "/molt:doctor",
+        "body": """
+<p><code>/molt/doctor</code> checks that the pack, the harness links, the store pointer, and the gist all line up. It is read-only and names the exact fix for each failure.</p>
+
+<h2>What it checks</h2>
+<ul>
+<li><strong>Pack.</strong> The install directory exists, is a clone of <code>elpic/molt</code>, and how far it is behind <code>origin/main</code>.</li>
+<li><strong>Skills.</strong> Every <code>skills/*/SKILL.md</code> exists, including local skills.</li>
+<li><strong>Links.</strong> Claude Code and OpenCode skills directories contain symlinks into the pack.</li>
+<li><strong>Commands.</strong> The <code>molt/</code> command files are linked into both harnesses.</li>
+<li><strong>Store.</strong> The <code>STORE:</code> ids in both memory files match.</li>
+<li><strong>Gist.</strong> <code>gh gist view &lt;id&gt; --files</code> works and the skill and topic files are listed.</li>
+<li><strong>Fallback.</strong> Any <code>unsynced: true</code> blocks are reported.</li>
+</ul>
+
+<h2>Usage</h2>
+<pre><code>/molt/doctor</code></pre>
+
+<h2>Output</h2>
+<pre><code>pack       OK  d96207f
+skills     OK  6 skills, all with SKILL.md
+links      OK  claude: 6, opencode: 6
+commands   OK  claude: 6, opencode: 6
+store      OK  gist 2c8a...
+gist       OK  index.md, README.md
+result     install looks correct</code></pre>
+
+<h2>Common fixes</h2>
+<ul>
+<li><strong>Pack behind.</strong> Run <code>git -C ~/.molt pull --ff-only</code> or rerun the installer.</li>
+<li><strong>Missing links.</strong> Rerun <code>install.sh</code>. It is idempotent and reuses the store.</li>
+<li><strong>Gist unreachable.</strong> Run <code>gh auth status</code>, then <code>gh auth login</code>.</li>
+<li><strong>No store.</strong> Rerun with <code>--store &lt;gist-id&gt;</code>. Never invent a store.</li>
+</ul>
+""",
+    },
+    "new": {
+        "title": "molt new: scaffold a local skill",
+        "description": "Use /molt/new to create a skill in ~/.molt-local/skills from the template, link it into Claude Code and OpenCode, and keep it out of the pack.",
+        "tag": "local only",
+        "command": "/molt/new <name>",
+        "claude": "/molt:new <name>",
+        "body": """
+<p><code>/molt/new</code> scaffolds a new skill on this machine. Rules are learned and live in the gist; skills are procedures and ship in the pack. A local skill is the middle step before it is contributed upstream.</p>
+
+<h2>Usage</h2>
+<pre><code>/molt/new release-notes</code></pre>
+<p>Names must use lowercase letters, digits, and hyphens. The command refuses anything else.</p>
+
+<h2>What it does</h2>
+<ol>
+<li>Copies <code>skills/_template</code> to <code>~/.molt-local/skills/&lt;name&gt;</code>.</li>
+<li>Rewrites <code>SKILL.md</code> and <code>EVAL.md</code> for the new skill: trigger, procedure, seed rules marked unverified, and success criteria.</li>
+<li>Links it into every installed harness, or tells you to rerun the installer.</li>
+<li>Leaves the pack untouched.</li>
+</ol>
+
+<h2>Where it lives</h2>
+<p>Local skills live in <code>~/.molt-local/skills/</code>. The installer links both the pack and the local directory, so they survive <code>git pull</code>. They are not in the upstream repository and do not appear on another machine.</p>
+
+<h2>First use</h2>
+<p>The first real run seeds <code>&lt;name&gt;.md</code> in the gist from the new skill's seed rules, as Probation. From then on it learns like any other skill.</p>
+
+<h2>Contributing it</h2>
+<p>When the procedure is stable, copy the folder to <code>skills/&lt;name&gt;</code> in the pack and open a pull request. Do not move learned rules into the pack; they stay in the gist.</p>
+""",
+    },
+}
+
+
+def main() -> None:
+    template = TEMPLATE.read_text(encoding="utf-8")
+    for name, page in PAGES.items():
+        slug = f"docs/commands/{name}"
+        values = {
+            "TITLE": html.escape(page["title"]),
+            "DESCRIPTION": html.escape(page["description"]),
+            "SLUG": slug,
+            "DATE": DATE,
+            "TAG": html.escape(page["tag"]),
+            "H1": html.escape(name),
+            "COMMAND": html.escape(page["command"]),
+            "CLAUDE_COMMAND": html.escape(page["claude"]),
+            "BODY": page["body"].strip(),
+        }
+        out = template
+        for key, value in values.items():
+            out = out.replace("{{" + key + "}}", value)
+        target = ROOT / "docs" / "commands" / name / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(out, encoding="utf-8")
+        print(f"wrote {target.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

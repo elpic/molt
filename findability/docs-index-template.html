@@ -32,6 +32,7 @@
   .guides a{font-size:20px;font-weight:600;color:var(--text)}
   .guides a:hover{color:var(--accent)}
   .guides p{margin:6px 0 0;color:var(--muted);font-size:14px}
+  h2.section{font-size:22px;letter-spacing:-.3px;margin:48px 0 8px}
   footer.site{border-top:1px solid var(--line);margin-top:64px;padding:22px 0 40px;color:var(--muted);font:12px var(--mono)}
   footer.site .wrap{display:flex;gap:12px;flex-wrap:wrap}
 </style>
@@ -46,6 +47,15 @@
   <h1>Practical guides.</h1>
   <p class="lede">Agent skills, self-evolving rules, memory, and the harnesses molt supports. Each guide targets one real question and cites its sources.</p>
   <ul class="guides">{{ITEMS}}</ul>
+  <h2 class="section">Commands</h2>
+  <ul class="guides">
+    <li><a href="/molt/docs/commands/inspect/">inspect</a><p>List skills, rule counts, topics, confidence, and flags. Add <code>--open</code> to open the gist in the browser.</p></li>
+    <li><a href="/molt/docs/commands/add/">add</a><p>Write one rule with dated evidence, then read it back and prove it persisted.</p></li>
+    <li><a href="/molt/docs/commands/review/">review</a><p>Score one skill and propose confirm, refine, or retire changes before writing.</p></li>
+    <li><a href="/molt/docs/commands/sync/">sync</a><p>Merge unsynced fallback blocks at session start or on demand.</p></li>
+    <li><a href="/molt/docs/commands/doctor/">doctor</a><p>Check the pack, links, store pointer, and gist reachability.</p></li>
+    <li><a href="/molt/docs/commands/new/">new</a><p>Scaffold a local skill without touching the shared pack.</p></li>
+  </ul>
 </main>
 <footer class="site"><div class="wrap"><a href="/molt/">molt</a><span>·</span><a href="https://github.com/elpic/molt">GitHub</a><span>·</span><span>MIT</span></div></footer>
 </body>

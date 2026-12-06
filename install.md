@@ -94,15 +94,16 @@ The installer links six prompt files from `~/.molt/commands/molt/`:
 
 | Command | Claude Code | OpenCode | Purpose |
 |---|---|---|---|
-| inspect | `/molt:inspect [scope]` | `/molt/inspect [scope]` | List skills, rule counts, topics, flags |
+| inspect | `/molt:inspect [scope] [--open]` | `/molt/inspect [scope] [--open]` | List skills, rules, topics, flags. `--open` opens the gist |
 | add | `/molt:add <skill> <rule>` | `/molt/add <skill> <rule>` | Add one rule with evidence |
 | review | `/molt:review <skill>` | `/molt/review <skill>` | Propose confirm, refine, or retire |
-| sync | `/molt:sync` | `/molt/sync` | Merge unsynced fallback blocks |
+| sync | `/molt:sync` | `/molt/sync` | Reconcile queued changes. Automatic at session start |
 | doctor | `/molt:doctor` | `/molt/doctor` | Check pack, links, store, and gist |
 | new | `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill |
 
 Commands are prompts, not a runtime. They use the tools the agent already has.
-Skip them with `--no-commands`.
+Skip them with `--no-commands`. Each command has a page at
+[`elpic.github.io/molt/docs/commands`](https://elpic.github.io/molt/docs/commands/).
 
 Manual link:
 

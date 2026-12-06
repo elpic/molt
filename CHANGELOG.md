@@ -11,6 +11,11 @@ All notable changes are documented here. The format follows
 - Six molt commands: `inspect`, `add`, `review`, `sync`, `doctor`, and `new`.
   They are static prompt files linked into Claude Code and OpenCode, not a
   runtime.
+- One docs page per command under `/docs/commands/<name>/`, with a commands
+  index and sitemap entries.
+- `inspect --open` opens the store gist in the default browser.
+- Unsynced fallback blocks reconcile at the start of the next session without
+  waiting for a manual command. The installer reports how many files are queued.
 - Local skills in `~/.molt-local/skills/`, linked by the installer and scaffolded
   by `/molt:new`.
 
