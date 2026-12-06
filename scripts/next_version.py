@@ -112,7 +112,7 @@ def main() -> int:
     if args.github:
         print(f"previous={previous or ''}")
         print(f"bump={bump}")
-        print(f"version={version or ''}")
+        print(f"value={version or ''}")
     else:
         print(f"previous: {previous or '(none)'}")
         print(f"commits:  {len(commits)}")
