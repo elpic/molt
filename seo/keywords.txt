@@ -1,0 +1,12 @@
+# Target queries for https://elpic.github.io/molt/
+# One keyword per line. Comments and blank lines are ignored.
+agent skills
+ai agent skills
+self-evolving agent skills
+self improving ai agents
+agent skills specification
+portable agent skills
+ai agent memory
+claude skills
+opencode skills
+agent skill library

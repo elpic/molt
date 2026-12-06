@@ -5,3 +5,8 @@
 
 # Local harness state, if someone vendors the pack into a project
 .claude/settings.local.json
+
+# Generated SEO reports (the workflow uploads them and comments on an issue)
+seo/reports/
+seo/latest.json
+seo/issue.md

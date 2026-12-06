@@ -1,0 +1,58 @@
+# SEO report
+
+A scheduled GitHub Action checks where `https://elpic.github.io/molt/` ranks for
+the keywords in [`keywords.txt`](keywords.txt), writes a small report, and
+comments it on a single `seo-report` issue.
+
+## Cost
+
+It uses DataForSEO's **Live** Google Organic endpoint for a short list:
+
+- depth 20 is 2 SERP pages per keyword
+- Live mode is $0.002 per page
+- 10 keywords per run costs about **$0.04**
+- every other day is about **$0.60/month**
+
+The $50 DataForSEO minimum top-up lasts years at this scale.
+
+## Secrets
+
+Set these repository secrets:
+
+- `DATAFORSEO_LOGIN`
+- `DATAFORSEO_PASSWORD`
+
+Use the credentials from **API Access** in the DataForSEO dashboard, not the
+account email and password.
+
+## Run it locally
+
+```bash
+export DATAFORSEO_LOGIN='...'
+export DATAFORSEO_PASSWORD='...'
+
+# plan only
+python3 scripts/seo_report.py --dry-run
+
+# real run
+python3 scripts/seo_report.py
+```
+
+The report lands in `seo/reports/YYYY-MM-DD.md`, the latest snapshot in
+`seo/latest.json`, and the issue body in `seo/issue.md`. Those three are
+generated and gitignored.
+
+## Changing the keyword list
+
+Edit [`keywords.txt`](keywords.txt), one query per line. Keep the list short:
+every line is a paid SERP request on every run.
+
+## Notes
+
+- The endpoint returns Google redirect URLs in 2026, so the report reads the
+  `breadcrumb` and `website_name` fields to identify the ranking site.
+- Live mode is used for simplicity. If the list grows past a few dozen
+  keywords, switch to the Standard queue: same data, about 3x cheaper, but it
+  needs task polling.
+- The Action never commits to `main`. It uploads an artifact and comments on the
+  issue, so branch protection stays intact.

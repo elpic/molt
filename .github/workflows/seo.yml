@@ -1,0 +1,73 @@
+name: SEO report
+
+on:
+  schedule:
+    # Every other day at 06:00 UTC. GitHub may delay scheduled runs.
+    - cron: "0 6 */2 * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Plan only, no DataForSEO calls"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: seo-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: Rank report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run report
+        env:
+          DATAFORSEO_LOGIN: ${{ secrets.DATAFORSEO_LOGIN }}
+          DATAFORSEO_PASSWORD: ${{ secrets.DATAFORSEO_PASSWORD }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [ "$DRY_RUN" = "true" ]; then
+            python3 scripts/seo_report.py --dry-run
+          else
+            python3 scripts/seo_report.py
+          fi
+
+      - name: Upload report
+        if: github.event_name == 'schedule' || inputs.dry_run != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: seo-report
+          path: |
+            seo/reports/
+            seo/issue.md
+          retention-days: 30
+
+      - name: Post issue
+        if: github.event_name == 'schedule' || inputs.dry_run != true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          gh label create seo-report --color 7dd3a0 --description "Automated SEO report" >/dev/null 2>&1 || true
+          printf '\n[Run details](%s)\n' "$RUN_URL" >> seo/issue.md
+          number=$(gh issue list --label seo-report --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file seo/issue.md
+          else
+            gh issue create --title "SEO report" --label seo-report --body-file seo/issue.md
+          fi
