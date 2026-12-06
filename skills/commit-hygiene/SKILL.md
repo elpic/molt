@@ -1,6 +1,7 @@
 ---
 name: commit-hygiene
 description: "Use when staging changes or writing a git commit message. Produces atomic, reviewable commits without rewriting shared history."
+prefix: CH
 ---
 
 # Commit Hygiene

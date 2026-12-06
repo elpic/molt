@@ -76,9 +76,15 @@ It prints the gist URL. Copy the id (the part after the last `/`) into the
 STORE: gist 0123456789abcdef0123456789abcdef
 ```
 
-Then symlink the skills and start a session. On the first run for a skill, the
-agent adds `<skill>.md` to the gist from the seed rules. Topic files are added
-when a task needs knowledge that is not there yet.
+The installer does this for you and then seeds every skill file from its
+**Seed rules**, so the store is usable on the first session instead of waiting
+for each skill's first run. Seeds enter as **Probation** with `seed: unverified`
+evidence. Pass `--no-seed` to create an empty store instead, or run
+`scripts/seed-store.sh` later; it never overwrites a file that already exists.
+
+Then symlink the skills and start a session. If you skipped seeding, the first
+run for a skill adds `<skill>.md` to the gist from the seed rules. Topic files are
+added when a task needs knowledge that is not there yet.
 
 If you do not have a gist id yet, the skill should offer to create one instead of
 guessing.
@@ -121,6 +127,28 @@ gh gist view <id> --filename debugging.md --raw
 ```
 
 The read-back is mandatory. A write is not persisted until a read proves it.
+
+### Name the change
+
+A gist is a git repository, so each write is a revision. Two ways to write, and
+they differ in history:
+
+- `gh gist edit` is one step, but it records a revision with an **empty commit
+  message**. The diff and the evidence lines are the only record of intent.
+- clone, commit, push records a message, which is what `gist-history.sh` shows
+  first:
+
+```bash
+gh gist clone <id> /tmp/molt-store
+cd /tmp/molt-store
+# edit debugging.md
+git commit -am "debugging: confirm D3 (+0.05); retire D6 as too slow"
+git push
+```
+
+Prefer the second when the reason for the change will matter later. Either way,
+the **evidence line on the rule is the durable why**; the message is a summary of
+it. Never write a message that disagrees with the evidence.
 
 API equivalent, if the harness has HTTP but not `gh`:
 

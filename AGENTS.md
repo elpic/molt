@@ -27,7 +27,9 @@ done
 git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be committed"
 ```
 
-- New skill: copy `skills/_template/`, rename, rewrite both files.
+- New skill: copy `skills/_template/`, rename, rewrite both files. Set `prefix:`
+  in the frontmatter (two or three letters, unique across the pack); the installer
+  uses it for the rule ids when it seeds the gist.
 - Seeds: short, testable, marked as unverified. Rules discovered in your own work
   go to your gist, not into the pack.
 - Protocol changes: update `protocol/` and every skill that inlines the loop, so
@@ -56,11 +58,11 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
 - Keep the body harness-neutral. No shell injection blocks and no path that only
   one harness has.
 - The installer links every file, so a new command needs no script change.
-- Each command has a page under `docs/commands/<name>/`. Edit the page content in
-  `scripts/build_command_pages.py` and rerun it; do not hand-edit the generated
-  HTML.
-- When the set changes, update `install.md`, `README.md`, `llms.txt`, the sitemap,
-  and `protocol/harnesses.md` together.
+- Adding a command is one place: a `PAGES` entry plus `SUMMARIES` and `ICONS` in
+  `scripts/build_command_pages.py`. Run it and it regenerates the command pages,
+  `docs/commands/index.html`, the README and install.md tables, `llms.txt`, the
+  sitemap, and the homepage grid, with the count derived. Never hand-edit those
+  listings or write a command count into prose.
 
 ## Findability automation
 

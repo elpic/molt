@@ -9,7 +9,8 @@ curl -fsSL https://elpic.github.io/molt/install.sh | bash
 ```
 
 It clones into `~/.molt`, symlinks the skills and commands into both harnesses, creates a
-secret gist if `gh` is authenticated, and writes the `STORE:` pointer into
+secret gist if `gh` is authenticated, seeds every skill file from its `SKILL.md`
+seed rules as Probation, and writes the `STORE:` pointer into
 `~/.claude/CLAUDE.md` and `~/.config/opencode/AGENTS.md`.
 
 ```bash
@@ -17,6 +18,8 @@ secret gist if `gh` is authenticated, and writes the `STORE:` pointer into
 curl -fsSL .../install.sh | bash -s -- --store <gist-id>
 # skills only, configure the store later
 curl -fsSL .../install.sh | bash -s -- --no-store
+# start from an empty store; the first run of each skill seeds it
+curl -fsSL .../install.sh | bash -s -- --no-seed
 # preview
 curl -fsSL .../install.sh | bash -s -- --dry-run
 # one harness only
@@ -24,7 +27,8 @@ curl -fsSL .../install.sh | bash -s -- --no-opencode
 ```
 
 The script is idempotent: re-running pulls the pack and updates the config block
-in place. It never writes a rules file.
+in place. Seeding is additive — a `<skill>.md` that already exists is never
+overwritten. It never writes a rules file.
 
 ## Manual setup
 
@@ -90,16 +94,20 @@ For Cursor, either append the router to `AGENTS.md` or save it as
 
 ### Commands
 
-The installer links six prompt files from `~/.molt/commands/molt/`:
+The installer links every prompt file in `~/.molt/commands/molt/`:
 
+<!-- molt:commands:start -->
 | Command | Claude Code | OpenCode | Purpose |
 |---|---|---|---|
-| inspect | `/molt:inspect [scope] [--open]` | `/molt/inspect [scope] [--open]` | List skills, rules, topics, flags. `--open` opens the gist |
-| add | `/molt:add <skill> <rule>` | `/molt/add <skill> <rule>` | Add one rule with evidence |
-| review | `/molt:review <skill>` | `/molt/review <skill>` | Propose confirm, refine, or retire |
-| sync | `/molt:sync` | `/molt/sync` | Reconcile queued changes. Automatic at session start |
-| doctor | `/molt:doctor` | `/molt/doctor` | Check pack, links, store, and gist |
-| new | `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill |
+| inspect | `/molt:inspect [scope] [--open]` | `/molt/inspect [scope] [--open]` | List skills, rule counts, topics, confidence, and flags. Add `--open` to open the gist in the browser. |
+| add | `/molt:add <skill> <rule>` | `/molt/add <skill> <rule>` | Write one rule with dated evidence, then read it back and prove it persisted. |
+| review | `/molt:review <skill>` | `/molt/review <skill>` | Score one skill and propose confirm, refine, or retire changes before writing. |
+| sync | `/molt:sync` | `/molt/sync` | Merge unsynced fallback blocks at session start or on demand. |
+| doctor | `/molt:doctor` | `/molt/doctor` | Check the pack, links, store pointer, and gist reachability. |
+| new | `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill without touching the shared pack. |
+| history | `/molt:history [skill] [--limit N] [--diff]` | `/molt/history [skill] [--limit N] [--diff]` | Read the store's revisions and the evidence line behind each rule change. |
+| clear | `/molt:clear <skill\|topic\|seeds\|all>` | `/molt/clear <skill\|topic\|seeds\|all>` | Remove a skill, a topic, the seed-only files, or everything. The gist keeps every revision. |
+<!-- molt:commands:end -->
 
 Commands are prompts, not a runtime. They use the tools the agent already has.
 Skip them with `--no-commands`. Each command has a page at

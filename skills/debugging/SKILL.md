@@ -1,6 +1,7 @@
 ---
 name: debugging
 description: "Use when something fails and the cause is not obvious. Reproduces the failure, isolates it, tests one hypothesis at a time, and leaves a regression test."
+prefix: D
 ---
 
 # Debugging
