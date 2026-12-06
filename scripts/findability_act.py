@@ -72,7 +72,7 @@ Body rules:
 """
 
 
-def call_model(prompt: str, model: str) -> dict:
+def _request(prompt: str, model: str) -> dict:
     key = os.environ.get("OPENCODE_API_KEY")
     if not key:
         raise SystemExit("OPENCODE_API_KEY is required")
@@ -99,42 +99,55 @@ def call_model(prompt: str, model: str) -> dict:
     for attempt in range(3):
         try:
             with urllib.request.urlopen(request, timeout=180) as response:
-                data = json.load(response)
-            break
+                return json.load(response)
         except urllib.error.HTTPError as exc:
             last = f"HTTP {exc.code}: {exc.read().decode('utf-8', 'replace')[:300]}"
             if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
                 time.sleep(5 * (attempt + 1))
                 continue
-            raise SystemExit(f"OpenCode {last}") from exc
+            raise
         except urllib.error.URLError as exc:
             last = f"network error: {exc.reason}"
             if attempt < 2:
                 time.sleep(5 * (attempt + 1))
                 continue
-            raise SystemExit(f"OpenCode {last}") from exc
-    else:
-        raise SystemExit(f"OpenCode request failed: {last}")
+            raise
+    raise RuntimeError(last or "request failed")
 
-    try:
-        choice = data["choices"][0]
-        content = (choice.get("message") or {}).get("content") or ""
-        content = content.strip()
-    except (KeyError, IndexError, TypeError) as exc:
-        raise SystemExit(f"unexpected OpenCode response: {str(data)[:300]}") from exc
-    if not content:
-        raise SystemExit(
-            f"empty model content (finish_reason={choice.get('finish_reason')}); "
-            "try a non-reasoning model"
-        )
-    if content.startswith("```"):
-        content = re.sub(r"^```[a-zA-Z]*\s*", "", content)
-        content = re.sub(r"\s*```$", "", content)
-    try:
-        page = json.loads(content)
-    except json.JSONDecodeError as exc:
-        raise SystemExit(f"model did not return JSON: {content[:300]}") from exc
-    return page
+
+def call_model(prompt: str, models: list[str]) -> tuple[dict, str]:
+    errors: list[str] = []
+    for model in models:
+        try:
+            data = _request(prompt, model)
+        except urllib.error.HTTPError as exc:
+            errors.append(f"{model}: HTTP {exc.code}")
+            if exc.code in (401, 403):
+                break
+            continue
+        except Exception as exc:  # network or timeout
+            errors.append(f"{model}: {exc}")
+            continue
+
+        try:
+            choice = data["choices"][0]
+            content = ((choice.get("message") or {}).get("content") or "").strip()
+        except (KeyError, IndexError, TypeError):
+            errors.append(f"{model}: malformed response")
+            continue
+        if not content:
+            errors.append(f"{model}: empty content ({choice.get('finish_reason')})")
+            continue
+        if content.startswith("```"):
+            content = re.sub(r"^```[a-zA-Z]*\s*", "", content)
+            content = re.sub(r"\s*```$", "", content)
+        try:
+            page = json.loads(content)
+        except json.JSONDecodeError:
+            errors.append(f"{model}: returned non-JSON")
+            continue
+        return page, model
+    raise SystemExit("all models failed: " + "; ".join(errors))
 
 
 def validate(page: dict) -> None:
@@ -201,7 +214,7 @@ def main() -> int:
     parser.add_argument("--home", type=Path, default=Path("index.html"))
     parser.add_argument("--pr-out", type=Path, default=Path("findability/pr.json"))
     parser.add_argument("--body-out", type=Path, default=Path("findability/pr-body.md"))
-    parser.add_argument("--model", default=os.environ.get("OPENCODE_MODEL", "glm-5.2"))
+    parser.add_argument("--model", default=None)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--response-file", type=Path, default=None, help="Use a saved model response (testing).")
     args = parser.parse_args()
@@ -218,7 +231,7 @@ def main() -> int:
     if args.dry_run:
         print(f"keyword: {keyword}")
         print(f"slug: {slug}")
-        print(f"model: {args.model}")
+        print(f"models: {args.model or os.environ.get('OPENCODE_MODELS', 'default list')}")
         print("--- prompt ---")
         print(prompt)
         return 0
@@ -226,7 +239,16 @@ def main() -> int:
     if args.response_file:
         page = json.loads(args.response_file.read_text(encoding="utf-8"))
     else:
-        page = call_model(prompt, args.model)
+        models = (
+            [args.model]
+            if args.model
+            else os.environ.get(
+                "OPENCODE_MODELS",
+                "kimi-k2.5,kimi-k2.6,deepseek-v4-flash,minimax-m2.5,glm-5.1,deepseek-v4-pro",
+            ).split(",")
+        )
+        page, used = call_model(prompt, [item.strip() for item in models if item.strip()])
+        print(f"model used: {used}")
     validate(page)
 
     date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
