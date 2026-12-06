@@ -22,6 +22,10 @@ jobs:
           ./install.sh --help >/dev/null
           HOME=$(mktemp -d) ./install.sh --dry-run --no-store --no-config >/dev/null
 
+      - name: Test installer
+        shell: bash
+        run: /bin/bash scripts/test-install.sh
+
       - name: Validate skill folders
         shell: bash
         run: |
@@ -85,3 +89,12 @@ jobs:
             exit 1
           fi
           echo "All skill folders look valid."
+
+  installer:
+    name: Installer smoke test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test installer under system bash 3.2
+        run: /bin/bash scripts/test-install.sh

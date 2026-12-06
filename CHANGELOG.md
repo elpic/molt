@@ -23,6 +23,11 @@ All notable changes are documented here. The format follows
 
 - Re-running the installer now reuses the `STORE:` gist already recorded in
   harness memory instead of creating a second gist.
+- The bootstrap re-exec keeps the original flags, including `--store` and
+  `--dir`, and no longer expands an empty argument array under `set -u` on
+  bash 3.2.
+- A failed or skipped store seed is reported and does not abort the install; the
+  skill seeds on first use instead.
 
 ## [0.1.0] - 2026-12-06
 

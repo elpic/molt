@@ -55,6 +55,10 @@ Flags:
 EOF
 }
 
+# Capture the original arguments before the parser shifts them. The bootstrap
+# re-exec needs every flag, including --store and --dir.
+BOOTSTRAP_ARGS=("$@")
+
 while [ $# -gt 0 ]; do
   case "$1" in
     --store) STORE_ID="${2:?--store needs a gist id}"; shift 2 ;;
@@ -73,9 +77,6 @@ done
 
 # Accept a full gist URL as well as a bare id.
 STORE_ID="${STORE_ID##*/}"
-
-# The parser below consumes "$@", so keep the originals for the bootstrap re-exec.
-BOOTSTRAP_ARGS=("$@")
 
 say() { printf '%s\n' "$*"; }
 run() {
@@ -213,7 +214,9 @@ seed_store() {
   if [ "$DRY_RUN" = 1 ]; then
     args+=(--dry-run)
   fi
-  bash "$MOLT_DIR/scripts/seed-store.sh" "${args[@]}"
+  if ! bash "$MOLT_DIR/scripts/seed-store.sh" "${args[@]}"; then
+    say "==> seeding did not finish; each skill seeds on its first use"
+  fi
 }
 
 write_config() {
@@ -258,7 +261,7 @@ main() {
   # once from the updated copy so the rest of the run uses the new logic.
   if [ -z "${MOLT_BOOTSTRAPPED:-}" ] && [ "$DRY_RUN" = 0 ] && [ -f "$MOLT_DIR/install.sh" ]; then
     say "==> restarting from the updated installer"
-    MOLT_BOOTSTRAPPED=1 exec bash "$MOLT_DIR/install.sh" "${BOOTSTRAP_ARGS[@]}"
+    MOLT_BOOTSTRAPPED=1 exec bash "$MOLT_DIR/install.sh" ${BOOTSTRAP_ARGS[@]+"${BOOTSTRAP_ARGS[@]}"}
   fi
 
   discover_store
