@@ -21,6 +21,7 @@ Set these repository secrets:
 
 - `DATAFORSEO_LOGIN`
 - `DATAFORSEO_PASSWORD`
+- `OPENCODE_CLIENT_ID` (the OIDC client created by OpenCode for this repo)
 
 Use the credentials from **API Access** in the DataForSEO dashboard, not the
 account email and password.
@@ -43,6 +44,12 @@ The report lands in `findability/reports/YYYY-MM-DD.md`, the latest snapshot in
 generated and gitignored.
 
 ## The build handoff
+
+The `act` job turns the brief into a page with OpenCode and opens a PR. It runs
+on Mondays, only when no open `findability` PR exists. The brief also works as a
+Lovable prompt if you prefer to design the page there.
+
+Manual run: dispatch with `dry_run=false` and `act=true`.
 
 The report ends with **Build this next**: the first query where the site does not
 rank, a suggested URL, the top three results to beat, and a Lovable prompt.
