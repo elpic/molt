@@ -51,6 +51,8 @@ Lovable prompt if you prefer to design the page there.
 
 Manual run: dispatch with `dry_run=false` and `act=true`.
 
+The report issue can stay closed and still receive comments; set the `FINDABILITY_ISSUE` repository variable so the workflow keeps using it.
+
 The report ends with **Build this next**: the first query where the site does not
 rank, a suggested URL, the top three results to beat, and a Lovable prompt.
 Paste that prompt into the Lovable project, export the new page, and commit it.
