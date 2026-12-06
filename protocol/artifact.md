@@ -6,8 +6,6 @@ state branch, no file next to the skill.
 
 ```text
 gist <id>/
-├── README.md
-├── index.md                        # topic index
 ├── planning.md                     # skill rules
 ├── debugging.md
 ├── code-review.md
@@ -15,14 +13,20 @@ gist <id>/
 ├── research-brief.md
 ├── commit-hygiene.md
 ├── topic-hexagonal-architecture.md # domain knowledge
-└── topic-<slug>.md
+├── topic-<slug>.md
+└── index.md                        # topic index, created with the first topic
 ```
+
+The store holds nothing else. No `README.md`: a gist description already says
+what it is, and a file that no run reads is a file that drifts. No `index.md`
+until a topic exists, and `scripts/prune-store.sh` removes either one if an
+older install left it behind.
 
 The skill reads its file before acting and writes one evidence-backed change
 after the run. Topic files hold what the system has learned about the *subject*
-(architecture, testing, security, a domain), indexed by `index.md`. Because the
-gist is remote, the same brain is available to Claude Code, OpenCode, Codex, Pi,
-Gemini CLI, and Cursor on any machine.
+(architecture, testing, security, a domain), indexed by `index.md` once a topic
+exists. Because the gist is remote, the same brain is available to Claude Code,
+OpenCode, Codex, Pi, Gemini CLI, and Cursor on any machine.
 
 Two kinds of files, one namespace:
 
@@ -30,6 +34,7 @@ Two kinds of files, one namespace:
 |---|---|---|
 | `<skill>.md` | procedural rules for a skill | no |
 | `topic-<slug>.md` | sourced domain knowledge | yes, in `index.md` |
+| `index.md` | one row per topic | — |
 
 ## Why a gist
 
@@ -60,15 +65,12 @@ database instead. The skill format is the same; only the transport changes.
 
 ## Setup
 
-Create the gist once with a README and an empty topic index. The installer writes
-the full templates; for a manual gist, create the two placeholder files and let
-`scripts/seed-store.sh --store <id>` upgrade them:
+Create the gist once, holding the skill files and nothing else:
 
 ```bash
 mkdir -p /tmp/molt
-printf '# molt rules\n' > /tmp/molt/README.md
-printf '# Topic index\n\n| Topic | File | Confidence | Updated | Review after |\n|---|---|---|---|---|\n' > /tmp/molt/index.md
-gh gist create --desc "molt rules" /tmp/molt/README.md /tmp/molt/index.md
+bash scripts/seed-store.sh --dir /tmp/molt      # writes <skill>.md per skill
+gh gist create --desc "molt rules" /tmp/molt/*.md
 ```
 
 It prints the gist URL. Copy the id (the part after the last `/`) into the
@@ -78,11 +80,17 @@ It prints the gist URL. Copy the id (the part after the last `/`) into the
 STORE: gist 0123456789abcdef0123456789abcdef
 ```
 
-The installer does this for you and then seeds every skill file from its
-**Seed rules**, so the store is usable on the first session instead of waiting
-for each skill's first run. Seeds enter as **Probation** with `seed: unverified`
-evidence. Pass `--no-seed` to create an empty store instead, or run
-`scripts/seed-store.sh` later; it never overwrites a file that already exists.
+The installer does this for you. It renders the skill files and creates the gist
+from them, then seeds every file from its **Seed rules**, so the store is usable
+on the first session instead of waiting for each skill's first run. Seeds enter
+as **Probation** with `seed: unverified` evidence. Pass `--no-seed` to create the
+skill files with empty Probation sections instead, or run `scripts/seed-store.sh`
+later; it never overwrites a file that already exists.
+
+A store created this way has no `README.md` and no `index.md`. Neither is read:
+the description says what the gist is, and the topic index appears with the first
+topic. An existing store that carries them is cleaned by
+`scripts/prune-store.sh`, which runs at the end of every install.
 
 Then symlink the skills and start a session. If you skipped seeding, the first
 run for a skill adds `<skill>.md` to the gist from the seed rules. Topic files are
@@ -94,14 +102,15 @@ guessing.
 ## Reading
 
 ```bash
+gh gist view <id> --files                        # what the store holds
 gh gist view <id> --filename debugging.md --raw
-gh gist view <id> --filename index.md --raw     # topic index
+gh gist view <id> --filename index.md --raw      # only when a topic exists
 ```
 
 Load the skill file, then the `topic-*.md` files the task touches. Topic format
 and the learning protocol: [`topics.md`](topics.md).
 
-If a skill file or the index is missing, that is a first run: create it. If the
+If a skill file is missing, that is a first run: create it. If the
 command fails because GitHub is unreachable, use the fallback (below).
 
 ## Writing
@@ -120,7 +129,8 @@ First time, add it instead:
 gh gist edit <id> --add /tmp/molt/debugging.md
 ```
 
-Topic files and `index.md` are written the same way.
+Topic files are written the same way. `index.md` comes with the first topic, not
+before it.
 
 Then read it back:
 

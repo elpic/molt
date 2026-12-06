@@ -10,19 +10,24 @@ simple:
 
 ```text
 gist <id>/
-├── README.md
-├── index.md                        # topic index
 ├── planning.md                     # skill rules
 ├── debugging.md
 ├── ...
 ├── topic-hexagonal-architecture.md
 ├── topic-testing-strategy.md
-└── topic-<slug>.md
+├── topic-<slug>.md
+└── index.md                        # topic router, created with the first
 ```
+
+`index.md` is the one file that appears late: it is created with the first topic
+and never before it, so a fresh store is not an empty table nobody reads. A
+`README.md` does not belong in the store at all — the gist description carries
+that.
 
 ## The index
 
-Every run reads it; it is the router for knowledge. Keep it one line per topic.
+Every run reads it once it exists; it is the router for knowledge. Keep it
+one line per topic.
 
 ```markdown
 # Topic index
@@ -102,14 +107,15 @@ Run this inside every skill, before and after the work.
 
 ### Before acting
 
-1. Read `index.md` and identify the topics the task actually touches. A commit
-   message does not need hexagonal architecture; a feature in a domain does.
+1. List the gist files (`gh gist view <id> --files`) and read `index.md` when it
+   exists; identify the topics the task actually touches. A commit message does
+   not need hexagonal architecture; a feature in a domain does.
 2. Load the matching `topic-*.md` files.
 3. If a central topic is missing or thin, **research before acting**:
    - use 1–3 primary sources (official docs, the original paper, a book);
    - write `topic-<slug>.md` with sources, access dates, confidence, and
      `review_after`;
-   - add it to `index.md`;
+   - create `index.md` with the table header if it is absent, then add the row;
    - mark unverified claims `status: hypothesis`.
 4. Apply the practices, but run the **fit check**. If the pattern does not fit
    the codebase or the scale, say why and skip it. Applying a pattern correctly

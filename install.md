@@ -18,8 +18,10 @@ seed rules as Probation, and writes the `STORE:` pointer into
 curl -fsSL .../install.sh | bash -s -- --store <gist-id>
 # skills only, configure the store later
 curl -fsSL .../install.sh | bash -s -- --no-store
-# start from an empty store; the first run of each skill seeds it
+# start from empty skill files; the first run of each skill seeds them
 curl -fsSL .../install.sh | bash -s -- --no-seed
+# keep extra files in the gist instead of pruning them
+curl -fsSL .../install.sh | bash -s -- --no-prune
 # preview
 curl -fsSL .../install.sh | bash -s -- --dry-run
 # one harness only
@@ -27,7 +29,9 @@ curl -fsSL .../install.sh | bash -s -- --no-opencode
 ```
 
 The script is idempotent: re-running pulls the pack and updates the config block
-in place. Seeding is additive — a `<skill>.md` that already exists is never
+in place. It also prunes the gist to the expected set, so a store made by an
+older install loses its `README.md` and empty `index.md`. Seeding is additive —
+a `<skill>.md` that already exists is never
 overwritten. It never writes a rules file.
 
 ## Manual setup
@@ -129,16 +133,13 @@ there. It stays local until you contribute it to the pack.
 
 ## 2. Create the shared artifact
 
-One secret gist holds one file per skill and one file per topic, indexed by
-`index.md`:
+One secret gist holds one file per skill and one file per topic. Nothing else:
+no `README.md`, and `index.md` only once a topic exists.
 
 ```bash
 mkdir -p /tmp/molt
-printf '# molt rules\n' > /tmp/molt/README.md
-printf '# Topic index\n\n| Topic | File | Confidence | Updated | Review after |\n|---|---|---|---|---|\n' > /tmp/molt/index.md
-gh gist create --desc "molt rules" /tmp/molt/README.md /tmp/molt/index.md
-# upgrade the README and index, then seed the skill files
-~/.molt/scripts/seed-store.sh --store <gist-id>
+bash ~/.molt/scripts/seed-store.sh --dir /tmp/molt   # <skill>.md per skill
+gh gist create --desc "molt rules" /tmp/molt/*.md
 ```
 
 Copy the id from the printed URL (the last path segment) into the router's
@@ -157,9 +158,11 @@ Topic files are added when a task needs knowledge that is not there yet.
 
 ## 2b. Topic knowledge
 
-There is nothing to configure. Before acting, the skill reads `index.md` and
-loads the topics the task touches. If a central topic is missing, it researches
-1–3 primary sources, writes `topic-<slug>.md`, and adds a row to the index.
+There is nothing to configure. Before acting, the skill lists the gist files,
+reads `index.md` if it exists, and loads the topics the task touches. If a
+central topic is missing, it researches 1–3 primary sources, writes
+`topic-<slug>.md`, and adds a row to the index — creating the index with that
+first topic.
 
 The first software task that needs architectural guidance will create
 `topic-hexagonal-architecture.md` (or whatever the task actually needs). The
@@ -207,7 +210,7 @@ Test topic learning:
 
 > Use the debugging skill on this task, and name the topics you loaded.
 
-A working system names at least one topic from `index.md`, applies it after the
+A working system names at least one topic from the store, applies it after the
 fit check, and updates at most one topic file afterwards. On a fresh gist it
 should offer to create the topic file with sources.
 
@@ -225,7 +228,8 @@ updated the pack. Run the same command again; the fixed copy is on disk by then.
 
 To replace seed-only skill files from an older install with the curated seeds,
 run `~/.molt/scripts/seed-store.sh --reseed` once. Files with real evidence are
-left alone, and the README and topic index are upgraded in place.
+left alone. A store made by an older installer also loses its `README.md` and
+empty `index.md` on the next install; `--no-prune` keeps them.
 
 ## Moving to another machine
 

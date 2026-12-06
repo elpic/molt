@@ -9,14 +9,16 @@ All notable changes are documented here. The format follows
 ### Changed
 
 - Fresh stores start with up to three sharp seed heuristics per skill instead of
-  six restatements of the procedure. The store README and topic index now
-  explain their own structure.
+  six restatements of the procedure.
 - `scripts/seed-store.sh --reseed` replaces files that still contain only seed
   evidence, so existing installs can adopt the curated seeds without touching
   learned rules.
 
 ### Added
 
+- `scripts/prune-store.sh`: removes every file the store does not need, so the
+  set stays closed. The installer runs it after seeding, `/molt:sync` runs it
+  before merging, and `/molt:doctor` checks the result. `--no-prune` opts out.
 - Six molt commands: `inspect`, `add`, `review`, `sync`, `doctor`, and `new`.
   They are static prompt files linked into Claude Code and OpenCode, not a
   runtime.
@@ -30,6 +32,9 @@ All notable changes are documented here. The format follows
 
 ### Fixed
 
+- A new store is created from the skill files themselves, so it holds no
+  `README.md` and no `index.md`. The topic index is created with the first topic,
+  not before it, and an older store's leftovers are pruned on the next install.
 - Re-running the installer now reuses the `STORE:` gist already recorded in
   harness memory instead of creating a second gist.
 - The bootstrap re-exec keeps the original flags, including `--store` and

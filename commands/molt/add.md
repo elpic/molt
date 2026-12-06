@@ -16,4 +16,4 @@ Follow `protocol/artifact.md` and step 4 of `protocol/evolve.md`:
 5. Write with `gh gist edit`, read the file back, and confirm the rule is present.
 6. Report the rule id, its status, and the read-back result.
 
-If the target starts with `topic `, write `topic-<slug>.md` with sources, dates, confidence, `review_after`, and a fit check, then add or update its row in `index.md` instead.
+If the target starts with `topic `, write `topic-<slug>.md` with sources, dates, confidence, `review_after`, and a fit check. Add `index.md` only if it does not exist yet, with the table header, then add or update the row.

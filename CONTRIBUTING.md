@@ -37,11 +37,12 @@ Changing a rule in your gist needs no PR here.
 
 The system also learns the **subject**: architecture, testing, security, a
 domain. Those files live in the gist too (`topic-<slug>.md`, indexed by
-`index.md`) and are written at runtime, not shipped here.
+`index.md` once a topic exists) and are written at runtime, not shipped here.
 
 If you contribute a skill, make sure its inlined loop keeps the topic steps:
 
-- read `index.md` and load the topics the task touches;
+- list the gist files, read `index.md` if it exists, and load the topics the
+  task touches;
 - research a missing central topic before acting;
 - run the topic's **fit check** and say why when a pattern does not fit;
 - update one topic after the run only if something durable was learned.

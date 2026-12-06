@@ -114,6 +114,8 @@ re-run reuses the store already recorded in memory.
 curl -fsSL .../install.sh | bash -s -- --store <gist-id>
 # skills only, no store yet
 curl -fsSL .../install.sh | bash -s -- --no-store
+# keep extra gist files instead of pruning them
+curl -fsSL .../install.sh | bash -s -- --no-prune
 # see what it would do
 curl -fsSL .../install.sh | bash -s -- --dry-run
 ```
@@ -123,11 +125,10 @@ Manual setup for any harness:
 ```bash
 git clone https://github.com/elpic/molt ~/.molt
 
-# one shared artifact: a secret gist with a topic index
+# one shared artifact: a secret gist holding only the skill files
 mkdir -p /tmp/molt
-printf '# molt rules\n' > /tmp/molt/README.md
-printf '# Topic index\n\n| Topic | File | Confidence | Updated | Review after |\n|---|---|---|---|---|\n' > /tmp/molt/index.md
-gh gist create --desc "molt rules" /tmp/molt/README.md /tmp/molt/index.md
+bash ~/.molt/scripts/seed-store.sh --dir /tmp/molt   # <skill>.md per skill
+gh gist create --desc "molt rules" /tmp/molt/*.md
 # copy the id from the URL into the router's STORE: line
 ~/.molt/scripts/seed-store.sh --store <gist-id>
 
@@ -188,15 +189,16 @@ flag. Nothing is ever written to a rules file next to the skill.
 
 ## It learns the subject, not only the procedure
 
-Each skill reads the topic index and loads the knowledge the task actually
-touches. On a software task that might be `topic-hexagonal-architecture.md`,
-`topic-testing-strategy.md`, or a domain model.
+Each skill reads the topic index, once it exists, and loads the knowledge the
+task actually touches. On a software task that might be
+`topic-hexagonal-architecture.md`, `topic-testing-strategy.md`, or a domain
+model.
 
 - **Topic exists** — apply it, after its **fit check**. Hexagonal architecture on
   a 200-line CLI is a worse answer than "not needed here, and here is why".
 - **Topic missing and central** — research 1–3 primary sources before acting,
   write the topic file with sources, access dates, `confidence`, and
-  `review_after`, then add it to `index.md`.
+  `review_after`, then add it to `index.md` (created with the first topic).
 - **After the run** — update one topic only if the work taught or corrected
   something durable. Otherwise say "no topic update".
 

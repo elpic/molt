@@ -73,6 +73,7 @@
 <li><strong>Commands.</strong> The <code>molt/</code> command files are linked into both harnesses.</li>
 <li><strong>Store.</strong> The <code>STORE:</code> ids in both memory files match.</li>
 <li><strong>Gist.</strong> <code>gh gist view &lt;id&gt; --files</code> works and the skill and topic files are listed.</li>
+<li><strong>File set.</strong> Nothing else is in the store — no <code>README.md</code>, no <code>index.md</code> without topics, no stray exports.</li>
 <li><strong>Fallback.</strong> Any <code>unsynced: true</code> blocks are reported.</li>
 </ul>
 
@@ -85,7 +86,7 @@ skills     OK  6 skills, all with SKILL.md
 links      OK  claude: 6, opencode: 6
 commands   OK  claude: 6, opencode: 6
 store      OK  gist 2c8a...
-gist       OK  index.md, README.md
+gist       OK  6 skill files, 0 topics
 result     install looks correct</code></pre>
 
 <h2>Common fixes</h2>
@@ -94,6 +95,7 @@ result     install looks correct</code></pre>
 <li><strong>Missing links.</strong> Rerun <code>install.sh</code>. It is idempotent and reuses the store.</li>
 <li><strong>Gist unreachable.</strong> Run <code>gh auth status</code>, then <code>gh auth login</code>.</li>
 <li><strong>No store.</strong> Rerun with <code>--store &lt;gist-id&gt;</code>. Never invent a store.</li>
+<li><strong>Extra files in the gist.</strong> Run <code>bash ~/.molt/scripts/prune-store.sh</code>. A gist keeps a revision per write, so a prune is reversible.</li>
 </ul></article>
   <aside class="callout"><strong>Run it.</strong> OpenCode: <code>/molt/doctor</code>. Claude Code: <code>/molt:doctor</code>. Install with <code>curl -fsSL https://elpic.github.io/molt/install.sh | bash</code>.</aside>
   <p class="more"><a href="/molt/docs/commands/">All commands</a> · <a href="/molt/docs/">Guides</a> · <a href="/molt/">Home</a></p>
