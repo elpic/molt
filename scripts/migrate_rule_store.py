@@ -3,11 +3,11 @@
 # requires-python = ">=3.11"
 # dependencies = ["pyyaml"]
 # ///
-"""Convert a Markdown molt rule file to the YAML prototype.
+"""Convert a legacy Markdown molt rule file to the YAML store.
 
 Reads one `<skill>.md` from a gist or a local file, parses the Active,
 Probation, and Retired sections, and emits `<skill>.yml` per
-protocol/rules-yaml.md. Read-only: it never edits the gist.
+protocol/rules-format.md. Read-only: it never edits the gist.
 
   uv run --no-project --with pyyaml scripts/migrate_rule_store.py \
     --store <gist-id> --skill debugging --out /tmp/molt-yaml
@@ -191,7 +191,7 @@ def parse_markdown(
 
 
 def validate_document(document: dict) -> None:
-    """Raise ValueError when a document does not match the prototype schema."""
+    """Raise ValueError when a document does not match the rule schema."""
     if document.get("version") != 1:
         raise ValueError("version must be 1")
 
@@ -290,7 +290,7 @@ RuleDumper.add_representer(str, _represent_string)
 
 def to_yaml(document: dict) -> str:
     """Render the document with a stable header and key order."""
-    header = "# molt rules, one file per skill. Schema: protocol/rules-yaml.md\n"
+    header = "# molt rules, one file per skill. Schema: protocol/rules-format.md\n"
     body = yaml.dump(
         document,
         Dumper=RuleDumper,

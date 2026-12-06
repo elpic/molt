@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Keep the store's skill files in shape.
 #
-# Called by install.sh. A missing <skill>.md is created from the seed rules in
+# Called by install.sh. A missing <skill>.yml is created from the seed rules in
 # SKILL.md. An existing file is never touched unless --reseed is set and the
 # file still contains only seed evidence. Seeds enter as Probation with
 # `seed:` evidence, per protocol/artifact.md.
@@ -11,8 +11,8 @@
 #
 # --dir renders the files into a local directory instead of the gist. The
 # installer uses it to create the gist from exactly the skill files, with no
-# README.md and no index.md. --skeleton omits the seed rules and leaves an empty
-# Probation section, for `--no-seed` installs.
+# README.md and no topic index. --skeleton omits the seed rules and leaves an
+# empty rules list, for `--no-seed` installs.
 #
 # The store id falls back to MOLT_STORE, then to the STORE: line in harness
 # memory. Prefixes come from `prefix:` in SKILL.md frontmatter.
@@ -43,9 +43,9 @@ Seed missing skill files and the store metadata from the pack.
   scripts/seed-store.sh [--store <gist-id>] [--only <skill>] [--reseed]
                         [--dir <path>] [--skeleton] [--dry-run]
 
-Existing <skill>.md files are never overwritten. --reseed replaces a file only
-when every evidence line is still a seed line. --dir writes the rendered files
-locally instead of touching the gist.
+Existing <skill>.yml files are never overwritten. --reseed replaces a file only
+when every note is still a seed note. --dir writes the rendered files locally
+instead of touching the gist.
 EOF
 }
 
@@ -89,29 +89,40 @@ prefix_for() {
 }
 
 seed_rules() {
-  local skill_md="$1" out="$2" prefix="$3"
+  local skill_md="$1" out="$2" skill="$3" prefix="$4"
+  local seeds="$out.seeds" line text n=0
+  awk '
+    /^### Seed rules/ { f = 1; next }
+    f && /^## /      { f = 0 }
+    f && /^- /       { print }
+  ' "$skill_md" > "$seeds"
   {
-    printf '# Rules — %s\n\n' "$(basename "$out" .md)"
-    printf 'updated: %s\n\n' "$TODAY"
-    printf '## Active\n\n_none_\n\n'
-    printf '## Probation\n\n'
-    if [ "$SKELETON" = 1 ]; then
-      printf '_none_\n'
+    printf '# molt rules, one file per skill. Schema: protocol/rules-format.md\n'
+    printf 'version: 1\n'
+    printf 'skill: %s\n' "$skill"
+    printf 'prefix: %s\n' "$prefix"
+    printf 'updated: %s\n' "$TODAY"
+    if [ "$SKELETON" = 1 ] || [ ! -s "$seeds" ]; then
+      printf 'rules: []\n'
     else
-    awk -v p="$prefix" -v d="$TODAY" '
-      /^### Seed rules/ { f = 1; next }
-      f && /^## /      { f = 0 }
-      f && /^- / {
-        n++
-        text = $0
-        sub(/^- /, "", text)
-        printf "- **%s%d** · 0.5 · %s\n", p, n, text
-        printf "  - %s · seed: unverified baseline. Confirm or retire after the first run.\n", d
-      }
-    ' "$skill_md"
+      printf 'rules:\n'
+      while IFS= read -r line; do
+        n=$((n + 1))
+        text="${line#- }"
+        text=$(printf '%s' "$text" | sed "s/'/''/g")
+        printf '  - id: %s%d\n' "$prefix" "$n"
+        printf '    status: probation\n'
+        printf '    confidence: 0.5\n'
+        printf "    rule: '%s'\n" "$text"
+        printf '    applies_to: [%s]\n' "$skill"
+        printf '    scope: all\n'
+        printf '    evidence:\n'
+        printf '      - date: %s\n' "$TODAY"
+        printf "        note: 'seed: unverified baseline. Confirm or retire after the first run.'\n"
+      done < "$seeds"
     fi
-    printf '\n## Retired\n\n_none_\n'
   } > "$out"
+  rm -f "$seeds"
 }
 
 list_files() {
@@ -146,21 +157,21 @@ report() {
   fi
 }
 
-is_default_readme() {
-  local body="$1"
-  [ "$(printf '%s\n' "$body" | sed '/^[[:space:]]*$/d' | wc -l | tr -d ' ')" = "1" ] &&
-    printf '%s\n' "$body" | grep -qx '# molt rules'
-}
-
-has_topics() {
-  printf '%s\n' "$1" | grep -q 'topic-'
-}
-
 is_pure_seed() {
   local body="$1" bad
-  printf '%s\n' "$body" | grep -q '^- \*\*' || return 1
+  printf '%s\n' "$body" | grep -q '^version: 1' || return 1
+  if printf '%s\n' "$body" | grep -q '^rules: \[\]'; then
+    return 0
+  fi
+  printf '%s\n' "$body" | grep -q '^  - id:' || return 1
   printf '%s\n' "$body" | grep -q 'seed:' || return 1
-  bad=$(printf '%s\n' "$body" | grep '^  - ' | grep -v 'seed:' || true)
+  if printf '%s\n' "$body" | grep -q 'status: active'; then
+    return 1
+  fi
+  if printf '%s\n' "$body" | grep -q 'status: retired'; then
+    return 1
+  fi
+  bad=$(printf '%s\n' "$body" | grep 'note:' | grep -v 'seed:' || true)
   [ -z "$bad" ]
 }
 
@@ -174,8 +185,8 @@ render_all() {
       skill=$(basename "$dir")
       [ "$skill" = "_template" ] && continue
       [ -n "$ONLY" ] && [ "$skill" != "$ONLY" ] && continue
-      out="$out_dir/$skill.md"
-      seed_rules "$dir/SKILL.md" "$out" "$(prefix_for "$dir/SKILL.md" "$skill")"
+      out="$out_dir/$skill.yml"
+      seed_rules "$dir/SKILL.md" "$out" "$skill" "$(prefix_for "$dir/SKILL.md" "$skill")"
       rendered=$((rendered + 1))
     done
   done
@@ -218,10 +229,10 @@ main() {
       [ "$skill" = "_template" ] && continue
       [ -n "$ONLY" ] && [ "$skill" != "$ONLY" ] && continue
 
-      file="$skill.md"
+      file="$skill.yml"
       out="$WORK/$file"
-      seed_rules "$dir/SKILL.md" "$out" "$(prefix_for "$dir/SKILL.md" "$skill")"
-      count=$(grep -c '^- \*\*' "$out" || true)
+      seed_rules "$dir/SKILL.md" "$out" "$skill" "$(prefix_for "$dir/SKILL.md" "$skill")"
+      count=$(grep -c '^  - id:' "$out" || true)
       if [ "$count" = 0 ]; then
         say "  skipped $file (no seeds)"
         continue

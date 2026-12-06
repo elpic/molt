@@ -72,7 +72,7 @@
 <h2>What it does</h2>
 <ol>
 <li>Copies <code>skills/_template</code> to <code>~/.molt-local/skills/&lt;name&gt;</code>.</li>
-<li>Rewrites <code>SKILL.md</code> and <code>EVAL.md</code> for the new skill: trigger, procedure, seed rules marked unverified, and success criteria.</li>
+<li>Rewrites <code>SKILL.md</code>, <code>EVAL.md</code>, and <code>LEARNING.md</code> for the new skill: trigger, procedure, seed rules marked unverified, and success criteria.</li>
 <li>Links it into every installed harness, or tells you to rerun the installer.</li>
 <li>Leaves the pack untouched.</li>
 </ol>
@@ -81,7 +81,7 @@
 <p>Local skills live in <code>~/.molt-local/skills/</code>. The installer links both the pack and the local directory, so they survive <code>git pull</code>. They are not in the upstream repository and do not appear on another machine.</p>
 
 <h2>First use</h2>
-<p>The first real run seeds <code>&lt;name&gt;.md</code> in the gist from the new skill's seed rules, as Probation. From then on it learns like any other skill.</p>
+<p>The first real run seeds <code>&lt;name&gt;.yml</code> in the gist from the new skill's seed rules, as `probation`. From then on it learns like any other skill.</p>
 
 <h2>Contributing it</h2>
 <p>When the procedure is stable, copy the folder to <code>skills/&lt;name&gt;</code> in the pack and open a pull request. Do not move learned rules into the pack; they stay in the gist.</p></article>

@@ -4,7 +4,7 @@
 
 No runtime, no CLI, no state repo. A skill is a folder you drop into whatever
 harness you use. What it learns lives in **one secret GitHub gist**, with one
-Markdown file per skill. Claude Code, OpenCode, Codex, Pi, Gemini CLI, and
+YAML file per skill. Claude Code, OpenCode, Codex, Pi, Gemini CLI, and
 Cursor read and write the same brain on any machine. If GitHub is unreachable,
 the skill falls back to harness memory and reconciles later.
 
@@ -13,16 +13,16 @@ Live: [elpic.github.io/molt](https://elpic.github.io/molt/) · Guides:
 
 ```text
         ~/.molt/skills/debugging/              one secret gist
-        ├── SKILL.md  (procedure + seeds)      debugging.md
-        └── EVAL.md   (success rubric)         planning.md
-                                               code-review.md
+        ├── SKILL.md  (procedure + seeds)      debugging.yml
+        ├── EVAL.md   (success rubric)         planning.yml
+        └── LEARNING.md (learning loop)        code-review.yml
                                                ...
 ```
 
 ```bash
-gh gist view <id> --filename debugging.md --raw
+gh gist view <id> --filename debugging.yml --raw
 mkdir -p /tmp/molt
-gh gist edit <id> --filename debugging.md /tmp/molt/debugging.md
+gh gist edit <id> --filename debugging.yml /tmp/molt/debugging.yml
 ```
 
 ## Why a gist
@@ -56,35 +56,53 @@ format does not change; only the transport does.
 
 ```text
 skills/debugging/
-├── SKILL.md    when to use it, the procedure, the seed rules
-└── EVAL.md     how to judge whether the run went well
+├── SKILL.md     when to use it, the general procedure, the seed rules
+├── EVAL.md      how to judge whether the run went well
+└── LEARNING.md  the first-class learning loop
 ```
 
 No `RULES.md`, no config, no local state. The learned rules are a file in the
 gist:
 
-```markdown
-# Rules — debugging
-
+```yaml
+version: 1
+skill: debugging
+prefix: D
 updated: 2026-12-05
-
-## Active
-
-- **D1** · 0.9 · Reproduce the failure before changing anything. — confirmed 2026-12-05
-- **D2** · 0.85 · Read the full error before forming a hypothesis. — confirmed 2026-12-04
-
-## Probation
-
-- **D7** · 0.5 · Log the failing run's seed before bisecting a flaky test. — 2026-12-05
-
-## Retired
-
-- ~~D3~~ — replaced by D7 (2026-11-20)
+rules:
+  - id: D1
+    status: active
+    confidence: 0.9
+    rule: Reproduce the failure before changing anything.
+    applies_to: [debugging]
+    scope: all
+    evidence:
+      - date: 2026-12-05
+        note: confirmed on a flaky integration test
+  - id: D7
+    status: probation
+    confidence: 0.5
+    rule: Log the failing run's seed before bisecting a flaky test.
+    applies_to: [debugging, flaky-test]
+    scope: all
+    evidence:
+      - date: 2026-12-05
+        note: the bisect was inconclusive without the seed
+  - id: D3
+    status: retired
+    confidence: 0.0
+    applies_to: [debugging]
+    scope: all
+    evidence: []
+    retired:
+      date: 2026-11-20
+      reason: replaced by D7
+      replaced_by: D7
 ```
 
 ## The loop
 
-1. **Recall** — read `<skill>.md` from the gist.
+1. **Recall** — read `<skill>.yml` from the gist.
 2. **Act** — follow Active rules; treat Probation as experiments.
 3. **Evaluate** — score the run with `EVAL.md`.
 4. **Persist** — re-read, merge by rule id, change at most one rule with dated
@@ -127,8 +145,8 @@ git clone https://github.com/elpic/molt ~/.molt
 
 # one shared artifact: a secret gist holding only the skill files
 mkdir -p /tmp/molt
-bash ~/.molt/scripts/seed-store.sh --dir /tmp/molt   # <skill>.md per skill
-gh gist create --desc "molt rules" /tmp/molt/*.md
+bash ~/.molt/scripts/seed-store.sh --dir /tmp/molt   # <skill>.yml per skill
+gh gist create --desc "molt rules" /tmp/molt/*.yml
 # copy the id from the URL into the router's STORE: line
 ~/.molt/scripts/seed-store.sh --store <gist-id>
 
@@ -166,7 +184,7 @@ The prompt files in `commands/molt/` are linked into both harnesses:
 | `/molt:sync` | `/molt/sync` | Merge unsynced fallback blocks at session start or on demand. |
 | `/molt:doctor` | `/molt/doctor` | Check the pack, links, store pointer, and gist reachability. |
 | `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill without touching the shared pack. |
-| `/molt:history [skill] [--limit N] [--diff]` | `/molt/history [skill] [--limit N] [--diff]` | Read the store's revisions and the evidence line behind each rule change. |
+| `/molt:history [skill] [--limit N] [--diff]` | `/molt/history [skill] [--limit N] [--diff]` | Read the store's revisions and the evidence item behind each rule change. |
 | `/molt:clear <skill\|topic\|seeds\|all>` | `/molt/clear <skill\|topic\|seeds\|all>` | Remove a skill, a topic, the seed-only files, or everything. The gist keeps every revision. |
 <!-- molt:commands:end -->
 
@@ -179,8 +197,8 @@ changes at session start, and `/molt/sync` forces it immediately.
 
 ## First run and fallback
 
-If `<skill>.md` is missing, the agent creates it from the **Seed rules** in
-`SKILL.md`, all as **Probation**. They are hypotheses, not conclusions.
+If `<skill>.yml` is missing, the agent creates it from the **Seed rules** in
+`SKILL.md`, all as `probation`. They are hypotheses, not conclusions.
 
 If the gist is unreachable, the agent writes a compact `molt:<skill>` block into
 harness memory with `unsynced: true`. That block is a **queue**, not a second
@@ -198,7 +216,7 @@ model.
   a 200-line CLI is a worse answer than "not needed here, and here is why".
 - **Topic missing and central** — research 1–3 primary sources before acting,
   write the topic file with sources, access dates, `confidence`, and
-  `review_after`, then add it to `index.md` (created with the first topic).
+  `review_after`, then add it to `topics.yml` (created with the first topic).
 - **After the run** — update one topic only if the work taught or corrected
   something durable. Otherwise say "no topic update".
 
@@ -270,7 +288,7 @@ automatically.
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md). A new skill is two files and a seed
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). A new skill is three files and a seed
 list. Learned rules stay in your gist, never in this repo.
 
 ## License

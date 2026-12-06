@@ -13,32 +13,37 @@ One managed block per skill, with an explicit sync state:
 
 ```markdown
 <!-- molt:debugging:start -->
-### molt: debugging
-
-STORE: gist 0123456789abcdef0123456789abcdef
 unsynced: true
 updated: 2026-12-05
-
-#### Active
-
-- **D1** · 0.9 · Reproduce the failure before changing anything. — confirmed 2026-12-05
-- **D7** · 0.5 · Log the failing run's seed before bisecting a flaky test. — 2026-12-05
-
-#### Probation
-
-_none_
-
-#### Retired
-
-- ~~D3~~ — replaced by D7 (2026-11-20)
+skill: debugging
+prefix: D
+rules:
+  - id: D1
+    status: active
+    confidence: 0.9
+    rule: Reproduce the failure before changing anything.
+    applies_to: [debugging]
+    scope: all
+    evidence:
+      - date: 2026-12-05
+        note: confirmed on a flaky integration test
+  - id: D7
+    status: probation
+    confidence: 0.5
+    rule: Log the failing run's seed before bisecting a flaky test.
+    applies_to: [debugging, flaky-test]
+    scope: all
+    evidence:
+      - date: 2026-12-05
+        note: the bisect was inconclusive without the seed
 <!-- molt:debugging:end -->
 ```
 
 `unsynced: true` means: this block contains a change the gist does not have.
 `unsynced: false` means the block mirrors the gist and can be ignored.
 
-The block is compact — it is loaded every session. One line per rule, one short
-evidence clause. The gist file may be longer.
+The block is YAML and is loaded every session. Keep it compact: only the rules
+that changed, with short evidence notes. The gist file may be longer.
 
 ## Where the memory lives
 
@@ -86,7 +91,7 @@ reachable run.
 
 At the start of the next run where the gist is reachable, before the task:
 
-1. read `<skill>.md` from the gist;
+1. read `<skill>.yml` from the gist;
 2. read the `unsynced` block from memory;
 3. merge by rule id, keeping all evidence and the later confirmation dates;
 4. write the merged document to the gist;

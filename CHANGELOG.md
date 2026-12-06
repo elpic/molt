@@ -8,6 +8,11 @@ All notable changes are documented here. The format follows
 
 ### Changed
 
+- The store is now one `<skill>.yml` per skill. `SKILL.md` keeps the general
+  procedure and seed rules; the variable state is YAML with `applies_to`,
+  `scope`, `confidence`, and dated evidence.
+- `LEARNING.md` is a first-class file in every skill. It holds the learning loop,
+  so `SKILL.md` stays the stable procedure.
 - Fresh stores start with up to three sharp seed heuristics per skill instead of
   six restatements of the procedure.
 - `scripts/seed-store.sh --reseed` replaces files that still contain only seed
@@ -16,9 +21,8 @@ All notable changes are documented here. The format follows
 
 ### Added
 
-- YAML rule-store prototype: a per-skill schema, a read-only Markdown-to-YAML
-  migrator, and a fixture test. Markdown stays canonical until the write path
-  moves.
+- YAML rule store: `protocol/rules-format.md`, the per-skill schema, a
+  Markdown-to-YAML migrator, and a fixture test. The live store is migrated.
 - A skill announces itself in one line before it acts — `molt: debugging — 0
   active, 6 probation` — so the user can see which rules are in play and whether
   they are still on probation. OpenCode also shows a toast.
@@ -41,8 +45,9 @@ All notable changes are documented here. The format follows
 ### Fixed
 
 - A new store is created from the skill files themselves, so it holds no
-  `README.md` and no `index.md`. The topic index is created with the first topic,
-  not before it, and an older store's leftovers are pruned on the next install.
+  `README.md` and no `topics.yml`. The topic index is created with the first
+  topic, not before it, and an older store's leftovers are pruned on the next
+  install.
 - Re-running the installer now reuses the `STORE:` gist already recorded in
   harness memory instead of creating a second gist.
 - The bootstrap re-exec keeps the original flags, including `--store` and

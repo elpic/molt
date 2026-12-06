@@ -75,10 +75,10 @@
 
 <h2>What it does</h2>
 <ol>
-<li>Prunes files the store does not need: anything that is not <code>&lt;skill&gt;.md</code>, <code>topic-*.md</code>, or an <code>index.md</code> with topics behind it.</li>
+<li>Prunes files the store does not need: anything that is not <code>&lt;skill&gt;.yml</code>, <code>topic-*.md</code>, or <code>topics.yml</code> with topics behind it.</li>
 <li>Finds every <code>molt:&lt;skill&gt;</code> block marked <code>unsynced: true</code>.</li>
 <li>Reads the matching gist file.</li>
-<li>Merges by rule id, keeping every evidence line.</li>
+<li>Merges by rule id, keeping every evidence item.</li>
 <li>Writes the merged file and reads it back.</li>
 <li>Marks the block synced or removes it.</li>
 </ol>
@@ -92,7 +92,7 @@
 
 <h2>Guardrails</h2>
 <ul>
-<li>Never drop an evidence line.</li>
+<li>Never drop an evidence item.</li>
 <li>Never overwrite a newer gist rule with an older fallback.</li>
 <li>If the read-back fails, the block stays unsynced.</li>
 <li>Do not create a local rules file as a workaround. That is the failure this command exists to prevent.</li>

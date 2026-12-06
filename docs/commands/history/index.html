@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>molt history: explain what changed in the store and why</title>
-<meta name="description" content="Use /molt/history to read the gist&#x27;s git revisions, see which rule ids moved, and read the evidence line that justified each change.">
+<meta name="description" content="Use /molt/history to read the gist&#x27;s git revisions, see which rule ids moved, and read the evidence item that justified each change.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="canonical" href="https://elpic.github.io/molt/docs/commands/history/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="molt history: explain what changed in the store and why">
-<meta property="og:description" content="Use /molt/history to read the gist&#x27;s git revisions, see which rule ids moved, and read the evidence line that justified each change.">
+<meta property="og:description" content="Use /molt/history to read the gist&#x27;s git revisions, see which rule ids moved, and read the evidence item that justified each change.">
 <meta property="og:url" content="https://elpic.github.io/molt/docs/commands/history/">
 <meta property="og:image" content="https://elpic.github.io/molt/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="molt history: explain what changed in the store and why">
-<meta name="twitter:description" content="Use /molt/history to read the gist&#x27;s git revisions, see which rule ids moved, and read the evidence line that justified each change.">
+<meta name="twitter:description" content="Use /molt/history to read the gist&#x27;s git revisions, see which rule ids moved, and read the evidence item that justified each change.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
@@ -51,7 +51,7 @@
   footer.site{border-top:1px solid var(--line);margin-top:64px;padding:22px 0 40px;color:var(--muted);font:12px var(--mono)}
   footer.site .wrap{display:flex;gap:12px;flex-wrap:wrap}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"molt history: explain what changed in the store and why","description":"Use /molt/history to read the gist&#x27;s git revisions, see which rule ids moved, and read the evidence line that justified each change.","datePublished":"2026-12-06","dateModified":"2026-12-06","author":{"@type":"Person","name":"elpic"},"publisher":{"@type":"Organization","name":"molt"},"mainEntityOfPage":"https://elpic.github.io/molt/docs/commands/history/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"molt history: explain what changed in the store and why","description":"Use /molt/history to read the gist&#x27;s git revisions, see which rule ids moved, and read the evidence item that justified each change.","datePublished":"2026-12-06","dateModified":"2026-12-06","author":{"@type":"Person","name":"elpic"},"publisher":{"@type":"Organization","name":"molt"},"mainEntityOfPage":"https://elpic.github.io/molt/docs/commands/history/"}</script>
 </head>
 <body>
 <header class="site"><div class="wrap">
@@ -71,9 +71,9 @@
 <h2>What it shows</h2>
 <ul>
 <li><strong>The revision</strong> and when it was written.</li>
-<li><strong>The file</strong> that changed: one <code>&lt;skill&gt;.md</code> per write.</li>
+<li><strong>The file</strong> that changed: one <code>&lt;skill&gt;.yml</code> per write.</li>
 <li><strong>The rule ids</strong> that moved: added <code>+</code>, refined or confirmed <code>~</code>, retired <code>-</code>, with confidence before and after.</li>
-<li><strong>The evidence line</strong> that justified it. This is the "why".</li>
+<li><strong>The evidence item</strong> that justified it. This is the "why".</li>
 </ul>
 
 <h2>Usage</h2>
@@ -88,13 +88,17 @@
 cache ~/.cache/molt/2c8aae63…
 
 a3a3b1f  2026-12-06 14:05  debugging: seed from SKILL.md
-    debugging.md
-    + D1 0.50  Reproduce the failure before changing anything.
-    + D2 0.50  Read the full error and stack trace before forming a hypothesis.
-    why: 2026-12-06 · seed: baseline practice, unverified.</code></pre>
+    debugging.yml
+    +  - id: D1
+    +    status: probation
+    +    confidence: 0.5
+    +    rule: Reproduce the failure before changing anything.
+    +    evidence:
+    +      - date: 2026-12-06
+    +        note: 'seed: unverified baseline'</code></pre>
 
 <h2>Empty messages</h2>
-<p><code>gh gist edit</code> creates a revision with an empty commit message. When that happens the command says so and falls back to the diff and the evidence lines rather than inventing an intent. Writes made from a clone can use a real message; see <a href="https://github.com/elpic/molt/blob/main/protocol/artifact.md"><code>protocol/artifact.md</code></a>.</p>
+<p><code>gh gist edit</code> creates a revision with an empty commit message. When that happens the command says so and falls back to the diff and the evidence items rather than inventing an intent. Writes made from a clone can use a real message; see <a href="https://github.com/elpic/molt/blob/main/protocol/artifact.md"><code>protocol/artifact.md</code></a>.</p>
 
 <h2>Where the history lives</h2>
 <p>The command clones the store once into <code>~/.cache/molt/&lt;id&gt;</code> and pulls it on later runs. Delete that directory to force a fresh clone. Nothing is written to the gist.</p></article>

@@ -16,7 +16,7 @@ back, clear the flag. Do not wait for a manual sync.
 Load the skill's file from the gist:
 
 ```bash
-gh gist view <id> --filename <skill>.md --raw
+gh gist view <id> --filename <skill>.yml --raw
 ```
 
 Say so in one line before acting — `molt: debugging — 0 active, 6 probation` —
@@ -27,15 +27,16 @@ Then read the topic index, when it exists, and load the `topic-*.md` files the
 task touches:
 
 ```bash
-gh gist view <id> --filename index.md --raw
+gh gist view <id> --filename topics.yml --raw
 ```
 
 Follow **Active**. Treat **Probation** as experiments. Ignore **Retired** — it is
 history, not instruction.
 
-- **Skill file missing** — seed it from `SKILL.md` as Probation.
+- **Skill file missing** — seed it from `SKILL.md` as `probation`.
 - **Central topic missing or thin** — research 1–3 primary sources before acting,
-  write `topic-<slug>.md`, and add it to `index.md` (create the index if absent).
+  write `topic-<slug>.md`, and add it to `topics.yml` (create it with
+  `version: 1` and an empty `topics` list if absent).
 - **Gist unreachable** — read the `molt:<skill>` fallback block in harness
   memory. If it is marked `unsynced`, reconcile on the next reachable run. Defer
   topic updates.
@@ -83,16 +84,16 @@ Write the file back:
 
 ```bash
 mkdir -p /tmp/molt
-# write the document to /tmp/molt/<skill>.md first
-gh gist edit <id> --filename <skill>.md /tmp/molt/<skill>.md
-gh gist view <id> --filename <skill>.md --raw   # read back
+# write the document to /tmp/molt/<skill>.yml first
+gh gist edit <id> --filename <skill>.yml /tmp/molt/<skill>.yml
+gh gist view <id> --filename <skill>.yml --raw   # read back
 ```
 
 Then, separately, **topic learning**:
 
 - did the run teach or correct something durable about a subject?
 - if yes, make one change to one `topic-*.md`, with a source and access date;
-- update `index.md` if confidence or `review_after` changed;
+- update `topics.yml` if confidence or `review_after` changed;
 - if nothing new was learned, say "no topic update" and leave it alone.
 
 If the gist is unreachable, write the compact block to harness memory with
@@ -145,7 +146,7 @@ The next run, in any harness that can reach the gist, starts with `D7`.
 
 ## Evidence standard
 
-An evidence line is a pointer, not a story:
+An evidence item is a pointer, not a story:
 
 ```text
 2026-12-05 · reviewer asked for the command twice; the rule now leads with it.

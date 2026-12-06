@@ -6,15 +6,16 @@ learning belongs in your gist, not in this repository.
 ## Adding a skill
 
 1. Copy `skills/_template/` to `skills/<name>/`.
-2. Write `SKILL.md`: when to use it, the procedure, the **Seed rules**, and the
-   after-run step. Keep it under ~100 lines. The loop text should match the other
-   skills.
+2. Write `SKILL.md`: when to use it, the general procedure, and the **Seed
+   rules**. Keep it under ~100 lines.
 3. Write `EVAL.md`: three checks that decide whether a run succeeded.
-4. Do **not** add a `RULES.md`, a store id, or a config file. The gist holds the
-   rules.
-5. Test it in at least one real harness with a real gist: seed the file, write
+4. Copy `LEARNING.md` from another skill or `_template`. It is the first-class
+   learning loop and should stay the same across the pack.
+5. Do **not** add a `RULES.md`, a store id, or a config file. The gist holds the
+   variable rules as `<skill>.yml`.
+6. Test it in at least one real harness with a real gist: seed the file, write
    one change, then start a new session and confirm it is retrieved.
-6. Open a PR. Say which harness, which task, and which gist command you used.
+7. Open a PR. Say which harness, which task, and which gist command you used.
 
 Naming: lowercase, hyphenated, verb-ish (`code-review`, not `reviewer`). Rule
 prefixes: two or three letters, unique across the pack (`CR`, `D`, `RB`), declared
@@ -23,9 +24,9 @@ a hardcoded map.
 
 ## Seeds versus rules
 
-Seeds ship in `SKILL.md`; rules live in the gist.
+Seeds ship in `SKILL.md`; the variable rules live in the gist as `<skill>.yml`.
 
-- Seeds are unverified hypotheses, written into the gist as **Probation** on the
+- Seeds are unverified hypotheses, written into the gist as `probation` on the
   first run.
 - At most three per skill. A seed must be a heuristic the procedure does not
   already enforce; a restatement of a numbered step is noise.
@@ -39,11 +40,11 @@ Changing a rule in your gist needs no PR here.
 
 The system also learns the **subject**: architecture, testing, security, a
 domain. Those files live in the gist too (`topic-<slug>.md`, indexed by
-`index.md` once a topic exists) and are written at runtime, not shipped here.
+`topics.yml` once a topic exists) and are written at runtime, not shipped here.
 
 If you contribute a skill, make sure its inlined loop keeps the topic steps:
 
-- list the gist files, read `index.md` if it exists, and load the topics the
+- list the gist files, read `topics.yml` if it exists, and load the topics the
   task touches;
 - research a missing central topic before acting;
 - run the topic's **fit check** and say why when a pattern does not fit;
@@ -109,9 +110,10 @@ There is no test runner by design. Verify by using the skill:
    `unsynced` fallback is written and later reconciled.
 7. Check that `git status` shows **no** rules or topic file in the pack.
 
-CI checks structure only: every skill folder has `SKILL.md` and `EVAL.md`, valid
-frontmatter, a seed section, gist and topic instructions, and no committed rule
-file. Behavior, topic learning, and persistence are tested by use.
+CI checks structure only: every skill folder has `SKILL.md`, `EVAL.md`, and
+`LEARNING.md`, valid frontmatter, a seed section, the YAML store instructions,
+and no committed rule file. Behavior, topic learning, and persistence are tested
+by use.
 
 ## Commit messages
 

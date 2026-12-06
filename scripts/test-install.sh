@@ -163,11 +163,11 @@ test_new_store_holds_only_skill_files() {
     cat "$log" >&2
     fail "the new store was created with README.md or index.md"
   fi
-  grep -q 'planning.md' "$log" || fail "the new store was not created from skill files"
+  grep -q 'planning.yml' "$log" || fail "the new store was not created from skill files"
   grep -q '^STORE: gist feedfacecafebeef' "$home/claude/CLAUDE.md" || fail "created store id was not recorded"
   FAKE_GH_MODE=fail
   FAKE_GH_LOG=""
-  ok "a new store is created from skill files, with no README or index"
+  ok "a new store is created from YAML skill files, with no README or topic index"
 }
 
 test_prune_removes_extras() {
@@ -181,7 +181,7 @@ test_prune_removes_extras() {
   FAKE_GH_LOG="$log"
   FAKE_GIST_FILES="README.md
 index.md
-planning.md
+planning.yml
 report-2026.md"
   if ! run_install "$home/pack" "$home" "$out"; then
     cat "$out" >&2
@@ -191,27 +191,27 @@ report-2026.md"
   grep -q 'removed README.md' "$log" || fail "README.md was not pruned"
   grep -q 'removed index.md' "$log" || fail "an index with no topics was not pruned"
   grep -q 'removed report-2026.md' "$log" || fail "a stray file was not pruned"
-  if grep -q 'removed planning.md' "$log"; then
+  if grep -q 'removed planning.yml' "$log"; then
     fail "a skill file was pruned"
   fi
 
-  # A topic makes index.md legitimate.
+  # A topic makes topics.yml legitimate.
   : > "$log"
-  FAKE_GIST_FILES="planning.md
-index.md
+  FAKE_GIST_FILES="planning.yml
+topics.yml
 topic-testing-strategy.md"
   if ! run_install "$home/pack" "$home" "$out"; then
     cat "$out" >&2
     fail "installer exited non-zero with a topic present"
   fi
-  if grep -q 'removed index.md' "$log"; then
-    fail "index.md was pruned while a topic existed"
+  if grep -q 'removed topics.yml' "$log"; then
+    fail "topics.yml was pruned while a topic existed"
   fi
 
   # --no-prune leaves the store alone.
   : > "$log"
   FAKE_GIST_FILES="README.md
-planning.md"
+planning.yml"
   if ! run_install "$home/pack" "$home" "$out" --no-prune; then
     cat "$out" >&2
     fail "installer exited non-zero with --no-prune"
@@ -222,7 +222,7 @@ planning.md"
   FAKE_GH_MODE=fail
   FAKE_GH_LOG=""
   FAKE_GIST_FILES=""
-  ok "pruning removes extras, keeps skills, keeps a live index, and honours --no-prune"
+  ok "pruning removes extras, keeps YAML skills, keeps a live topic index, and honours --no-prune"
 }
 
 test_flags_survive_reexec() {

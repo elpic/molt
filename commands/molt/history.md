@@ -1,29 +1,26 @@
 ---
-description: Show the store's revision history and explain what changed and why
+description: Explain what changed in the YAML store and why
 disable-model-invocation: true
 ---
 
-Show the history of the molt store: $ARGUMENTS
+Explain the history of the molt store: $ARGUMENTS
 
-The store is a gist, and a gist is a git repository, so every write is a revision. Read it, do not change it.
+1. Read the `STORE:` line from harness memory.
+2. Run the history helper:
 
-1. Find the `STORE:` line in harness memory. If there is none, say so and stop.
-2. Run the history helper, with the scope you were given:
+```bash
+bash <pack>/scripts/gist-history.sh [skill] [--limit N] [--diff]
+```
 
-   ```bash
-   bash <pack>/scripts/gist-history.sh [skill] [--limit N] [--diff]
-   ```
+It clones the gist once into `~/.cache/molt/<id>`, pulls it on later runs, and prints one block per revision with the YAML diff for the skill files.
 
-3. Report, per revision, oldest last:
-   - the revision and when it was written;
-   - which `<skill>.md` changed;
-   - which rule ids were added, refined, confirmed, or retired, with the
-     confidence before and after;
-   - the **evidence line** that justified it. That line is the answer to "why did
-     this change".
-4. If a revision has an empty message, say the message was not recorded and rely
-   on the diff and the evidence lines. Do not invent an intent.
+3. Read the diff and summarize the fields that moved:
+   - `+ id:` added, `- id:` removed;
+   - `status` changed;
+   - `confidence` changed;
+   - `rule`, `scope`, or `applies_to` refined;
+   - `evidence` added, with the reason it gives;
+   - topic entries added or changed in `topics.yml`.
+4. If a commit message is empty because `gh gist edit` wrote it, say so and use the diff and evidence instead of inventing an intent.
 
-Do not edit the gist, and do not summarize a revision you did not read.
-
-If the clone fails, report the error and stop. Do not guess at history.
+Do not write to the gist. The gist keeps every revision; history is read-only.

@@ -1,30 +1,30 @@
 # The shared artifact
 
-The canonical store is **one secret GitHub gist**, with one Markdown file per
+The canonical store is **one secret GitHub gist**, with one YAML file per
 skill. A gist is a single remote, versioned object: no repository layout, no
 state branch, no file next to the skill.
 
 ```text
 gist <id>/
-├── planning.md                     # skill rules
-├── debugging.md
-├── code-review.md
-├── writing-edit.md
-├── research-brief.md
-├── commit-hygiene.md
+├── planning.yml                     # skill rules
+├── debugging.yml
+├── code-review.yml
+├── writing-edit.yml
+├── research-brief.yml
+├── commit-hygiene.yml
 ├── topic-hexagonal-architecture.md # domain knowledge
 ├── topic-<slug>.md
-└── index.md                        # topic index, created with the first topic
+└── topics.yml                        # topic index, created with the first topic
 ```
 
 The store holds nothing else. No `README.md`: a gist description already says
-what it is, and a file that no run reads is a file that drifts. No `index.md`
+what it is, and a file that no run reads is a file that drifts. No `topics.yml`
 until a topic exists, and `scripts/prune-store.sh` removes either one if an
 older install left it behind.
 
 The skill reads its file before acting and writes one evidence-backed change
 after the run. Topic files hold what the system has learned about the *subject*
-(architecture, testing, security, a domain), indexed by `index.md` once a topic
+(architecture, testing, security, a domain), indexed by `topics.yml` once a topic
 exists. Because the gist is remote, the same brain is available to Claude Code,
 OpenCode, Codex, Pi, Gemini CLI, and Cursor on any machine.
 
@@ -32,9 +32,9 @@ Two kinds of files, one namespace:
 
 | File | Holds | Indexed |
 |---|---|---|
-| `<skill>.md` | procedural rules for a skill | no |
-| `topic-<slug>.md` | sourced domain knowledge | yes, in `index.md` |
-| `index.md` | one row per topic | — |
+| `<skill>.yml` | procedural rules for a skill | no |
+| `topic-<slug>.md` | sourced domain knowledge | yes, in `topics.yml` |
+| `topics.yml` | topic index: slug, file, confidence, dates | — |
 
 ## Why a gist
 
@@ -69,8 +69,8 @@ Create the gist once, holding the skill files and nothing else:
 
 ```bash
 mkdir -p /tmp/molt
-bash scripts/seed-store.sh --dir /tmp/molt      # writes <skill>.md per skill
-gh gist create --desc "molt rules" /tmp/molt/*.md
+bash scripts/seed-store.sh --dir /tmp/molt      # writes <skill>.yml per skill
+gh gist create --desc "molt rules" /tmp/molt/*.yml
 ```
 
 It prints the gist URL. Copy the id (the part after the last `/`) into the
@@ -83,17 +83,17 @@ STORE: gist 0123456789abcdef0123456789abcdef
 The installer does this for you. It renders the skill files and creates the gist
 from them, then seeds every file from its **Seed rules**, so the store is usable
 on the first session instead of waiting for each skill's first run. Seeds enter
-as **Probation** with `seed: unverified` evidence. Pass `--no-seed` to create the
-skill files with empty Probation sections instead, or run `scripts/seed-store.sh`
+as **Probation** with a `seed:` note. Pass `--no-seed` to create the
+skill files with empty `rules` lists instead, or run `scripts/seed-store.sh`
 later; it never overwrites a file that already exists.
 
-A store created this way has no `README.md` and no `index.md`. Neither is read:
+A store created this way has no `README.md` and no `topics.yml`. Neither is read:
 the description says what the gist is, and the topic index appears with the first
 topic. An existing store that carries them is cleaned by
 `scripts/prune-store.sh`, which runs at the end of every install.
 
 Then symlink the skills and start a session. If you skipped seeding, the first
-run for a skill adds `<skill>.md` to the gist from the seed rules. Topic files are
+run for a skill adds `<skill>.yml` to the gist from the seed rules. Topic files are
 added when a task needs knowledge that is not there yet.
 
 If you do not have a gist id yet, the skill should offer to create one instead of
@@ -103,8 +103,8 @@ guessing.
 
 ```bash
 gh gist view <id> --files                        # what the store holds
-gh gist view <id> --filename debugging.md --raw
-gh gist view <id> --filename index.md --raw      # only when a topic exists
+gh gist view <id> --filename debugging.yml --raw
+gh gist view <id> --filename topics.yml --raw      # only when a topic exists
 ```
 
 Load the skill file, then the `topic-*.md` files the task touches. Topic format
@@ -130,23 +130,23 @@ Save the document to a temporary file, then replace the gist file:
 
 ```bash
 mkdir -p /tmp/molt
-# write the document to /tmp/molt/debugging.md first
-gh gist edit <id> --filename debugging.md /tmp/molt/debugging.md
+# write the document to /tmp/molt/debugging.yml first
+gh gist edit <id> --filename debugging.yml /tmp/molt/debugging.yml
 ```
 
 First time, add it instead:
 
 ```bash
-gh gist edit <id> --add /tmp/molt/debugging.md
+gh gist edit <id> --add /tmp/molt/debugging.yml
 ```
 
-Topic files are written the same way. `index.md` comes with the first topic, not
+Topic files are written the same way. `topics.yml` comes with the first topic, not
 before it.
 
 Then read it back:
 
 ```bash
-gh gist view <id> --filename debugging.md --raw
+gh gist view <id> --filename debugging.yml --raw
 ```
 
 The read-back is mandatory. A write is not persisted until a read proves it.
@@ -157,27 +157,27 @@ A gist is a git repository, so each write is a revision. Two ways to write, and
 they differ in history:
 
 - `gh gist edit` is one step, but it records a revision with an **empty commit
-  message**. The diff and the evidence lines are the only record of intent.
+  message**. The diff and the evidence items are the only record of intent.
 - clone, commit, push records a message, which is what `gist-history.sh` shows
   first:
 
 ```bash
 gh gist clone <id> /tmp/molt-store
 cd /tmp/molt-store
-# edit debugging.md
+# edit debugging.yml
 git commit -am "debugging: confirm D3 (+0.05); retire D6 as too slow"
 git push
 ```
 
 Prefer the second when the reason for the change will matter later. Either way,
-the **evidence line on the rule is the durable why**; the message is a summary of
+the **evidence item on the rule is the durable why**; the message is a summary of
 it. Never write a message that disagrees with the evidence.
 
 API equivalent, if the harness has HTTP but not `gh`:
 
 ```text
 PATCH /gists/<id>
-{ "files": { "debugging.md": { "content": "..." } } }
+{ "files": { "debugging.yml": { "content": "..." } } }
 ```
 
 ## Concurrency
@@ -186,13 +186,13 @@ The Gist API has no conditional write (`If-Match`/ETag). Two harnesses can
 clobber each other, so the rule is **fetch → merge → write**:
 
 1. read the file;
-2. merge by rule id, keeping **all** evidence lines and the later
+2. merge by rule id, keeping **all** evidence items and the later
    `last_confirmed`;
 3. write;
 4. read back.
 
 If the read-back does not contain the merged result, redo it. When in doubt,
-merge additively: never drop an evidence line.
+merge additively: never drop an evidence item.
 
 This is the price of not running a server. Rule edits are small and infrequent;
 the race window is tiny.
@@ -220,16 +220,16 @@ Details of the block: [`memory.md`](memory.md).
 
 ## Bootstrapping a skill
 
-If `<skill>.md` does not exist in the gist:
+If `<skill>.yml` does not exist in the gist:
 
 - take the **Seed rules** from `SKILL.md`;
 - assign ids (`D1`, `D2`, …);
-- set every rule to **Probation** with `seed: unverified` evidence;
+- set every rule to **Probation** with a `seed:` note;
 - add the file to the gist;
 - tell the user the gist now holds the skill's rules.
 
-If `index.md` does not exist, create it with the table header before adding a
-topic.
+If `topics.yml` does not exist, create it with `version: 1` and an empty
+`topics` list before adding a topic.
 
 The first real run confirms or retires the seeds. Topic knowledge is created on
 demand, with sources — see [`topics.md`](topics.md).
@@ -241,7 +241,7 @@ demand, with sources — see [`topics.md`](topics.md).
 | Gist unreachable | write to harness memory with `unsynced: true`; report it |
 | No gist id configured | offer to create one; do not invent a store |
 | File missing | seed it from `SKILL.md` |
-| Topic missing | research 1–3 primary sources, write `topic-<slug>.md`, update `index.md` |
+| Topic missing | research 1–3 primary sources, write `topic-<slug>.md`, update `topics.yml` |
 | Topic contradicts a source | record the conflict, lower confidence, do not silently rewrite |
 | Write did not persist | report; retry; do not pretend |
 | Concurrent write | merge by rule id, keep evidence, write again |

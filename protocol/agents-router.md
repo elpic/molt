@@ -6,7 +6,8 @@
 ## Portable skills
 
 This machine keeps portable skills in `~/.molt/skills/`. Each one is a folder
-with a stable procedure (`SKILL.md`) and an eval rubric (`EVAL.md`).
+with a stable procedure (`SKILL.md`), an eval rubric (`EVAL.md`), and the
+learning loop (`LEARNING.md`).
 
 ```text
 STORE: gist <gist-id>
@@ -15,13 +16,13 @@ MEMORY SLOT: <file this harness loads — e.g. ~/.codex/AGENTS.md or ./AGENTS.md
 
 Before starting a task that matches a skill below:
 
-1. Load `<skill>.md` from the gist:
-   `gh gist view <gist-id> --filename <skill>.md --raw`. Say so in one line
+1. Load `<skill>.yml` from the gist:
+   `gh gist view <gist-id> --filename <skill>.yml --raw`. Say so in one line
    before acting: `molt: <skill> — <active> active, <probation> probation`.
-2. Read `index.md` when it exists and load the `topic-*.md` files the task
+2. Read `topics.yml` when it exists and load the `topic-*.md` files the task
    touches. If a central topic is missing or thin, research 1–3 primary sources
-   first, write the topic file, and add it to the index (creating `index.md`
-   from the table header if it is absent).
+   first, write the topic file, and add it to the index (creating `topics.yml`
+   with `version: 1` and an empty `topics` list if it is absent).
 3. If the skill file is missing, create it from the skill's **Seed rules** as
    **Probation**, then read it back.
 4. Obey **Active** rules; treat **Probation** as experiments; ignore **Retired**.

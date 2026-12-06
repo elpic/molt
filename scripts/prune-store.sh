@@ -3,9 +3,9 @@
 #
 # The expected set is closed:
 #
-#   <skill>.md        one per skill in the pack, plus .molt-local
+#   <skill>.yml       one per skill in the pack, plus .molt-local
 #   topic-*.md        domain knowledge, kept as found
-#   index.md          only while at least one topic file exists
+#   topics.yml        only while at least one topic file exists
 #
 # Anything else — a README the gist was created with, a stray export, a
 # renamed topic — is removed. The gist keeps a revision per write, so nothing
@@ -34,7 +34,7 @@ Remove files the molt store does not need.
 
   scripts/prune-store.sh [--store <gist-id>] [--dry-run]
 
-Keeps <skill>.md, topic-*.md, and index.md when topics exist. Removes the rest.
+Keeps <skill>.yml, topic-*.md, and topics.yml when topics exist. Removes the rest.
 EOF
 }
 
@@ -67,11 +67,11 @@ is_expected() {
   local name="$1" skill
   case "$name" in
     topic-*.md) return 0 ;;
-    *.md) ;;
+    *.yml) ;;
     *) return 1 ;;
   esac
   for skill in "${SKILLS[@]+"${SKILLS[@]}"}"; do
-    [ "$name" = "$skill.md" ] && return 0
+    [ "$name" = "$skill.yml" ] && return 0
   done
   return 1
 }
@@ -124,7 +124,7 @@ main() {
   for file in $existing; do
     if is_expected "$file"; then
       keep+=("$file")
-    elif [ "$file" = "index.md" ] && [ "$topics" -gt 0 ]; then
+    elif [ "$file" = "topics.yml" ] && [ "$topics" -gt 0 ]; then
       keep+=("$file")
     else
       remove+=("$file")
