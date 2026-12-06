@@ -1,8 +1,8 @@
 # Findability report
 
 A scheduled GitHub Action checks where `https://elpic.github.io/molt/` ranks for
-the keywords in [`keywords.txt`](keywords.txt), writes a small report, and
-comments it on a single `findability` issue.
+the keywords in [`keywords.txt`](keywords.txt), writes a small report plus a ready-to-paste Lovable prompt, and
+comments both on a single `findability` issue.
 
 ## Cost
 
@@ -41,6 +41,13 @@ python3 scripts/findability_report.py
 The report lands in `findability/reports/YYYY-MM-DD.md`, the latest snapshot in
 `findability/latest.json`, and the issue body in `findability/issue.md`. Those three are
 generated and gitignored.
+
+## The build handoff
+
+The report ends with **Build this next**: the first query where the site does not
+rank, a suggested URL, the top three results to beat, and a Lovable prompt.
+Paste that prompt into the Lovable project, export the new page, and commit it.
+The next report measures the move.
 
 ## Changing the keyword list
 
