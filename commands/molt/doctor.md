@@ -11,6 +11,7 @@ Verify the molt install. Report a short table, then a verdict.
 4. Commands: the Claude Code and OpenCode command directories contain the `molt/` files.
 5. Store: the `STORE:` gist id is present in both memory files and matches.
 6. Gist: `gh gist view <id> --files` works. List which skill and topic files exist.
-7. Fallback: list any `unsynced: true` blocks.
+7. Gist file set: it holds only `<skill>.md` and `topic-*.md`, plus `index.md` when at least one topic exists. Flag anything else — `README.md`, an `index.md` with no topics, a stray export.
+8. Fallback: list any `unsynced: true` blocks.
 
-Do not change anything. If a check fails, name the exact command that fixes it.
+Do not change anything. If a check fails, name the exact command that fixes it — for a failing file set, `bash <pack>/scripts/prune-store.sh --store <id>`.

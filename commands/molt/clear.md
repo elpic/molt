@@ -8,8 +8,8 @@ Clear part of the molt store: $ARGUMENTS
 Interpret the target as one of:
 
 - `skill <name>` — remove `<name>.md`
-- `topic <slug>` — remove `topic-<slug>.md` and its row in `index.md`
-- `all` — remove every `<skill>.md` and `topic-*.md`, and reset `index.md`
+- `topic <slug>` — remove `topic-<slug>.md`
+- `all` — remove every `<skill>.md`, `topic-*.md`, and `index.md`
 - `seeds` — remove only files that still contain nothing but seed evidence
 
 If the scope is missing or ambiguous, list what is there and ask. Never guess
@@ -28,15 +28,11 @@ Then, for each file:
 gh gist edit <id> --remove <file>
 ```
 
-For `topic`, also remove the matching row from `index.md`. For `all`, rewrite
-`index.md` to its header:
+For `topic`, also remove the matching row from `index.md` when it exists. For
+`all`, remove `index.md` last; it comes back on the next topic you add.
 
-```markdown
-# Topic index
-
-| Topic | File | Confidence | Updated | Review after |
-|---|---|---|---|---|
-```
+Then run `bash <pack>/scripts/prune-store.sh --store <id>` so the file set stays
+closed.
 
 Afterwards:
 

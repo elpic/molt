@@ -19,7 +19,8 @@ Load the skill's file from the gist:
 gh gist view <id> --filename <skill>.md --raw
 ```
 
-Then read the topic index and load the `topic-*.md` files the task touches:
+Then read the topic index, when it exists, and load the `topic-*.md` files the
+task touches:
 
 ```bash
 gh gist view <id> --filename index.md --raw
@@ -30,7 +31,7 @@ history, not instruction.
 
 - **Skill file missing** — seed it from `SKILL.md` as Probation.
 - **Central topic missing or thin** — research 1–3 primary sources before acting,
-  write `topic-<slug>.md`, and add it to `index.md`.
+  write `topic-<slug>.md`, and add it to `index.md` (create the index if absent).
 - **Gist unreachable** — read the `molt:<skill>` fallback block in harness
   memory. If it is marked `unsynced`, reconcile on the next reachable run. Defer
   topic updates.

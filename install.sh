@@ -7,7 +7,8 @@
 # Flags:
 #   --store <gist-id>   use an existing gist instead of creating one
 #   --no-store          install skills only, do not create a gist
-#   --no-seed           do not seed the gist from SKILL.md seed rules
+#   --no-seed           create the skill files without seed rules
+#   --no-prune          keep extra files in the gist instead of removing them
 #   --no-claude         skip Claude Code
 #   --no-opencode       skip OpenCode
 #   --no-commands       do not link the molt commands
@@ -30,6 +31,7 @@ INSTALL_OPENCODE=1
 INSTALL_COMMANDS=1
 CREATE_STORE=1
 SEED_STORE=1
+PRUNE_STORE=1
 WRITE_CONFIG=1
 DRY_RUN=0
 STORE_ID="${MOLT_STORE:-}"
@@ -44,7 +46,8 @@ shared gist, and record the STORE pointer in harness memory. Idempotent.
 Flags:
   --store <gist-id>   use an existing gist instead of creating one
   --no-store          install skills only, do not create a gist
-  --no-seed           do not seed the gist from SKILL.md seed rules
+  --no-seed           create the skill files without seed rules
+  --no-prune          keep extra files in the gist instead of removing them
   --no-claude         skip Claude Code
   --no-opencode       skip OpenCode
   --no-commands       do not link the molt commands
@@ -64,6 +67,7 @@ while [ $# -gt 0 ]; do
     --store) STORE_ID="${2:?--store needs a gist id}"; shift 2 ;;
     --no-store) CREATE_STORE=0; shift ;;
     --no-seed) SEED_STORE=0; shift ;;
+    --no-prune) PRUNE_STORE=0; shift ;;
     --no-claude) INSTALL_CLAUDE=0; shift ;;
     --no-opencode) INSTALL_OPENCODE=0; shift ;;
     --no-commands) INSTALL_COMMANDS=0; shift ;;
@@ -181,47 +185,37 @@ create_store() {
   fi
 
   say "==> creating a secret gist for the rules"
+  local work files
+  work=$(mktemp -d)
+  trap 'rm -rf "${work:-}"' EXIT
+
+  # Create the gist from the skill files themselves. A brand-new store holds
+  # exactly what the protocol expects: <skill>.md and nothing else. No README.md
+  # and no index.md, which only exist as noise to prune later.
+  local args=(--dir "$work")
+  if [ "$SEED_STORE" = 1 ]; then
+    bash "$MOLT_DIR/scripts/seed-store.sh" "${args[@]}" >/dev/null || true
+  else
+    bash "$MOLT_DIR/scripts/seed-store.sh" "${args[@]}" --skeleton >/dev/null || true
+  fi
+
+  files=("$work"/*.md)
+  if [ "${#files[@]}" = 0 ]; then
+    say "    no skill files to write; store creation skipped"
+    rm -rf "$work"
+    trap - EXIT
+    return 0
+  fi
   if [ "$DRY_RUN" = 1 ]; then
     STORE_ID="<new-gist-id>"
-    say "  would: create gist with README.md and index.md"
+    say "  would: create gist with ${#files[@]} skill file(s), no README or index"
+    rm -rf "$work"
+    trap - EXIT
     return 0
   fi
 
-  local work url
-  work=$(mktemp -d)
-  trap 'rm -rf "${work:-}"' EXIT
-  cat > "$work/README.md" <<'EOF'
-# molt rules
-
-This gist is the shared store for molt. It holds learned rules and topic
-knowledge, not the skill procedures.
-
-- `<skill>.md`: rules for one skill, in Active, Probation, and Retired sections.
-- `topic-<slug>.md`: sourced domain knowledge, one topic per file.
-- `index.md`: the topic router.
-
-Every rule has an id, a confidence from 0 to 1, one imperative sentence, and
-dated evidence.
-
-Read a skill file with `gh gist view <gist-id> --filename <skill>.md --raw`.
-
-This gist is unlisted, not private. Do not store secrets, client names, or
-confidential details.
-
-Protocol: https://github.com/elpic/molt/tree/main/protocol
-EOF
-  cat > "$work/index.md" <<'EOF'
-# Topic index
-
-Topics are added on demand, when a task needs durable subject knowledge that is
-not in the store yet. Each row names the file, confidence, last update, and when
-to review it.
-
-| Topic | File | Confidence | Updated | Review after |
-|---|---|---|---|---|
-EOF
-
-  url=$(gh gist create --desc "molt rules" "$work/README.md" "$work/index.md")
+  local url
+  url=$(gh gist create --desc "molt rules" "${files[@]}")
   STORE_ID="${url##*/}"
   say "    $url"
   rm -rf "$work"
@@ -240,6 +234,24 @@ seed_store() {
   fi
   if ! bash "$MOLT_DIR/scripts/seed-store.sh" "${args[@]}"; then
     say "==> seeding did not finish; each skill seeds on its first use"
+  fi
+}
+
+# The store holds only what a run reads: <skill>.md and topic-*.md, plus
+# index.md while topics exist. A gist made by an older installer carries a
+# README.md and an empty index.md; remove them here so the file set stays closed.
+prune_store() {
+  [ "$PRUNE_STORE" = 1 ] || return 0
+  [ -n "$STORE_ID" ] || return 0
+  [ -f "$MOLT_DIR/scripts/prune-store.sh" ] || return 0
+
+  say "==> pruning files the store does not need"
+  local args=(--store "$STORE_ID")
+  if [ "$DRY_RUN" = 1 ]; then
+    args+=(--dry-run)
+  fi
+  if ! bash "$MOLT_DIR/scripts/prune-store.sh" "${args[@]}"; then
+    say "==> pruning did not finish; run /molt:sync later"
   fi
 }
 
@@ -291,6 +303,7 @@ main() {
   discover_store
   create_store
   seed_store
+  prune_store
 
   if [ "$INSTALL_CLAUDE" = 1 ]; then
     link_skills "$CLAUDE_DIR/skills" "Claude Code"

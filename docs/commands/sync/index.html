@@ -75,6 +75,7 @@
 
 <h2>What it does</h2>
 <ol>
+<li>Prunes files the store does not need: anything that is not <code>&lt;skill&gt;.md</code>, <code>topic-*.md</code>, or an <code>index.md</code> with topics behind it.</li>
 <li>Finds every <code>molt:&lt;skill&gt;</code> block marked <code>unsynced: true</code>.</li>
 <li>Reads the matching gist file.</li>
 <li>Merges by rule id, keeping every evidence line.</li>
@@ -84,7 +85,7 @@
 
 <h2>Usage</h2>
 <pre><code>/molt/sync</code></pre>
-<p>It reports what merged, what failed, and anything still queued. If GitHub is still unreachable, the queue stays intact.</p>
+<p>It reports what pruned, what merged, what failed, and anything still queued. If GitHub is still unreachable, the queue stays intact and nothing is pruned.</p>
 
 <h2>Automatic path</h2>
 <p>The molt block in harness memory tells the agent to reconcile at session start, before it uses any rules. The installer also reports how many unsynced files it found. The command exists for the cases where you want the merge immediately.</p>

@@ -28,7 +28,7 @@ PAGES = {
 <h2>What it shows</h2>
 <ul>
 <li><strong>Skills.</strong> Every <code>&lt;skill&gt;.md</code> in the gist with Active, Probation, and Retired counts, the oldest <code>last_confirmed</code>, and any rule that has no evidence line.</li>
-<li><strong>Topics.</strong> Rows from <code>index.md</code> with confidence, updated date, and review after. Overdue topics are flagged.</li>
+<li><strong>Topics.</strong> <code>topic-*.md</code> files with confidence, updated date, and review after, read through <code>index.md</code> when it exists. Overdue topics are flagged.</li>
 <li><strong>Unseeded skills.</strong> Skills that have no file in the gist yet, so you know a first run will create one.</li>
 <li><strong>Fallback queue.</strong> Any <code>molt:&lt;skill&gt;</code> block marked <code>unsynced: true</code>.</li>
 </ul>
@@ -160,6 +160,7 @@ flags: debugging D11 has no evidence; 1 unsynced block in ~/.claude/CLAUDE.md</c
 
 <h2>What it does</h2>
 <ol>
+<li>Prunes files the store does not need: anything that is not <code>&lt;skill&gt;.md</code>, <code>topic-*.md</code>, or an <code>index.md</code> with topics behind it.</li>
 <li>Finds every <code>molt:&lt;skill&gt;</code> block marked <code>unsynced: true</code>.</li>
 <li>Reads the matching gist file.</li>
 <li>Merges by rule id, keeping every evidence line.</li>
@@ -169,7 +170,7 @@ flags: debugging D11 has no evidence; 1 unsynced block in ~/.claude/CLAUDE.md</c
 
 <h2>Usage</h2>
 <pre><code>/molt/sync</code></pre>
-<p>It reports what merged, what failed, and anything still queued. If GitHub is still unreachable, the queue stays intact.</p>
+<p>It reports what pruned, what merged, what failed, and anything still queued. If GitHub is still unreachable, the queue stays intact and nothing is pruned.</p>
 
 <h2>Automatic path</h2>
 <p>The molt block in harness memory tells the agent to reconcile at session start, before it uses any rules. The installer also reports how many unsynced files it found. The command exists for the cases where you want the merge immediately.</p>
@@ -200,6 +201,7 @@ flags: debugging D11 has no evidence; 1 unsynced block in ~/.claude/CLAUDE.md</c
 <li><strong>Commands.</strong> The <code>molt/</code> command files are linked into both harnesses.</li>
 <li><strong>Store.</strong> The <code>STORE:</code> ids in both memory files match.</li>
 <li><strong>Gist.</strong> <code>gh gist view &lt;id&gt; --files</code> works and the skill and topic files are listed.</li>
+<li><strong>File set.</strong> Nothing else is in the store — no <code>README.md</code>, no <code>index.md</code> without topics, no stray exports.</li>
 <li><strong>Fallback.</strong> Any <code>unsynced: true</code> blocks are reported.</li>
 </ul>
 
@@ -212,7 +214,7 @@ skills     OK  6 skills, all with SKILL.md
 links      OK  claude: 6, opencode: 6
 commands   OK  claude: 6, opencode: 6
 store      OK  gist 2c8a...
-gist       OK  index.md, README.md
+gist       OK  6 skill files, 0 topics
 result     install looks correct</code></pre>
 
 <h2>Common fixes</h2>
@@ -221,6 +223,7 @@ result     install looks correct</code></pre>
 <li><strong>Missing links.</strong> Rerun <code>install.sh</code>. It is idempotent and reuses the store.</li>
 <li><strong>Gist unreachable.</strong> Run <code>gh auth status</code>, then <code>gh auth login</code>.</li>
 <li><strong>No store.</strong> Rerun with <code>--store &lt;gist-id&gt;</code>. Never invent a store.</li>
+<li><strong>Extra files in the gist.</strong> Run <code>bash ~/.molt/scripts/prune-store.sh</code>. A gist keeps a revision per write, so a prune is reversible.</li>
 </ul>
 """,
     },
@@ -311,9 +314,9 @@ a3a3b1f  2026-12-06 14:05  debugging: seed from SKILL.md
 <h2>Scopes</h2>
 <ul>
 <li><code>skill &lt;name&gt;</code> — remove <code>&lt;name&gt;.md</code> only.</li>
-<li><code>topic &lt;slug&gt;</code> — remove <code>topic-&lt;slug&gt;.md</code> and its row in <code>index.md</code>.</li>
+<li><code>topic &lt;slug&gt;</code> — remove <code>topic-&lt;slug&gt;.md</code> and its row in <code>index.md</code>, when the index exists.</li>
 <li><code>seeds</code> — remove files that still contain nothing but seed evidence. This is the one to reach for after an install that seeded everything and you do not want the hypotheses.</li>
-<li><code>all</code> — remove every skill and topic file and reset <code>index.md</code> to its header. The gist survives.</li>
+<li><code>all</code> — remove every skill and topic file, then <code>index.md</code>. It returns with the first new topic. The gist survives.</li>
 </ul>
 
 <h2>Usage</h2>

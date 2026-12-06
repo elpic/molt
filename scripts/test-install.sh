@@ -40,12 +40,41 @@ make_fake_gh() {
   mkdir -p "$dir"
   cat > "$dir/gh" <<'EOF'
 #!/bin/sh
+log="${FAKE_GH_LOG:-/dev/null}"
+printf '%s\n' "$*" >> "$log"
 if [ "${FAKE_GH_MODE:-fail}" = "auth-ok" ]; then
   case "$1" in
     auth) exit 0 ;;
     gist)
       case "$2" in
-        view) exit 0 ;;
+        view)
+          if [ -n "${FAKE_GIST_FILES:-}" ]; then
+            printf '%s\n' "$FAKE_GIST_FILES"
+            exit 0
+          fi
+          exit 1
+          ;;
+        create)
+          printf 'https://gist.github.com/fake/feedfacecafebeef\n'
+          exit 0
+          ;;
+        edit)
+          shift 2
+          while [ $# -gt 0 ]; do
+            case "$1" in
+              --remove)
+                printf 'removed %s\n' "$2" >> "$log"
+                shift 2
+                ;;
+              --add)
+                if [ "${FAKE_GH_SEED_FAIL:-0}" = 1 ]; then exit 1; fi
+                shift 2
+                ;;
+              *) shift ;;
+            esac
+          done
+          exit 0
+          ;;
       esac
       ;;
   esac
@@ -76,6 +105,9 @@ run_install() {
   local pack="$1" home="$2" out="$3"
   shift 3
   FAKE_GH_MODE="${FAKE_GH_MODE:-fail}" \
+    FAKE_GH_LOG="${FAKE_GH_LOG:-}" \
+    FAKE_GIST_FILES="${FAKE_GIST_FILES:-}" \
+    FAKE_GH_SEED_FAIL="${FAKE_GH_SEED_FAIL:-0}" \
     PATH="$home/bin:$PATH" \
     MOLT_DIR="$pack" \
     MOLT_LOCAL_DIR="$home/local" \
@@ -91,6 +123,7 @@ test_default_install() {
   write_memory "$home/claude" deadbeef yes
 
   FAKE_GH_MODE=auth-ok
+  FAKE_GH_SEED_FAIL=1
   if ! run_install "$home/pack" "$home" "$out"; then
     cat "$out" >&2
     fail "installer exited non-zero with no arguments"
@@ -108,7 +141,88 @@ test_default_install() {
   [ -L "$home/claude/commands/molt/sync.md" ] || fail "Claude sync command missing"
   [ -L "$home/opencode/commands/molt/sync.md" ] || fail "OpenCode sync command missing"
   FAKE_GH_MODE=fail
+  FAKE_GH_SEED_FAIL=0
   ok "default install, store reuse, links, unsynced reporting, and seed failure"
+}
+
+test_new_store_holds_only_skill_files() {
+  local home="$WORK/newstore" out="$WORK/newstore.log" log="$WORK/newstore.log.args"
+  make_pack "$home/pack"
+  make_fake_gh "$home/bin"
+  : > "$log"
+
+  FAKE_GH_MODE=auth-ok
+  FAKE_GH_LOG="$log"
+  if ! run_install "$home/pack" "$home" "$out"; then
+    cat "$out" >&2
+    fail "installer exited non-zero while creating a store"
+  fi
+
+  grep -q 'gist create' "$log" || fail "no gist was created"
+  if grep -q 'README.md' "$log" || grep -q 'index.md' "$log"; then
+    cat "$log" >&2
+    fail "the new store was created with README.md or index.md"
+  fi
+  grep -q 'planning.md' "$log" || fail "the new store was not created from skill files"
+  grep -q '^STORE: gist feedfacecafebeef' "$home/claude/CLAUDE.md" || fail "created store id was not recorded"
+  FAKE_GH_MODE=fail
+  FAKE_GH_LOG=""
+  ok "a new store is created from skill files, with no README or index"
+}
+
+test_prune_removes_extras() {
+  local home="$WORK/prune" out="$WORK/prune.log" log="$WORK/prune.log.args"
+  make_pack "$home/pack"
+  make_fake_gh "$home/bin"
+  write_memory "$home/claude" deadbeef
+  : > "$log"
+
+  FAKE_GH_MODE=auth-ok
+  FAKE_GH_LOG="$log"
+  FAKE_GIST_FILES="README.md
+index.md
+planning.md
+report-2026.md"
+  if ! run_install "$home/pack" "$home" "$out"; then
+    cat "$out" >&2
+    fail "installer exited non-zero while pruning"
+  fi
+
+  grep -q 'removed README.md' "$log" || fail "README.md was not pruned"
+  grep -q 'removed index.md' "$log" || fail "an index with no topics was not pruned"
+  grep -q 'removed report-2026.md' "$log" || fail "a stray file was not pruned"
+  if grep -q 'removed planning.md' "$log"; then
+    fail "a skill file was pruned"
+  fi
+
+  # A topic makes index.md legitimate.
+  : > "$log"
+  FAKE_GIST_FILES="planning.md
+index.md
+topic-testing-strategy.md"
+  if ! run_install "$home/pack" "$home" "$out"; then
+    cat "$out" >&2
+    fail "installer exited non-zero with a topic present"
+  fi
+  if grep -q 'removed index.md' "$log"; then
+    fail "index.md was pruned while a topic existed"
+  fi
+
+  # --no-prune leaves the store alone.
+  : > "$log"
+  FAKE_GIST_FILES="README.md
+planning.md"
+  if ! run_install "$home/pack" "$home" "$out" --no-prune; then
+    cat "$out" >&2
+    fail "installer exited non-zero with --no-prune"
+  fi
+  if grep -q 'removed ' "$log"; then
+    fail "--no-prune still removed files"
+  fi
+  FAKE_GH_MODE=fail
+  FAKE_GH_LOG=""
+  FAKE_GIST_FILES=""
+  ok "pruning removes extras, keeps skills, keeps a live index, and honours --no-prune"
 }
 
 test_flags_survive_reexec() {
@@ -145,6 +259,8 @@ test_dry_run() {
 }
 
 test_default_install
+test_new_store_holds_only_skill_files
+test_prune_removes_extras
 test_flags_survive_reexec
 test_dry_run
 

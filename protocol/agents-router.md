@@ -17,9 +17,10 @@ Before starting a task that matches a skill below:
 
 1. Load `<skill>.md` from the gist:
    `gh gist view <gist-id> --filename <skill>.md --raw`.
-2. Read `index.md` and load the `topic-*.md` files the task touches. If a central
-   topic is missing or thin, research 1–3 primary sources first, write the topic
-   file, and add it to the index.
+2. Read `index.md` when it exists and load the `topic-*.md` files the task
+   touches. If a central topic is missing or thin, research 1–3 primary sources
+   first, write the topic file, and add it to the index (creating `index.md`
+   from the table header if it is absent).
 3. If the skill file is missing, create it from the skill's **Seed rules** as
    **Probation**, then read it back.
 4. Obey **Active** rules; treat **Probation** as experiments; ignore **Retired**.

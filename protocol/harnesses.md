@@ -3,7 +3,7 @@
 The skill format is deliberately boring: a folder with `SKILL.md` and `EVAL.md`.
 Anything that can read a file can use it. The learned rules live in a shared
 [gist](artifact.md); topic knowledge lives beside them (`topic-<slug>.md`,
-indexed by `index.md`); harness memory is the offline fallback.
+indexed by `index.md` once a topic exists); harness memory is the offline fallback.
 
 ```text
         ~/.molt/skills/<name>/              shared gist
