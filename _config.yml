@@ -14,6 +14,11 @@ exclude:
   - README.md
   - LICENSE
   - install.md
+  - CODE_OF_CONDUCT.md
+  - SECURITY.md
+  - CHANGELOG.md
+  - findability
+  - scripts
   - .github
   - .gitignore
   - .editorconfig

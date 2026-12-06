@@ -47,6 +47,15 @@ If you contribute a skill, make sure its inlined loop keeps the topic steps:
 Do not add topic files to this repo. Format and guardrails:
 [`protocol/topics.md`](protocol/topics.md).
 
+## Findability drafts
+
+The findability act job opens model-written pages. Treat them as drafts:
+
+- check every claim against the cited source;
+- remove invented statistics or vague filler;
+- confirm internal links, canonical, and sitemap entries;
+- never add tokens, private data, or customer details.
+
 ## Changing the protocol
 
 `protocol/` is the source of truth for the artifact, the loop, the format, the

@@ -1,0 +1,38 @@
+name: Feature request
+description: A new skill, harness, page, or workflow improvement.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What is hard or impossible today? Describe the workflow.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: What should molt do?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - skill
+        - harness support
+        - install script
+        - findability workflow
+        - docs or guides
+        - other
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Fit
+      options:
+        - label: This keeps the pack read-only and the rules in the shared gist.
+        - label: This does not require a new runtime or a hosted service.

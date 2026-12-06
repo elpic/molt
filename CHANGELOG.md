@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-06
+
+### Added
+
+- Six portable skills: planning, debugging, code-review, writing-edit,
+  research-brief, commit-hygiene, plus a template.
+- One shared gist as the rule artifact, with a harness memory fallback.
+- One-command installer for Claude Code and OpenCode.
+- Harness routing for Codex, Pi, Gemini CLI, Cursor, and generic AGENTS.md.
+- GitHub Pages landing page and guides index.
+- SEO metadata, Open Graph image, JSON-LD, sitemap, and robots.txt.
+- Findability report every other day with DataForSEO.
+- OpenCode act job that drafts one page on Mondays and opens a pull request.
+- Security policy, code of conduct, contributing guide, and PR template.
+
+[Unreleased]: https://github.com/elpic/molt/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/elpic/molt/releases/tag/v0.1.0

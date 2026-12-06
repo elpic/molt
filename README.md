@@ -8,6 +8,9 @@ Markdown file per skill. Claude Code, OpenCode, Codex, Pi, Gemini CLI, and
 Cursor read and write the same brain on any machine. If GitHub is unreachable,
 the skill falls back to harness memory and reconciles later.
 
+Live: [elpic.github.io/molt](https://elpic.github.io/molt/) · Guides:
+[elpic.github.io/molt/docs](https://elpic.github.io/molt/docs/)
+
 ```text
         ~/.molt/skills/debugging/              one secret gist
         ├── SKILL.md  (procedure + seeds)      debugging.md
@@ -229,6 +232,13 @@ point at it. molt's position is deliberately narrow:
 
 > **per-skill rules, one shared artifact, harness-agnostic access, reviewable as
 > a gist revision.**
+
+## How the site is maintained
+
+A scheduled workflow checks findability every other day with DataForSEO. On
+Mondays it asks OpenCode to draft one page for the first gap and opens a pull
+request. The report is archived in one closed issue. Drafts are never merged
+automatically.
 
 ## Contributing
 
