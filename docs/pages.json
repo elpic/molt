@@ -1,5 +1,12 @@
 [
   {
+    "slug": "ai-agent-skills",
+    "title": "Agent Skills: Definition, Examples, and How They Work",
+    "description": "Agent skills are reusable capabilities that AI agents load from SKILL.md files to perform specific tasks. Learn how agent skills work, with examples and tooling.",
+    "date": "2026-12-06",
+    "keyword": "ai agent skills"
+  },
+  {
     "slug": "agent-skills",
     "title": "Agent Skills: A Practical Guide for LLM Agents",
     "description": "Agent skills are reusable instructions, tools, and workflows that LLM agents load on demand. Learn how to write, package, and evolve skills with the molt open protocol.",
