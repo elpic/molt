@@ -12,6 +12,7 @@ import argparse
 import base64
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -190,13 +191,51 @@ def suggestion(keyword: str, position: int | None, top: dict | None) -> str:
     return f"**{keyword}**: ranks #{position}. Push it: expand the page and add internal links from related docs."
 
 
+def slugify(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def build_brief(keyword: str, items: list[dict], target: str) -> str:
+    slug = slugify(keyword)
+    sources = "\n".join(
+        f"* {display_site(item)}: {item.get('title', '')}" for item in items[:3]
+    ) or "* none"
+    return f"""## Build this next
+
+Query: {keyword}
+Suggested URL: /{slug}/
+Target: {target}
+
+### Lovable prompt
+
+```text
+Add a new page to the molt site at /{slug}/.
+
+Goal: rank for "{keyword}" and answer the intent behind it.
+
+Keep the existing design system exactly: near-black background, off-white text, Inter, 72px/600 hero with -1.8px tracking, JetBrains Mono for code, thin borders, green/cyan glow, breadcrumb "elpic / molt".
+
+Requirements:
+* Write a title tag and meta description for "{keyword}".
+* Use an H1 that matches the query.
+* Answer the query in the first 100 words.
+* Add 3 to 5 sections with concrete examples.
+* Link to https://elpic.github.io/molt/ and the protocol docs.
+* Cite the sources below. Do not invent statistics.
+* No em dashes.
+
+Current top results:
+{sources}
+```"""
+
+
 def build_report(
     results: list[dict],
     *,
     cost: float,
     target: str,
     depth: int,
-) -> tuple[str, dict]:
+) -> tuple[str, dict, str]:
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     lines = [
         f"# Findability report: {today}",
@@ -251,6 +290,18 @@ def build_report(
 
     lines.extend(["", "## Suggestions", ""])
     lines.extend(f"- {text}" for text in suggestions)
+
+    gap_keyword = next(
+        (key for key, value in snapshot.items() if value["position"] is None and not value.get("error")),
+        None,
+    )
+    brief = ""
+    if gap_keyword:
+        gap_items = next(
+            (result["items"] for result in results if result["keyword"] == gap_keyword), []
+        )
+        brief = build_brief(gap_keyword, gap_items, target)
+        lines.extend(["", brief])
     lines.append("")
     report = "\n".join(lines)
     latest = {
@@ -260,7 +311,7 @@ def build_report(
         "cost": round(cost, 6),
         "keywords": snapshot,
     }
-    return report, latest
+    return report, latest, brief
 
 
 def main() -> int:
@@ -269,6 +320,7 @@ def main() -> int:
     parser.add_argument("--out-dir", type=Path, default=Path("findability/reports"))
     parser.add_argument("--latest", type=Path, default=Path("findability/latest.json"))
     parser.add_argument("--issue-out", type=Path, default=Path("findability/issue.md"))
+    parser.add_argument("--brief-out", type=Path, default=Path("findability/brief.md"))
     parser.add_argument("--depth", type=int, default=20)
     parser.add_argument("--max-keywords", type=int, default=20)
     parser.add_argument("--location-code", type=int, default=2840)
@@ -297,7 +349,7 @@ def main() -> int:
         location_code=args.location_code,
         language_code=args.language_code,
     )
-    report, latest = build_report(
+    report, latest, brief = build_report(
         results,
         cost=cost,
         target=args.target,
@@ -308,6 +360,8 @@ def main() -> int:
     stamp = latest["date"]
     (args.out_dir / f"{stamp}.md").write_text(report, encoding="utf-8")
     args.issue_out.write_text(report, encoding="utf-8")
+    if brief:
+        args.brief_out.write_text(brief, encoding="utf-8")
     args.latest.write_text(json.dumps(latest, indent=2) + "\n", encoding="utf-8")
     print(report)
     return 0
