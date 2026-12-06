@@ -47,6 +47,19 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
 - Never delete a rule; retire it with a reason.
 - Keep the Active block lean (~2,000 tokens); prune by evidence, not count.
 
+## Findability automation
+
+- `.github/workflows/findability.yml` runs the report every other day and the
+  act job on Mondays.
+- OpenCode uses GitHub OIDC. Do not add a static model key. `OPENCODE_CLIENT_ID`
+  is the only stored value.
+- `FINDABILITY_ISSUE` points at the archived report issue, so the issue can stay
+  closed and still receive comments.
+- Drafts live in `/{slug}/`, update the guides index and sitemap, and open a PR.
+  Review claims and sources before merging.
+- The draft tries a fallback list of models. Do not hardcode one that is
+  unavailable for this account.
+
 ## Git
 
 Trunk-based: short-lived branches off `main`, rebase, squash-merge. Branch
