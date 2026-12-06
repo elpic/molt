@@ -235,8 +235,10 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         run: |
           set -euo pipefail
+          page="$RUNNER_TEMP/molt-page.html"
           for _ in $(seq 1 120); do
-            if curl -fsSL "https://elpic.github.io/molt/?delivery=$GITHUB_RUN_ID" | grep -q "$VERSION"; then
+            if curl -fsSL "https://elpic.github.io/molt/?delivery=$GITHUB_RUN_ID" -o "$page" &&
+              grep -q "$VERSION" "$page"; then
               {
                 echo "### Live"
                 echo "https://elpic.github.io/molt/ shows $VERSION"
@@ -318,8 +320,10 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         run: |
           set -euo pipefail
+          page="$RUNNER_TEMP/molt-page.html"
           for _ in $(seq 1 120); do
-            if curl -fsSL "https://elpic.github.io/molt/?publish=$GITHUB_RUN_ID" | grep -q "$VERSION"; then
+            if curl -fsSL "https://elpic.github.io/molt/?publish=$GITHUB_RUN_ID" -o "$page" &&
+              grep -q "$VERSION" "$page"; then
               {
                 echo "### Published"
                 echo "https://elpic.github.io/molt/ shows $VERSION"
