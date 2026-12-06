@@ -70,7 +70,7 @@ Create the gist once, holding the skill files and nothing else:
 ```bash
 mkdir -p /tmp/molt
 bash scripts/seed-store.sh --dir /tmp/molt      # writes <skill>.yml per skill
-gh gist create --desc "molt rules" /tmp/molt/*.yml
+gh gist create --desc "molt" /tmp/molt/*.yml
 ```
 
 It prints the gist URL. Copy the id (the part after the last `/`) into the

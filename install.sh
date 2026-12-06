@@ -215,7 +215,7 @@ create_store() {
   fi
 
   local url
-  url=$(gh gist create --desc "molt rules" "${files[@]}")
+  url=$(gh gist create --desc "molt" "${files[@]}")
   STORE_ID="${url##*/}"
   say "    $url"
   rm -rf "$work"
