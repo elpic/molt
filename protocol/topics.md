@@ -10,37 +10,45 @@ simple:
 
 ```text
 gist <id>/
-├── planning.md                     # skill rules
-├── debugging.md
+├── planning.yml                     # skill rules
+├── debugging.yml
 ├── ...
 ├── topic-hexagonal-architecture.md
 ├── topic-testing-strategy.md
 ├── topic-<slug>.md
-└── index.md                        # topic router, created with the first
+└── topics.yml                      # topic router, created with the first
 ```
 
-`index.md` is the one file that appears late: it is created with the first topic
-and never before it, so a fresh store is not an empty table nobody reads. A
-`README.md` does not belong in the store at all — the gist description carries
+`topics.yml` is the one file that appears late: it is created with the first
+topic and never before it, so a fresh store is not an empty index nobody reads.
+A `README.md` does not belong in the store at all: the gist description carries
 that.
 
 ## The index
 
-Every run reads it once it exists; it is the router for knowledge. Keep it
-one line per topic.
+Every run reads it once it exists; it is the router for knowledge. It is YAML,
+one entry per topic.
 
-```markdown
-# Topic index
-
-Topics are added on demand, when a task needs durable subject knowledge that is
-not in the store yet. Each row names the file, confidence, last update, and when
-to review it.
-
-| Topic | File | Confidence | Updated | Review after |
-|---|---|---|---|---|
-| hexagonal architecture | `topic-hexagonal-architecture.md` | medium | 2026-12-05 | 2027-06-05 |
-| testing strategy | `topic-testing-strategy.md` | high | 2026-12-04 | 2027-06-04 |
+```yaml
+version: 1
+topics:
+  - slug: hexagonal-architecture
+    file: topic-hexagonal-architecture.md
+    confidence: medium
+    updated: 2026-12-05
+    review_after: 2027-06-05
+    status: active
+  - slug: testing-strategy
+    file: topic-testing-strategy.md
+    confidence: high
+    updated: 2026-12-04
+    review_after: 2027-06-04
+    status: active
 ```
+
+`slug` is the file name without `topic-` and `.md`. `review_after` is when the
+entry should be checked against its sources. `status` is `active`, `hypothesis`,
+or `retired`.
 
 ## The topic file
 
@@ -107,7 +115,7 @@ Run this inside every skill, before and after the work.
 
 ### Before acting
 
-1. List the gist files (`gh gist view <id> --files`) and read `index.md` when it
+1. List the gist files (`gh gist view <id> --files`) and read `topics.yml` when it
    exists; identify the topics the task actually touches. A commit message does
    not need hexagonal architecture; a feature in a domain does.
 2. Load the matching `topic-*.md` files.
@@ -115,7 +123,8 @@ Run this inside every skill, before and after the work.
    - use 1–3 primary sources (official docs, the original paper, a book);
    - write `topic-<slug>.md` with sources, access dates, confidence, and
      `review_after`;
-   - create `index.md` with the table header if it is absent, then add the row;
+   - create `topics.yml` with `version: 1` and an empty `topics` list if it is absent,
+   then add the entry;
    - mark unverified claims `status: hypothesis`.
 4. Apply the practices, but run the **fit check**. If the pattern does not fit
    the codebase or the scale, say why and skip it. Applying a pattern correctly
@@ -133,7 +142,7 @@ Run this inside every skill, before and after the work.
    date. If no, change nothing and say "no topic update".
 3. If a source contradicts the file, do not silently rewrite it: record the
    conflict, lower confidence, and note which source wins and why.
-4. Update `index.md` if confidence or `review_after` changed.
+4. Update `topics.yml` if confidence or `review_after` changed.
 5. Write the changed files to the gist and read them back.
 
 ## Rules of evidence

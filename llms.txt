@@ -22,6 +22,6 @@
 - [sync](https://elpic.github.io/molt/docs/commands/sync/): merge unsynced fallback blocks at session start or on demand.
 - [doctor](https://elpic.github.io/molt/docs/commands/doctor/): check the pack, links, store pointer, and gist reachability.
 - [new](https://elpic.github.io/molt/docs/commands/new/): scaffold a local skill without touching the shared pack.
-- [history](https://elpic.github.io/molt/docs/commands/history/): read the store's revisions and the evidence line behind each rule change.
+- [history](https://elpic.github.io/molt/docs/commands/history/): read the store's revisions and the evidence item behind each rule change.
 - [clear](https://elpic.github.io/molt/docs/commands/clear/): remove a skill, a topic, the seed-only files, or everything. The gist keeps every revision.
 <!-- molt:commands:end -->

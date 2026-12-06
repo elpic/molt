@@ -5,15 +5,16 @@ Instructions for agents working in this repository.
 ## What this repo is
 
 Read-only distribution for portable skills. A skill is a folder under
-`skills/<name>/` with exactly two files:
+`skills/<name>/` with exactly three files:
 
-- `SKILL.md` — the stable procedure plus **Seed rules**. Never changed during a
+- `SKILL.md` — the general procedure plus **Seed rules**. Never changed during a
   run.
 - `EVAL.md` — how to judge a run.
+- `LEARNING.md` — the first-class learning loop. The same loop in every skill.
 
 Learned rules and topic knowledge are **not here**. They live in the shared
-secret gist configured by the router: `<skill>.md` for rules, `topic-<slug>.md`
-for domain knowledge, indexed by `index.md`. Harness memory is the offline
+secret gist configured by the router: `<skill>.yml` for rules, `topic-<slug>.md`
+for domain knowledge, indexed by `topics.yml`. Harness memory is the offline
 fallback. There is no runtime, no CLI, no state repo, and no dependency to
 install. Do not add one, and do not add a `RULES.md` or a topic file here.
 
@@ -22,16 +23,17 @@ install. Do not add one, and do not add a `RULES.md` or a topic file here.
 ```bash
 # structural check (also runs in CI)
 for d in skills/*/; do
-  test -f "$d/SKILL.md" -a -f "$d/EVAL.md" || echo "bad: $d"
+  test -f "$d/SKILL.md" -a -f "$d/EVAL.md" -a -f "$d/LEARNING.md" || echo "bad: $d"
 done
 git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be committed"
 ```
 
-- New skill: copy `skills/_template/`, rename, rewrite both files. Set `prefix:`
+- New skill: copy `skills/_template/`, rename, rewrite `SKILL.md` and `EVAL.md`;
+  keep `LEARNING.md` in sync with the other skills. Set `prefix:`
   in the frontmatter (two or three letters, unique across the pack); the installer
   uses it for the rule ids when it seeds the gist.
-- Seeds: short, testable, marked as unverified. Rules discovered in your own work
-  go to your gist, not into the pack.
+- Seeds: up to three, short, testable, marked as unverified. Rules discovered in
+  your own work go to your gist, not into the pack.
 - Protocol changes: update `protocol/` and every skill that inlines the loop, so
   they do not drift apart.
 - Topic learning changes: update `protocol/topics.md` and every skill's inlined
@@ -49,7 +51,7 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
 - At most three per skill. A seed must be a heuristic the procedure does not
   already enforce; a restatement of a numbered step is noise.
 - One imperative sentence.
-- Mark them as unverified in the skill; they enter the gist as Probation.
+- Mark them as unverified in the skill; they enter the gist as `probation`.
 - Never present a seed as evidence from real work.
 - Never delete a rule; retire it with a reason.
 - Keep the Active block lean (~2,000 tokens); prune by evidence, not count.
@@ -69,15 +71,14 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
   sitemap, and the homepage grid, with the count derived. Never hand-edit those
   listings or write a command count into prose.
 
-## YAML rule store (prototype)
+## YAML rule store
 
-- `protocol/rules-yaml.md` defines the proposed per-skill schema and the
-  `applies_to` field.
-- `scripts/migrate_rule_store.py` converts one Markdown rule file. It is
+- `protocol/rules-format.md` defines the per-skill schema.
+- `LEARNING.md` in each skill is the first-class learning loop. `SKILL.md` holds
+  the general procedure and the seeds; the store holds the variable state as
+  `<skill>.yml`.
+- `scripts/migrate_rule_store.py` converts one legacy Markdown rule file. It is
   read-only and never edits the gist.
-- Do not migrate a live store until `add`, `review`, `sync`, `inspect`,
-  `history`, and `prune-store.sh` all read and write YAML. Two formats in one
-  store means one silently wins.
 - Test with
   `uv run --no-project --with pyyaml python scripts/test_migrate_rule_store.py`.
 

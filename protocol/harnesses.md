@@ -1,14 +1,16 @@
 # Harnesses
 
-The skill format is deliberately boring: a folder with `SKILL.md` and `EVAL.md`.
+The skill format is deliberately boring: a folder with `SKILL.md`, `EVAL.md`, and
+`LEARNING.md`.
 Anything that can read a file can use it. The learned rules live in a shared
 [gist](artifact.md); topic knowledge lives beside them (`topic-<slug>.md`,
-indexed by `index.md` once a topic exists); harness memory is the offline fallback.
+indexed by `topics.yml` once a topic exists); harness memory is the offline fallback.
 
 ```text
         ~/.molt/skills/<name>/              shared gist
-        ├── SKILL.md                        <skill>.md
-        └── EVAL.md                         (one file per skill)
+        ├── SKILL.md                        <skill>.yml
+        ├── EVAL.md                         (one file per skill)
+        └── LEARNING.md                     (the learning loop)
                  ▲                                 ▲
                  │                                 │
         ┌────────┴─────────┐              ┌────────┴────────┐
@@ -64,8 +66,8 @@ accept that it diverges.
 ## Native skill folders
 
 Claude Code and OpenCode read the frontmatter in `SKILL.md` to decide when a
-skill is relevant, then let the agent open the file. `EVAL.md` is opened the same
-way. The rules are in the gist.
+skill is relevant, then let the agent open the file. `EVAL.md` and
+`LEARNING.md` are opened the same way. The variable rules are in the gist.
 
 Symlink the folder so updates are a `git pull`:
 

@@ -68,12 +68,12 @@
 <h2>What it checks</h2>
 <ul>
 <li><strong>Pack.</strong> The install directory exists, is a clone of <code>elpic/molt</code>, and how far it is behind <code>origin/main</code>.</li>
-<li><strong>Skills.</strong> Every <code>skills/*/SKILL.md</code> exists, including local skills.</li>
+<li><strong>Skills.</strong> Every <code>skills/*/SKILL.md</code>, <code>EVAL.md</code>, and <code>LEARNING.md</code> exists, including local skills.</li>
 <li><strong>Links.</strong> Claude Code and OpenCode skills directories contain symlinks into the pack.</li>
 <li><strong>Commands.</strong> The <code>molt/</code> command files are linked into both harnesses.</li>
 <li><strong>Store.</strong> The <code>STORE:</code> ids in both memory files match.</li>
 <li><strong>Gist.</strong> <code>gh gist view &lt;id&gt; --files</code> works and the skill and topic files are listed.</li>
-<li><strong>File set.</strong> Nothing else is in the store — no <code>README.md</code>, no <code>index.md</code> without topics, no stray exports.</li>
+<li><strong>File set.</strong> Nothing else is in the store — no <code>README.md</code>, no <code>topics.yml</code> without topics, no stray exports.</li>
 <li><strong>Fallback.</strong> Any <code>unsynced: true</code> blocks are reported.</li>
 </ul>
 
@@ -82,7 +82,7 @@
 
 <h2>Output</h2>
 <pre><code>pack       OK  d96207f
-skills     OK  6 skills, all with SKILL.md
+skills     OK  6 skills, all with SKILL.md, EVAL.md, LEARNING.md
 links      OK  claude: 6, opencode: 6
 commands   OK  claude: 6, opencode: 6
 store      OK  gist 2c8a...

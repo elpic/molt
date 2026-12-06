@@ -42,7 +42,7 @@ jobs:
           fail=0
 
           for dir in skills/*/; do
-            for file in SKILL.md EVAL.md; do
+            for file in SKILL.md EVAL.md LEARNING.md; do
               if [[ ! -f "$dir/$file" ]]; then
                 echo "::error file=$dir::missing $file"
                 fail=1
@@ -61,28 +61,43 @@ jobs:
               fail=1
             fi
 
-            if ! grep -q "gh gist view" "$dir/SKILL.md"; then
-              echo "::error file=$dir/SKILL.md::missing gist read command"
+            if ! grep -q "^## How this skill learns" "$dir/SKILL.md"; then
+              echo "::error file=$dir/SKILL.md::missing '## How this skill learns'"
               fail=1
             fi
 
-            if ! grep -qi "unsynced\|fallback block" "$dir/SKILL.md"; then
-              echo "::error file=$dir/SKILL.md::missing offline fallback instructions"
+            if ! grep -q "^## Procedure" "$dir/SKILL.md"; then
+              echo "::error file=$dir/SKILL.md::missing '## Procedure'"
               fail=1
             fi
 
-            if ! grep -q "index.md" "$dir/SKILL.md"; then
-              echo "::error file=$dir/SKILL.md::missing topic index step"
+            if ! grep -q "gh gist view" "$dir/LEARNING.md"; then
+              echo "::error file=$dir/LEARNING.md::missing gist read command"
               fail=1
             fi
 
-            if ! grep -Eq "topic-\*\.md|topic-<slug>" "$dir/SKILL.md"; then
-              echo "::error file=$dir/SKILL.md::missing topic knowledge step"
+            if ! grep -qi "unsynced" "$dir/LEARNING.md"; then
+              echo "::error file=$dir/LEARNING.md::missing offline fallback instructions"
               fail=1
             fi
 
-            if ! grep -qi "fit check" "$dir/SKILL.md"; then
-              echo "::error file=$dir/SKILL.md::missing topic fit check"
+            if ! grep -q "topics.yml" "$dir/LEARNING.md"; then
+              echo "::error file=$dir/LEARNING.md::missing topics.yml step"
+              fail=1
+            fi
+
+            if ! grep -Eq "topic-\*\.md|topic-<slug>" "$dir/LEARNING.md"; then
+              echo "::error file=$dir/LEARNING.md::missing topic knowledge step"
+              fail=1
+            fi
+
+            if ! grep -qi "fit check" "$dir/LEARNING.md"; then
+              echo "::error file=$dir/LEARNING.md::missing topic fit check"
+              fail=1
+            fi
+
+            if ! grep -q "<skill>.yml" "$dir/LEARNING.md"; then
+              echo "::error file=$dir/LEARNING.md::missing the per-skill YAML file"
               fail=1
             fi
           done

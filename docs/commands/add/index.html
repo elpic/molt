@@ -72,15 +72,15 @@
 
 <h2>What happens</h2>
 <ol>
-<li>Reads the <code>STORE:</code> line and the current <code>&lt;skill&gt;.md</code>.</li>
-<li>If the file is missing, seeds it from <code>skills/&lt;skill&gt;/SKILL.md</code> as Probation.</li>
-<li>Merges by rule id. Existing evidence lines are kept.</li>
-<li>Adds the new rule as Probation with a dated evidence line and a specific reason.</li>
+<li>Reads the <code>STORE:</code> line and the current <code>&lt;skill&gt;.yml</code>.</li>
+<li>If the file is missing, seeds it from <code>skills/&lt;skill&gt;/SKILL.md</code> as `probation`.</li>
+<li>Merges by rule id. Existing evidence items are kept.</li>
+<li>Adds the new rule as `probation` with a dated evidence item and a specific reason.</li>
 <li>Writes with <code>gh gist edit</code>, reads the file back, and confirms the rule is present.</li>
 </ol>
 
 <h2>Topic variant</h2>
-<p>Prefix the target with <code>topic</code> to write knowledge instead of procedure. The page is saved as <code>topic-&lt;slug&gt;.md</code> with sources, access dates, confidence, <code>review_after</code>, and a fit check, and its row is added to <code>index.md</code>.</p>
+<p>Prefix the target with <code>topic</code> to write knowledge instead of procedure. The page is saved as <code>topic-&lt;slug&gt;.md</code> with sources, access dates, confidence, <code>review_after</code>, and a fit check, and its row is added to <code>topics.yml</code>.</p>
 
 <h2>Guardrails</h2>
 <ul>

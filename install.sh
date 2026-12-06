@@ -190,8 +190,8 @@ create_store() {
   trap 'rm -rf "${work:-}"' EXIT
 
   # Create the gist from the skill files themselves. A brand-new store holds
-  # exactly what the protocol expects: <skill>.md and nothing else. No README.md
-  # and no index.md, which only exist as noise to prune later.
+  # exactly what the protocol expects: <skill>.yml and nothing else. No README
+  # and no topic index, which only exist as noise to prune later.
   local args=(--dir "$work")
   if [ "$SEED_STORE" = 1 ]; then
     bash "$MOLT_DIR/scripts/seed-store.sh" "${args[@]}" >/dev/null || true
@@ -199,7 +199,7 @@ create_store() {
     bash "$MOLT_DIR/scripts/seed-store.sh" "${args[@]}" --skeleton >/dev/null || true
   fi
 
-  files=("$work"/*.md)
+  files=("$work"/*.yml)
   if [ "${#files[@]}" = 0 ]; then
     say "    no skill files to write; store creation skipped"
     rm -rf "$work"
@@ -208,7 +208,7 @@ create_store() {
   fi
   if [ "$DRY_RUN" = 1 ]; then
     STORE_ID="<new-gist-id>"
-    say "  would: create gist with ${#files[@]} skill file(s), no README or index"
+    say "  would: create gist with ${#files[@]} skill file(s), no README or topic index"
     rm -rf "$work"
     trap - EXIT
     return 0
@@ -237,9 +237,10 @@ seed_store() {
   fi
 }
 
-# The store holds only what a run reads: <skill>.md and topic-*.md, plus
-# index.md while topics exist. A gist made by an older installer carries a
-# README.md and an empty index.md; remove them here so the file set stays closed.
+# The store holds only what a run reads: <skill>.yml and topic-*.md, plus
+# topics.yml while topics exist. A gist made by an older installer carries a
+# README.md, rule .md files, or an empty index.md; remove them here so the file
+# set stays closed.
 prune_store() {
   [ "$PRUNE_STORE" = 1 ] || return 0
   [ -n "$STORE_ID" ] || return 0
@@ -272,7 +273,8 @@ STORE: gist $STORE_ID
 MEMORY SLOT: $file
 
 Portable skills live in $MOLT_DIR/skills. Before a matching task, load
-\`<skill>.md\` from the gist, follow the procedure, and update the gist afterwards.
+\`<skill>.yml\` from the gist, follow the procedure, and update the gist afterwards.
+Each skill has a \`LEARNING.md\`; read it before acting and after every run.
 Say so in one line before acting, so the user can see the skill in play:
 \`molt: <skill> — <active> active, <probation> probation\`.
 Commands: inspect, add, review, sync, doctor, new under the \`molt/\` command folder.

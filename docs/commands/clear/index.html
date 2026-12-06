@@ -67,10 +67,10 @@
 
 <h2>Scopes</h2>
 <ul>
-<li><code>skill &lt;name&gt;</code> — remove <code>&lt;name&gt;.md</code> only.</li>
-<li><code>topic &lt;slug&gt;</code> — remove <code>topic-&lt;slug&gt;.md</code> and its row in <code>index.md</code>, when the index exists.</li>
+<li><code>skill &lt;name&gt;</code> — remove <code>&lt;name&gt;.yml</code> only.</li>
+<li><code>topic &lt;slug&gt;</code> — remove <code>topic-&lt;slug&gt;.md</code> and its entry in <code>topics.yml</code>, when the index exists.</li>
 <li><code>seeds</code> — remove files that still contain nothing but seed evidence. This is the one to reach for after an install that seeded everything and you do not want the hypotheses.</li>
-<li><code>all</code> — remove every skill and topic file, then <code>index.md</code>. It returns with the first new topic. The gist survives.</li>
+<li><code>all</code> — remove every skill and topic file, then <code>topics.yml</code>. It returns with the first new topic. The gist survives.</li>
 </ul>
 
 <h2>Usage</h2>
@@ -88,10 +88,10 @@
 </ol>
 
 <h2>Nothing is lost</h2>
-<p>The gist keeps a revision per write, so a cleared rule is still in history. Clone the gist and <code>git revert</code> the revision, or <code>git show &lt;rev&gt;:&lt;skill&gt;.md</code> to recover a file. Use <code>/molt/history</code> to find the revision first.</p>
+<p>The gist keeps a revision per write, so a cleared rule is still in history. Clone the gist and <code>git revert</code> the revision, or <code>git show &lt;rev&gt;:&lt;skill&gt;.yml</code> to recover a file. Use <code>/molt/history</code> to find the revision first.</p>
 
 <h2>Reseeding</h2>
-<p>After a clear, <code>bash ~/.molt/scripts/seed-store.sh</code> writes the missing files again from each <code>SKILL.md</code>, as Probation with seed evidence. The installer does this on a fresh install unless you pass <code>--no-seed</code>.</p></article>
+<p>After a clear, <code>bash ~/.molt/scripts/seed-store.sh</code> writes the missing files again from each <code>SKILL.md</code>, as `probation` with seed evidence. The installer does this on a fresh install unless you pass <code>--no-seed</code>.</p></article>
   <aside class="callout"><strong>Run it.</strong> OpenCode: <code>/molt/clear &lt;skill|topic|seeds|all&gt;</code>. Claude Code: <code>/molt:clear &lt;skill|topic|seeds|all&gt;</code>. Install with <code>curl -fsSL https://elpic.github.io/molt/install.sh | bash</code>.</aside>
   <p class="more"><a href="/molt/docs/commands/">All commands</a> · <a href="/molt/docs/">Guides</a> · <a href="/molt/">Home</a></p>
 </main>

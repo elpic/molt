@@ -30,14 +30,16 @@ curl -fsSL .../install.sh | bash -s -- --no-opencode
 
 The script is idempotent: re-running pulls the pack and updates the config block
 in place. It also prunes the gist to the expected set, so a store made by an
-older install loses its `README.md` and empty `index.md`. Seeding is additive —
-a `<skill>.md` that already exists is never
+older install loses its `README.md`, its legacy `<skill>.md` files, and any empty
+`index.md`. Seeding is additive: a `<skill>.yml` that already exists is never
 overwritten. It never writes a rules file.
 
 ## Manual setup
 
-There is no installer beyond the bootstrap; the skills are files. Clone once and
-point your harness at them.
+There is no installer beyond the bootstrap; the skills are files. Each folder has
+`SKILL.md` (general procedure and seed rules), `EVAL.md` (success rubric), and
+`LEARNING.md` (the first-class learning loop). Clone once and point your harness
+at them.
 
 ```bash
 git clone https://github.com/elpic/molt ~/.molt
@@ -109,7 +111,7 @@ The installer links every prompt file in `~/.molt/commands/molt/`:
 | sync | `/molt:sync` | `/molt/sync` | Merge unsynced fallback blocks at session start or on demand. |
 | doctor | `/molt:doctor` | `/molt/doctor` | Check the pack, links, store pointer, and gist reachability. |
 | new | `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill without touching the shared pack. |
-| history | `/molt:history [skill] [--limit N] [--diff]` | `/molt/history [skill] [--limit N] [--diff]` | Read the store's revisions and the evidence line behind each rule change. |
+| history | `/molt:history [skill] [--limit N] [--diff]` | `/molt/history [skill] [--limit N] [--diff]` | Read the store's revisions and the evidence item behind each rule change. |
 | clear | `/molt:clear <skill\|topic\|seeds\|all>` | `/molt/clear <skill\|topic\|seeds\|all>` | Remove a skill, a topic, the seed-only files, or everything. The gist keeps every revision. |
 <!-- molt:commands:end -->
 
@@ -134,12 +136,12 @@ there. It stays local until you contribute it to the pack.
 ## 2. Create the shared artifact
 
 One secret gist holds one file per skill and one file per topic. Nothing else:
-no `README.md`, and `index.md` only once a topic exists.
+no `README.md`, and `topics.yml` only once a topic exists.
 
 ```bash
 mkdir -p /tmp/molt
-bash ~/.molt/scripts/seed-store.sh --dir /tmp/molt   # <skill>.md per skill
-gh gist create --desc "molt rules" /tmp/molt/*.md
+bash ~/.molt/scripts/seed-store.sh --dir /tmp/molt   # <skill>.yml per skill
+gh gist create --desc "molt rules" /tmp/molt/*.yml
 ```
 
 Copy the id from the printed URL (the last path segment) into the router's
@@ -153,16 +155,16 @@ STORE: gist 0123456789abcdef0123456789abcdef
 private: anyone with the URL can read it. Do not put client names, credentials,
 or internal incidents in it.
 
-The first run of each skill adds `<skill>.md` to the gist from its seed rules.
+The first run of each skill adds `<skill>.yml` to the gist from its seed rules.
 Topic files are added when a task needs knowledge that is not there yet.
 
 ## 2b. Topic knowledge
 
 There is nothing to configure. Before acting, the skill lists the gist files,
-reads `index.md` if it exists, and loads the topics the task touches. If a
+reads `topics.yml` if it exists, and loads the topics the task touches. If a
 central topic is missing, it researches 1–3 primary sources, writes
-`topic-<slug>.md`, and adds a row to the index — creating the index with that
-first topic.
+`topic-<slug>.md`, and adds an entry to `topics.yml` — creating it with
+`version: 1` and an empty `topics` list with that first topic.
 
 The first software task that needs architectural guidance will create
 `topic-hexagonal-architecture.md` (or whatever the task actually needs). The
@@ -191,7 +193,7 @@ otherwise treat its artifact as a Claude-only fallback.
 
 Start a **new session** and ask:
 
-> Read `debugging.md` from the molt gist and quote the first Active rule.
+> Read `debugging.yml` from the molt gist and quote the first `active` rule.
 
 A working install reads the gist (or the fallback block) and quotes a rule. If
 the file is missing, it should offer to seed it.
@@ -228,8 +230,9 @@ updated the pack. Run the same command again; the fixed copy is on disk by then.
 
 To replace seed-only skill files from an older install with the curated seeds,
 run `~/.molt/scripts/seed-store.sh --reseed` once. Files with real evidence are
-left alone. A store made by an older installer also loses its `README.md` and
-empty `index.md` on the next install; `--no-prune` keeps them.
+left alone. A store made by an older installer also loses its `README.md`, its
+legacy `<skill>.md` files, and an empty `index.md` on the next install;
+`--no-prune` keeps them.
 
 ## Moving to another machine
 
