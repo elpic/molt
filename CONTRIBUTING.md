@@ -64,18 +64,23 @@ The findability act job opens model-written pages. Treat them as drafts:
 
 ## Delivery
 
-`.github/workflows/delivery.yml` syncs the version badge on the Pages site.
+`.github/workflows/delivery.yml` releases and deploys on every push to `main`.
+It reads the commits since the last tag and applies Conventional Commits:
 
-- A published GitHub release triggers it. It updates `index.html` to the release
-  tag, opens a PR, waits for the required checks, merges, and verifies the live
-  page.
-- A manual run (**Actions → Delivery → Run workflow**) takes a version. It does
-  the same, then creates the tag and a GitHub release on the merged commit. Use
-  `dry_run` to preview the diff without pushing.
-- It requires the `AUTOMATION_TOKEN` secret with Contents and Pull requests
-  read/write. PRs created with the default token do not trigger checks.
-- Tags must start with `v` and use semver (`v0.2.0`). The page is the only
-  versioned surface; do not hand-edit the badge.
+- `fix:` or `perf:` bumps the patch;
+- `feat:` bumps the minor;
+- `feat!:` or a `BREAKING CHANGE:` footer bumps the major;
+- anything else (`chore`, `docs`, `test`, `ci`, `style`) does not release.
+
+For a release it tags the merge commit, creates the GitHub release with generated
+notes, builds the Pages site, injects the version into the page, and deploys it.
+The version badge in `index.html` is only a fallback; the deployed page is what
+visitors see.
+
+A manual run (**Actions -> Delivery -> Run workflow**) can force a version or
+redeploy an existing one. Leave the input empty to compute from commits.
+
+No `AUTOMATION_TOKEN` is needed for this path.
 
 ## Changing the protocol
 

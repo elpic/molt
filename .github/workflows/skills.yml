@@ -24,6 +24,9 @@ jobs:
           python -m pip install --quiet pyyaml
           python scripts/test_migrate_rule_store.py
 
+      - name: Test version calculation
+        run: python scripts/test_next_version.py
+
       - name: Check install script
         shell: bash
         run: |
