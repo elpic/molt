@@ -217,6 +217,10 @@ cd ~/.molt && git pull
 
 The rules are in the gist, so updating the pack never touches them.
 
+If a run that pulls a newer installer stops with
+`BOOTSTRAP_ARGS[@]: unbound variable`, the old copy was already running when it
+updated the pack. Run the same command again; the fixed copy is on disk by then.
+
 ## Moving to another machine
 
 ```bash
