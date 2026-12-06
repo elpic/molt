@@ -1,7 +1,7 @@
 # Findability report
 
 A scheduled GitHub Action checks where `https://elpic.github.io/molt/` ranks for
-the keywords in [`keywords.txt`](keywords.txt), writes a small report plus a ready-to-paste Lovable prompt, and
+the keywords in [`keywords.txt`](keywords.txt), writes a small report plus a page brief, and
 comments both on a single `findability` issue.
 
 ## Cost
@@ -53,17 +53,17 @@ generated and gitignored.
 ## The build handoff
 
 The `act` job turns the brief into a page with OpenCode and opens a PR. It runs
-on Mondays, only when no open `findability` PR exists. The brief also works as a
-Lovable prompt if you prefer to design the page there.
+on Mondays, only when no open `findability` PR exists. It drafts the page in the
+repository and opens a PR, so the site is edited here and nowhere else.
 
 Manual run: dispatch with `dry_run=false` and `act=true`.
 
 The report issue can stay closed and still receive comments; set the `FINDABILITY_ISSUE` repository variable so the workflow keeps using it.
 
 The report ends with **Build this next**: the first query where the site does not
-rank, a suggested URL, the top three results to beat, and a Lovable prompt.
-Paste that prompt into the Lovable project, export the new page, and commit it.
-The next report measures the move.
+rank, a suggested URL, the top three results to beat, and a page brief. The act
+job turns that brief into a page and opens a PR. The next report measures the
+move.
 
 ## Changing the keyword list
 
