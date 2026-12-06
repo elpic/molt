@@ -1,9 +1,9 @@
 ---
-description: Merge unsynced molt fallback blocks into the gist
+description: Merge unsynced molt fallback blocks into the gist. Runs automatically at session start; use this to force it.
 disable-model-invocation: true
 ---
 
-Reconcile the molt fallback queue.
+Reconcile the molt fallback queue now, without waiting for the next session start.
 
 1. Find every `molt:<skill>` block in harness memory marked `unsynced: true`.
 2. For each block, read the gist file and merge by rule id, keeping every evidence line.

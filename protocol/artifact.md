@@ -156,8 +156,8 @@ not fall back to a local rules file. Fall back to **harness memory**:
 - mark the block `unsynced: true`;
 - say clearly that the change is local and not yet in the shared artifact.
 
-The fallback is a **queue**, not a second source of truth. On the next run where
-the gist is reachable:
+The fallback is a **queue**, not a second source of truth. At the start of the
+next reachable run, before the task:
 
 1. read the gist file;
 2. read the `unsynced` block;

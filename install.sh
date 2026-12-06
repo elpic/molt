@@ -215,6 +215,7 @@ MEMORY SLOT: $file
 Portable skills live in $MOLT_DIR/skills. Before a matching task, load
 \`<skill>.md\` from the gist, follow the procedure, and update the gist afterwards.
 Commands: inspect, add, review, sync, doctor, new under the \`molt/\` command folder.
+If a molt block is unsynced, reconcile it at session start before using the rules.
 See $MOLT_DIR/protocol/ for the loop, topic knowledge, and fallback rules.
 Never create a local rules file.
 <!-- molt:config:end -->
@@ -269,6 +270,22 @@ main() {
         write_config "$OPENCODE_DIR/AGENTS.md" "OpenCode"
       fi
     fi
+  fi
+
+  # Surface queued fallback changes. They reconcile at the start of the next
+  # session; the installer cannot merge them without an agent.
+  unsynced=0
+  for file in "$CLAUDE_DIR/CLAUDE.md" "$OPENCODE_DIR/AGENTS.md"; do
+    [ -f "$file" ] || continue
+    if grep -q '^unsynced: true' "$file"; then
+      unsynced=$((unsynced + 1))
+    fi
+  done
+  if [ "$unsynced" -gt 0 ]; then
+    say ""
+    say "==> $unsynced memory file(s) contain unsynced molt blocks"
+    say "    They reconcile at the start of the next session."
+    say "    To force it now: /molt:sync (Claude Code) or /molt/sync (OpenCode)"
   fi
 
   say ""

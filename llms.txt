@@ -10,5 +10,14 @@
 
 - [Repository](https://github.com/elpic/molt)
 - [Installation](https://github.com/elpic/molt/blob/main/install.md)
-- [Commands](https://github.com/elpic/molt/tree/main/commands/molt)
+- [Commands index](https://elpic.github.io/molt/docs/commands/)
 - [Protocol](https://github.com/elpic/molt/tree/main/protocol)
+
+## Commands
+
+- [inspect](https://elpic.github.io/molt/docs/commands/inspect/): list skills, rules, topics, and flags. `--open` opens the gist.
+- [add](https://elpic.github.io/molt/docs/commands/add/): write one rule with dated evidence.
+- [review](https://elpic.github.io/molt/docs/commands/review/): propose confirm, refine, or retire changes.
+- [sync](https://elpic.github.io/molt/docs/commands/sync/): reconcile unsynced fallback blocks. Automatic at session start.
+- [doctor](https://elpic.github.io/molt/docs/commands/doctor/): check the pack, links, store, and gist.
+- [new](https://elpic.github.io/molt/docs/commands/new/): scaffold a local skill.

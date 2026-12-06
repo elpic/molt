@@ -28,7 +28,7 @@ Before starting a task that matches a skill below:
    and one topic change, with dated evidence and sources. Read them back.
 
 If the gist is unreachable, use the `molt:<skill>` block in the memory slot,
-mark it `unsynced: true`, and reconcile on the next reachable run. Defer topic
+mark it `unsynced: true`, and reconcile at the start of the next reachable run. Defer topic
 learning. Never create a separate rules file.
 
 | Task | Skill |

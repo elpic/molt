@@ -84,7 +84,7 @@ reachable run.
 
 ## Reconciling
 
-On the next run where the gist is reachable:
+At the start of the next run where the gist is reachable, before the task:
 
 1. read `<skill>.md` from the gist;
 2. read the `unsynced` block from memory;
@@ -113,4 +113,4 @@ If the merge is ambiguous, ask the user. Do not silently pick a side.
 | Memory file read-only | report; propose the change in chat |
 | No memory and no gist | the skill works from seeds but cannot learn; say so |
 | Block missing after a write | report the failed persistence |
-| `unsynced` never cleared | reconcile on the next reachable run; report if it persists |
+| `unsynced` never cleared | reconcile at the start of the next reachable run; report if it persists |

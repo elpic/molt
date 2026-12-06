@@ -56,8 +56,11 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
 - Keep the body harness-neutral. No shell injection blocks and no path that only
   one harness has.
 - The installer links every file, so a new command needs no script change.
-- When the set changes, update `install.md`, `README.md`, and
-  `protocol/harnesses.md` together.
+- Each command has a page under `docs/commands/<name>/`. Edit the page content in
+  `scripts/build_command_pages.py` and rerun it; do not hand-edit the generated
+  HTML.
+- When the set changes, update `install.md`, `README.md`, `llms.txt`, the sitemap,
+  and `protocol/harnesses.md` together.
 
 ## Findability automation
 
