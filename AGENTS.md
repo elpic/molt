@@ -84,11 +84,13 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
 
 ## Delivery
 
-- `.github/workflows/delivery.yml` updates the Pages version badge, opens a
-  checked PR, merges, and on manual runs creates the tag and release.
-- Run it with a version; `dry_run` previews the diff. It requires
-  `AUTOMATION_TOKEN`.
-- Do not hand-edit the version badge in `index.html`; Delivery is the only writer.
+- `.github/workflows/delivery.yml` releases on every push to `main` from
+  Conventional Commits: `fix`/`perf` patch, `feat` minor, `feat!` or
+  `BREAKING CHANGE` major, other types no release.
+- It tags the merge commit, creates the release, injects the version into the
+  Pages build, and deploys.
+- Do not hand-edit the version badge for a release; the deploy replaces it.
+- A manual run can force a version or redeploy.
 
 ## Findability automation
 

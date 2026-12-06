@@ -10,6 +10,9 @@ All notable changes are documented here. The format follows
 
 ### Changed
 
+- Delivery now computes the version from Conventional Commits on every push to
+  `main`: `fix`/`perf` patch, `feat` minor, `feat!` or `BREAKING CHANGE` major.
+  It tags, releases, and injects the version into the Pages deploy.
 - The store gist is named `molt`; the files stay one per skill.
 - The store is now one `<skill>.yml` per skill. `SKILL.md` keeps the general
   procedure and seed rules; the variable state is YAML with `applies_to`,
