@@ -1,6 +1,6 @@
 # elpic/molt
 
-> Portable agent skills with one shared, evolving gist. Claude Code, OpenCode, Codex, Pi, Gemini CLI, and Cursor read the same rules, and every run can improve them with sourced evidence.
+> Self-evolving agent skills with one shared gist. Claude Code, OpenCode, Codex, Pi, Gemini CLI, and Cursor read the same rules, and every run can improve them with sourced evidence.
 
 ## Pages
 

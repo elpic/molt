@@ -1,10 +1,10 @@
 # molt
 
-**Portable skills with one shared, evolving artifact.**
+**Self-evolving agent skills with one shared artifact.**
 
-No installer, no CLI, no state repo. A skill is a folder you drop into whatever
-harness you use. What it learns lives in **one secret GitHub gist** — one
-Markdown file per skill — so Claude Code, OpenCode, Codex, Pi, Gemini CLI, and
+No runtime, no CLI, no state repo. A skill is a folder you drop into whatever
+harness you use. What it learns lives in **one secret GitHub gist**, with one
+Markdown file per skill. Claude Code, OpenCode, Codex, Pi, Gemini CLI, and
 Cursor read and write the same brain on any machine. If GitHub is unreachable,
 the skill falls back to harness memory and reconciles later.
 
