@@ -21,3 +21,5 @@
 - [sync](https://elpic.github.io/molt/docs/commands/sync/): reconcile unsynced fallback blocks. Automatic at session start.
 - [doctor](https://elpic.github.io/molt/docs/commands/doctor/): check the pack, links, store, and gist.
 - [new](https://elpic.github.io/molt/docs/commands/new/): scaffold a local skill.
+- [history](https://elpic.github.io/molt/docs/commands/history/): show what changed in the store, and the evidence line behind each change.
+- [clear](https://elpic.github.io/molt/docs/commands/clear/): remove a skill, a topic, the seed-only files, or everything. The gist keeps every revision.

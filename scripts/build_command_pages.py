@@ -254,6 +254,88 @@ result     install looks correct</code></pre>
 <p>When the procedure is stable, copy the folder to <code>skills/&lt;name&gt;</code> in the pack and open a pull request. Do not move learned rules into the pack; they stay in the gist.</p>
 """,
     },
+    "history": {
+        "title": "molt history: explain what changed in the store and why",
+        "description": "Use /molt/history to read the gist's git revisions, see which rule ids moved, and read the evidence line that justified each change.",
+        "tag": "read-only",
+        "command": "/molt/history [skill] [--limit N] [--diff]",
+        "claude": "/molt:history [skill] [--limit N] [--diff]",
+        "body": """
+<p><code>/molt/history</code> answers a different question from <code>/molt/inspect</code>. Inspect shows what the store says now; history shows how it got there and why.</p>
+
+<h2>Why a gist has history</h2>
+<p>A gist is a git repository. Every write to a rule file or a topic file is a revision, with a timestamp and an author. History reads those revisions instead of the current state.</p>
+
+<h2>What it shows</h2>
+<ul>
+<li><strong>The revision</strong> and when it was written.</li>
+<li><strong>The file</strong> that changed: one <code>&lt;skill&gt;.md</code> per write.</li>
+<li><strong>The rule ids</strong> that moved: added <code>+</code>, refined or confirmed <code>~</code>, retired <code>-</code>, with confidence before and after.</li>
+<li><strong>The evidence line</strong> that justified it. This is the "why".</li>
+</ul>
+
+<h2>Usage</h2>
+<pre><code>/molt/history
+/molt/history debugging
+/molt/history debugging --limit 5
+/molt/history --diff</code></pre>
+<p>Scope it to one skill, cap the number of revisions, or add <code>--diff</code> for the raw patch.</p>
+
+<h2>Output</h2>
+<pre><code>store 2c8aae63… · 12 revision(s)
+cache ~/.cache/molt/2c8aae63…
+
+a3a3b1f  2026-12-06 14:05  debugging: seed from SKILL.md
+    debugging.md
+    + D1 0.50  Reproduce the failure before changing anything.
+    + D2 0.50  Read the full error and stack trace before forming a hypothesis.
+    why: 2026-12-06 · seed: baseline practice, unverified.</code></pre>
+
+<h2>Empty messages</h2>
+<p><code>gh gist edit</code> creates a revision with an empty commit message. When that happens the command says so and falls back to the diff and the evidence lines rather than inventing an intent. Writes made from a clone can use a real message; see <a href="https://github.com/elpic/molt/blob/main/protocol/artifact.md"><code>protocol/artifact.md</code></a>.</p>
+
+<h2>Where the history lives</h2>
+<p>The command clones the store once into <code>~/.cache/molt/&lt;id&gt;</code> and pulls it on later runs. Delete that directory to force a fresh clone. Nothing is written to the gist.</p>
+""",
+    },
+    "clear": {
+        "title": "molt clear: remove seeded or learned rules from the store",
+        "description": "Use /molt/clear to delete a skill file, a topic, the seed-only files, or the whole rule set. It lists what goes first, and the gist keeps every revision.",
+        "tag": "destructive",
+        "command": "/molt/clear <skill|topic|seeds|all>",
+        "claude": "/molt:clear <skill|topic|seeds|all>",
+        "body": """
+<p><code>/molt/clear</code> removes rules from the store. It is the undo for a seeding experiment, a bad import, or a skill you no longer use.</p>
+
+<h2>Scopes</h2>
+<ul>
+<li><code>skill &lt;name&gt;</code> — remove <code>&lt;name&gt;.md</code> only.</li>
+<li><code>topic &lt;slug&gt;</code> — remove <code>topic-&lt;slug&gt;.md</code> and its row in <code>index.md</code>.</li>
+<li><code>seeds</code> — remove files that still contain nothing but seed evidence. This is the one to reach for after an install that seeded everything and you do not want the hypotheses.</li>
+<li><code>all</code> — remove every skill and topic file and reset <code>index.md</code> to its header. The gist survives.</li>
+</ul>
+
+<h2>Usage</h2>
+<pre><code>/molt/clear seeds
+/molt/clear skill debugging
+/molt/clear topic hexagonal-architecture
+/molt/clear all</code></pre>
+
+<h2>What it guarantees</h2>
+<ol>
+<li>It reads the <code>STORE:</code> line and confirms the gist id back to you.</li>
+<li>It lists the files that will be removed and the ones that will stay.</li>
+<li>It requires an explicit confirmation in the same turn before deleting.</li>
+<li>It reads the file list back afterwards to prove the removals persisted.</li>
+</ol>
+
+<h2>Nothing is lost</h2>
+<p>The gist keeps a revision per write, so a cleared rule is still in history. Clone the gist and <code>git revert</code> the revision, or <code>git show &lt;rev&gt;:&lt;skill&gt;.md</code> to recover a file. Use <code>/molt/history</code> to find the revision first.</p>
+
+<h2>Reseeding</h2>
+<p>After a clear, <code>bash ~/.molt/scripts/seed-store.sh</code> writes the missing files again from each <code>SKILL.md</code>, as Probation with seed evidence. The installer does this on a fresh install unless you pass <code>--no-seed</code>.</p>
+""",
+    },
 }
 
 

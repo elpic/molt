@@ -153,7 +153,7 @@ Full instructions: [`install.md`](install.md).
 
 ## Commands
 
-Six prompt files ship in `commands/molt/` and are linked into both harnesses:
+Eight prompt files ship in `commands/molt/` and are linked into both harnesses:
 
 | Claude Code | OpenCode | Purpose |
 |---|---|---|
@@ -163,6 +163,8 @@ Six prompt files ship in `commands/molt/` and are linked into both harnesses:
 | `/molt:sync` | `/molt/sync` | Reconcile queued changes. Automatic at session start |
 | `/molt:doctor` | `/molt/doctor` | Check pack, links, store, and gist |
 | `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill |
+| `/molt:history [skill]` | `/molt/history [skill]` | Show revisions and the evidence behind each change |
+| `/molt:clear <scope>` | `/molt/clear <scope>` | Remove a skill, topic, the seeds, or everything |
 
 They are prompts, not a runtime. The agent uses the same `gh` and file tools it
 already has. Local skills live in `~/.molt-local/skills/` and survive updates.
