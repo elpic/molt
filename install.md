@@ -9,7 +9,8 @@ curl -fsSL https://elpic.github.io/molt/install.sh | bash
 ```
 
 It clones into `~/.molt`, symlinks the skills and commands into both harnesses, creates a
-secret gist if `gh` is authenticated, and writes the `STORE:` pointer into
+secret gist if `gh` is authenticated, seeds every skill file from its `SKILL.md`
+seed rules as Probation, and writes the `STORE:` pointer into
 `~/.claude/CLAUDE.md` and `~/.config/opencode/AGENTS.md`.
 
 ```bash
@@ -17,6 +18,8 @@ secret gist if `gh` is authenticated, and writes the `STORE:` pointer into
 curl -fsSL .../install.sh | bash -s -- --store <gist-id>
 # skills only, configure the store later
 curl -fsSL .../install.sh | bash -s -- --no-store
+# start from an empty store; the first run of each skill seeds it
+curl -fsSL .../install.sh | bash -s -- --no-seed
 # preview
 curl -fsSL .../install.sh | bash -s -- --dry-run
 # one harness only
@@ -24,7 +27,8 @@ curl -fsSL .../install.sh | bash -s -- --no-opencode
 ```
 
 The script is idempotent: re-running pulls the pack and updates the config block
-in place. It never writes a rules file.
+in place. Seeding is additive — a `<skill>.md` that already exists is never
+overwritten. It never writes a rules file.
 
 ## Manual setup
 
@@ -90,7 +94,7 @@ For Cursor, either append the router to `AGENTS.md` or save it as
 
 ### Commands
 
-The installer links six prompt files from `~/.molt/commands/molt/`:
+The installer links eight prompt files from `~/.molt/commands/molt/`:
 
 | Command | Claude Code | OpenCode | Purpose |
 |---|---|---|---|
@@ -100,6 +104,8 @@ The installer links six prompt files from `~/.molt/commands/molt/`:
 | sync | `/molt:sync` | `/molt/sync` | Reconcile queued changes. Automatic at session start |
 | doctor | `/molt:doctor` | `/molt/doctor` | Check pack, links, store, and gist |
 | new | `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill |
+| history | `/molt:history [skill]` | `/molt/history [skill]` | Show revisions and the evidence behind each change |
+| clear | `/molt:clear <scope>` | `/molt/clear <scope>` | Remove a skill, topic, the seeds, or everything |
 
 Commands are prompts, not a runtime. They use the tools the agent already has.
 Skip them with `--no-commands`. Each command has a page at

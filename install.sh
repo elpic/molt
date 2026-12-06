@@ -7,6 +7,7 @@
 # Flags:
 #   --store <gist-id>   use an existing gist instead of creating one
 #   --no-store          install skills only, do not create a gist
+#   --no-seed           do not seed the gist from SKILL.md seed rules
 #   --no-claude         skip Claude Code
 #   --no-opencode       skip OpenCode
 #   --no-commands       do not link the molt commands
@@ -28,6 +29,7 @@ INSTALL_CLAUDE=1
 INSTALL_OPENCODE=1
 INSTALL_COMMANDS=1
 CREATE_STORE=1
+SEED_STORE=1
 WRITE_CONFIG=1
 DRY_RUN=0
 STORE_ID="${MOLT_STORE:-}"
@@ -42,6 +44,7 @@ shared gist, and record the STORE pointer in harness memory. Idempotent.
 Flags:
   --store <gist-id>   use an existing gist instead of creating one
   --no-store          install skills only, do not create a gist
+  --no-seed           do not seed the gist from SKILL.md seed rules
   --no-claude         skip Claude Code
   --no-opencode       skip OpenCode
   --no-commands       do not link the molt commands
@@ -56,6 +59,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --store) STORE_ID="${2:?--store needs a gist id}"; shift 2 ;;
     --no-store) CREATE_STORE=0; shift ;;
+    --no-seed) SEED_STORE=0; shift ;;
     --no-claude) INSTALL_CLAUDE=0; shift ;;
     --no-opencode) INSTALL_OPENCODE=0; shift ;;
     --no-commands) INSTALL_COMMANDS=0; shift ;;
@@ -69,6 +73,9 @@ done
 
 # Accept a full gist URL as well as a bare id.
 STORE_ID="${STORE_ID##*/}"
+
+# The parser below consumes "$@", so keep the originals for the bootstrap re-exec.
+BOOTSTRAP_ARGS=("$@")
 
 say() { printf '%s\n' "$*"; }
 run() {
@@ -196,6 +203,19 @@ create_store() {
   trap - EXIT
 }
 
+seed_store() {
+  [ "$SEED_STORE" = 1 ] || return 0
+  [ -n "$STORE_ID" ] || return 0
+  [ -f "$MOLT_DIR/scripts/seed-store.sh" ] || return 0
+
+  say "==> seeding the store from SKILL.md seed rules"
+  local args=(--store "$STORE_ID")
+  if [ "$DRY_RUN" = 1 ]; then
+    args+=(--dry-run)
+  fi
+  bash "$MOLT_DIR/scripts/seed-store.sh" "${args[@]}"
+}
+
 write_config() {
   local file="$1" slot="$2"
   local tmp
@@ -236,13 +256,14 @@ main() {
 
   # A git pull can replace this file while bash is still reading it. Restart
   # once from the updated copy so the rest of the run uses the new logic.
-  if [ -z "${MOLT_BOOTSTRAPPED:-}" ] && [ -f "$MOLT_DIR/install.sh" ]; then
+  if [ -z "${MOLT_BOOTSTRAPPED:-}" ] && [ "$DRY_RUN" = 0 ] && [ -f "$MOLT_DIR/install.sh" ]; then
     say "==> restarting from the updated installer"
-    MOLT_BOOTSTRAPPED=1 exec bash "$MOLT_DIR/install.sh" "$@"
+    MOLT_BOOTSTRAPPED=1 exec bash "$MOLT_DIR/install.sh" "${BOOTSTRAP_ARGS[@]}"
   fi
 
   discover_store
   create_store
+  seed_store
 
   if [ "$INSTALL_CLAUDE" = 1 ]; then
     link_skills "$CLAUDE_DIR/skills" "Claude Code"

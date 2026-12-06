@@ -1,6 +1,7 @@
 ---
 name: code-review
 description: "Use when reviewing a diff, pull request, or patch. Produces prioritized, actionable comments and an explicit verdict."
+prefix: CR
 ---
 
 # Code Review

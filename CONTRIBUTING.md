@@ -17,7 +17,9 @@ learning belongs in your gist, not in this repository.
 6. Open a PR. Say which harness, which task, and which gist command you used.
 
 Naming: lowercase, hyphenated, verb-ish (`code-review`, not `reviewer`). Rule
-prefixes: two or three letters, unique across the pack (`CR`, `D`, `RB`).
+prefixes: two or three letters, unique across the pack (`CR`, `D`, `RB`), declared
+as `prefix:` in `SKILL.md` frontmatter so the installer can seed the gist without
+a hardcoded map.
 
 ## Seeds versus rules
 

@@ -27,7 +27,9 @@ done
 git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be committed"
 ```
 
-- New skill: copy `skills/_template/`, rename, rewrite both files.
+- New skill: copy `skills/_template/`, rename, rewrite both files. Set `prefix:`
+  in the frontmatter (two or three letters, unique across the pack); the installer
+  uses it for the rule ids when it seeds the gist.
 - Seeds: short, testable, marked as unverified. Rules discovered in your own work
   go to your gist, not into the pack.
 - Protocol changes: update `protocol/` and every skill that inlines the loop, so
