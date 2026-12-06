@@ -117,38 +117,50 @@ def _request(prompt: str, model: str) -> dict:
     raise RuntimeError(last or "request failed")
 
 
+def parse_json(content: str) -> dict:
+    text = content.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```[a-zA-Z]*\s*", "", text)
+        text = re.sub(r"\s*```$", "", text)
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        start = text.find("{")
+        end = text.rfind("}")
+        if start != -1 and end > start:
+            return json.loads(text[start : end + 1])
+        raise
+
+
 def call_model(prompt: str, models: list[str]) -> tuple[dict, str]:
     errors: list[str] = []
     for model in models:
-        try:
-            data = _request(prompt, model)
-        except urllib.error.HTTPError as exc:
-            errors.append(f"{model}: HTTP {exc.code}")
-            if exc.code in (401, 403):
+        for attempt in range(2):
+            try:
+                data = _request(prompt, model)
+            except urllib.error.HTTPError as exc:
+                errors.append(f"{model}: HTTP {exc.code}")
+                if exc.code in (401, 403):
+                    raise SystemExit("OpenCode authentication failed")
                 break
-            continue
-        except Exception as exc:  # network or timeout
-            errors.append(f"{model}: {exc}")
-            continue
+            except Exception as exc:
+                errors.append(f"{model}: {exc}")
+                break
 
-        try:
-            choice = data["choices"][0]
-            content = ((choice.get("message") or {}).get("content") or "").strip()
-        except (KeyError, IndexError, TypeError):
-            errors.append(f"{model}: malformed response")
-            continue
-        if not content:
-            errors.append(f"{model}: empty content ({choice.get('finish_reason')})")
-            continue
-        if content.startswith("```"):
-            content = re.sub(r"^```[a-zA-Z]*\s*", "", content)
-            content = re.sub(r"\s*```$", "", content)
-        try:
-            page = json.loads(content)
-        except json.JSONDecodeError:
-            errors.append(f"{model}: returned non-JSON")
-            continue
-        return page, model
+            try:
+                choice = data["choices"][0]
+                content = ((choice.get("message") or {}).get("content") or "").strip()
+            except (KeyError, IndexError, TypeError):
+                errors.append(f"{model}: malformed response")
+                break
+            if not content:
+                errors.append(f"{model}: empty content ({choice.get('finish_reason')})")
+                break
+            try:
+                return parse_json(content), model
+            except json.JSONDecodeError:
+                errors.append(f"{model}: returned non-JSON")
+                continue
     raise SystemExit("all models failed: " + "; ".join(errors))
 
 
@@ -246,7 +258,7 @@ def main() -> int:
             if args.model
             else os.environ.get(
                 "OPENCODE_MODELS",
-                "kimi-k2.5,kimi-k2.6,deepseek-v4-flash,minimax-m2.5,glm-5.1,deepseek-v4-pro",
+                "minimax-m2.5,minimax-m2.7,deepseek-v4-flash,glm-5.1,deepseek-v4-pro",
             ).split(",")
         )
         page, used = call_model(prompt, [item.strip() for item in models if item.strip()])
