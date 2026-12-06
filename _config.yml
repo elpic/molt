@@ -6,6 +6,7 @@ description: Portable agent skills with one shared, evolving rule gist.
 # Do not publish the pack as web pages; only index.html and install.sh are served.
 exclude:
   - skills
+  - commands
   - protocol
   - journal
   - AGENTS.md

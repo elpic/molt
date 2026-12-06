@@ -8,7 +8,7 @@ For Claude Code and OpenCode:
 curl -fsSL https://elpic.github.io/molt/install.sh | bash
 ```
 
-It clones into `~/.molt`, symlinks the skills into both harnesses, creates a
+It clones into `~/.molt`, symlinks the skills and commands into both harnesses, creates a
 secret gist if `gh` is authenticated, and writes the `STORE:` pointer into
 `~/.claude/CLAUDE.md` and `~/.config/opencode/AGENTS.md`.
 
@@ -87,6 +87,36 @@ cat ~/.molt/protocol/agents-router.md >> AGENTS.md
 
 For Cursor, either append the router to `AGENTS.md` or save it as
 `.cursor/rules/molt.mdc` with `alwaysApply: true` prefixed.
+
+### Commands
+
+The installer links six prompt files from `~/.molt/commands/molt/`:
+
+| Command | Claude Code | OpenCode | Purpose |
+|---|---|---|---|
+| inspect | `/molt:inspect [scope]` | `/molt/inspect [scope]` | List skills, rule counts, topics, flags |
+| add | `/molt:add <skill> <rule>` | `/molt/add <skill> <rule>` | Add one rule with evidence |
+| review | `/molt:review <skill>` | `/molt/review <skill>` | Propose confirm, refine, or retire |
+| sync | `/molt:sync` | `/molt/sync` | Merge unsynced fallback blocks |
+| doctor | `/molt:doctor` | `/molt/doctor` | Check pack, links, store, and gist |
+| new | `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill |
+
+Commands are prompts, not a runtime. They use the tools the agent already has.
+Skip them with `--no-commands`.
+
+Manual link:
+
+```bash
+mkdir -p ~/.claude/commands/molt ~/.config/opencode/commands/molt
+for f in ~/.molt/commands/molt/*.md; do
+  ln -sfn "$f" ~/.claude/commands/molt/
+  ln -sfn "$f" ~/.config/opencode/commands/molt/
+done
+```
+
+Local skills live in `~/.molt-local/skills/` and are linked by the installer, so
+they survive `git pull`. `/molt:new <name>` or `/molt/new <name>` scaffolds one
+there. It stays local until you contribute it to the pack.
 
 ## 2. Create the shared artifact
 
@@ -190,8 +220,9 @@ rules are already there.
 ## Uninstall
 
 ```bash
-rm -rf ~/.molt
+rm -rf ~/.molt ~/.molt-local
 find ~/.claude/skills ~/.config/opencode/skills -maxdepth 1 -type l -delete
+find ~/.claude/commands/molt ~/.config/opencode/commands/molt -maxdepth 1 -type l -delete 2>/dev/null
 ```
 
 Remove the router block from the memory file. Delete the gist separately if you

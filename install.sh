@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# molt installer: clone the pack, link the skills, create the shared gist,
-# and record the STORE pointer in harness memory. Idempotent.
+# molt installer: clone the pack, link the skills and commands, create the
+# shared gist, and record the STORE pointer in harness memory. Idempotent.
 #
 #   curl -fsSL https://raw.githubusercontent.com/elpic/molt/main/install.sh | bash
 #
@@ -9,6 +9,7 @@
 #   --no-store          install skills only, do not create a gist
 #   --no-claude         skip Claude Code
 #   --no-opencode       skip OpenCode
+#   --no-commands       do not link the molt commands
 #   --no-config         do not write the STORE pointer into memory files
 #   --dir <path>        install directory (default: ~/.molt)
 #   --dry-run           print actions, change nothing
@@ -19,11 +20,13 @@ shopt -s nullglob
 
 REPO_URL="https://github.com/elpic/molt.git"
 MOLT_DIR="${MOLT_DIR:-$HOME/.molt}"
+MOLT_LOCAL_DIR="${MOLT_LOCAL_DIR:-$HOME/.molt-local}"
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 OPENCODE_DIR="${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}"
 
 INSTALL_CLAUDE=1
 INSTALL_OPENCODE=1
+INSTALL_COMMANDS=1
 CREATE_STORE=1
 WRITE_CONFIG=1
 DRY_RUN=0
@@ -31,8 +34,8 @@ STORE_ID="${MOLT_STORE:-}"
 
 usage() {
   cat <<'EOF'
-molt installer: clone the pack, link the skills, create the shared gist,
-and record the STORE pointer in harness memory. Idempotent.
+molt installer: clone the pack, link the skills and commands, create the
+shared gist, and record the STORE pointer in harness memory. Idempotent.
 
   curl -fsSL https://raw.githubusercontent.com/elpic/molt/main/install.sh | bash
 
@@ -41,6 +44,7 @@ Flags:
   --no-store          install skills only, do not create a gist
   --no-claude         skip Claude Code
   --no-opencode       skip OpenCode
+  --no-commands       do not link the molt commands
   --no-config         do not write the STORE pointer into memory files
   --dir <path>        install directory (default: ~/.molt)
   --dry-run           print actions, change nothing
@@ -54,6 +58,7 @@ while [ $# -gt 0 ]; do
     --no-store) CREATE_STORE=0; shift ;;
     --no-claude) INSTALL_CLAUDE=0; shift ;;
     --no-opencode) INSTALL_OPENCODE=0; shift ;;
+    --no-commands) INSTALL_COMMANDS=0; shift ;;
     --no-config) WRITE_CONFIG=0; shift ;;
     --dir) MOLT_DIR="${2:?--dir needs a path}"; shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
@@ -90,28 +95,67 @@ clone_or_update() {
 
 link_skills() {
   local dest="$1" label="$2"
+  local roots=("$MOLT_DIR/skills" "$MOLT_LOCAL_DIR/skills")
   say "==> linking skills for $label ($dest)"
 
   [ -d "$MOLT_DIR/skills" ] || { [ "$DRY_RUN" = 1 ] || { echo "molt: $MOLT_DIR/skills missing" >&2; exit 1; }; }
 
   run mkdir -p "$dest"
-  for dir in "$MOLT_DIR"/skills/*/; do
-    local name
-    name=$(basename "$dir")
-    [ "$name" = "_template" ] && continue
-    run ln -sfn "${dir%/}" "$dest/$name"
+  local root dir name
+  for root in "${roots[@]}"; do
+    [ -d "$root" ] || continue
+    for dir in "$root"/*/; do
+      name=$(basename "$dir")
+      [ "$name" = "_template" ] && continue
+      run ln -sfn "${dir%/}" "$dest/$name"
+    done
   done
 
   # Remove links that point into this install but whose skill was deleted.
   for link in "$dest"/*; do
     [ -L "$link" ] || continue
     case "$(readlink "$link")" in
-      "$MOLT_DIR"/skills/*)
+      "$MOLT_DIR"/skills/*|"$MOLT_LOCAL_DIR"/skills/*)
         if [ ! -e "$link" ]; then
           run rm -f "$link"
         fi
         ;;
     esac
+  done
+}
+
+link_commands() {
+  local dest="$1" label="$2"
+  say "==> linking commands for $label ($dest/molt)"
+
+  run mkdir -p "$dest/molt"
+  local file
+  for file in "$MOLT_DIR"/commands/molt/*.md; do
+    run ln -sfn "$file" "$dest/molt/$(basename "$file")"
+  done
+
+  # Remove links whose command was deleted upstream.
+  for file in "$dest"/molt/*; do
+    [ -L "$file" ] || continue
+    case "$(readlink "$file")" in
+      "$MOLT_DIR"/commands/molt/*)
+        [ -e "$file" ] || run rm -f "$file"
+        ;;
+    esac
+  done
+}
+
+discover_store() {
+  [ -n "$STORE_ID" ] && return 0
+  local file id
+  for file in "$CLAUDE_DIR/CLAUDE.md" "$OPENCODE_DIR/AGENTS.md"; do
+    [ -f "$file" ] || continue
+    id=$(sed -n 's/^STORE: gist \([A-Za-z0-9]*\).*/\1/p' "$file" | head -n 1)
+    if [ -n "$id" ]; then
+      STORE_ID="$id"
+      say "==> reusing store from $file"
+      return 0
+    fi
   done
 }
 
@@ -168,6 +212,7 @@ MEMORY SLOT: $file
 
 Portable skills live in $MOLT_DIR/skills. Before a matching task, load
 \`<skill>.md\` from the gist, follow the procedure, and update the gist afterwards.
+Commands: inspect, add, review, sync, doctor, new under the \`molt/\` command folder.
 See $MOLT_DIR/protocol/ for the loop, topic knowledge, and fallback rules.
 Never create a local rules file.
 <!-- molt:config:end -->
@@ -185,13 +230,20 @@ EOF
 main() {
   check_prereqs
   clone_or_update
+  discover_store
   create_store
 
   if [ "$INSTALL_CLAUDE" = 1 ]; then
     link_skills "$CLAUDE_DIR/skills" "Claude Code"
+    if [ "$INSTALL_COMMANDS" = 1 ]; then
+      link_commands "$CLAUDE_DIR/commands" "Claude Code"
+    fi
   fi
   if [ "$INSTALL_OPENCODE" = 1 ]; then
     link_skills "$OPENCODE_DIR/skills" "OpenCode"
+    if [ "$INSTALL_COMMANDS" = 1 ]; then
+      link_commands "$OPENCODE_DIR/commands" "OpenCode"
+    fi
   fi
 
   if [ "$WRITE_CONFIG" = 1 ]; then
@@ -200,15 +252,26 @@ main() {
       say "    create a gist and re-run with --store <gist-id>"
     else
       say "==> recording the store pointer"
-      [ "$INSTALL_CLAUDE" = 1 ] && write_config "$CLAUDE_DIR/CLAUDE.md" "Claude Code"
-      [ "$INSTALL_OPENCODE" = 1 ] && write_config "$OPENCODE_DIR/AGENTS.md" "OpenCode"
+      if [ "$INSTALL_CLAUDE" = 1 ]; then
+        write_config "$CLAUDE_DIR/CLAUDE.md" "Claude Code"
+      fi
+      if [ "$INSTALL_OPENCODE" = 1 ]; then
+        write_config "$OPENCODE_DIR/AGENTS.md" "OpenCode"
+      fi
     fi
   fi
 
   say ""
   say "Done."
-  [ -d "$MOLT_DIR" ] && say "Pack:  $MOLT_DIR"
-  [ -n "$STORE_ID" ] && say "Store: gist $STORE_ID"
+  if [ -d "$MOLT_DIR" ]; then
+    say "Pack:  $MOLT_DIR"
+  fi
+  if [ -n "$STORE_ID" ]; then
+    say "Store: gist $STORE_ID"
+  fi
+  if [ "$INSTALL_COMMANDS" = 1 ]; then
+    say "Try:   /molt:inspect in Claude Code, /molt/inspect in OpenCode"
+  fi
   say "Next:  start a new session and ask what \`molt:debugging\` remembers."
 }
 

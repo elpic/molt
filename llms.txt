@@ -10,4 +10,5 @@
 
 - [Repository](https://github.com/elpic/molt)
 - [Installation](https://github.com/elpic/molt/blob/main/install.md)
+- [Commands](https://github.com/elpic/molt/tree/main/commands/molt)
 - [Protocol](https://github.com/elpic/molt/tree/main/protocol)

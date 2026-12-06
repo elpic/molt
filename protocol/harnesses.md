@@ -90,6 +90,26 @@ the STORE line, follow the procedure, and write the change back afterwards.
 The full block is [`agents-router.md`](agents-router.md). Keep it short: it is an
 index, not a copy of the skills.
 
+## Commands
+
+`commands/molt/` holds static prompt files. The installer links them into the
+harness command directory, so `/molt/inspect` and friends exist without a
+runtime. The body names the protocol file to follow; it does not execute code.
+
+| Harness | Directory | Invocation |
+|---|---|---|
+| Claude Code | `~/.claude/commands/molt/` | `/molt:inspect` |
+| OpenCode | `~/.config/opencode/commands/molt/` | `/molt/inspect` |
+
+Claude Code namespaces subdirectories with `:`; OpenCode uses `/`. The files are
+otherwise identical, with `description` as the only shared metadata.
+`disable-model-invocation: true` keeps Claude from running a command on its own;
+OpenCode ignores it.
+
+Do not add shell injection blocks to a command. They run outside the tool
+permission flow and are not portable across harnesses. If a command needs data,
+tell the agent to read it with its own tools.
+
 ## Divergence and reconciliation
 
 The gist is shared, so the happy path does not diverge. Divergence appears only
