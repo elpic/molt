@@ -26,8 +26,9 @@ an issue, or a pull request:
   token for a short-lived OpenCode token, masks it, and uses it for one job.
   `OPENCODE_CLIENT_ID` is the only stored value.
 - **Automation**: `AUTOMATION_TOKEN` is a fine-grained PAT with Contents and Pull
-  requests read/write. It exists so PRs created by the workflow trigger the
-  required checks. Rotate it on a schedule and scope it to this repository only.
+  requests read/write. It exists so PRs created by Delivery and the findability
+  act job trigger the required checks. Rotate it on a schedule and scope it to
+  this repository only.
 
 If a token leaks, revoke it in the provider and replace the secret. Do not paste
 it into an issue to ask for help.

@@ -69,6 +69,14 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
   sitemap, and the homepage grid, with the count derived. Never hand-edit those
   listings or write a command count into prose.
 
+## Delivery
+
+- `.github/workflows/delivery.yml` updates the Pages version badge, opens a
+  checked PR, merges, and on manual runs creates the tag and release.
+- Run it with a version; `dry_run` previews the diff. It requires
+  `AUTOMATION_TOKEN`.
+- Do not hand-edit the version badge in `index.html`; Delivery is the only writer.
+
 ## Findability automation
 
 - `.github/workflows/findability.yml` runs the report every other day and the

@@ -22,9 +22,11 @@ All notable changes are documented here. The format follows
 - `scripts/prune-store.sh`: removes every file the store does not need, so the
   set stays closed. The installer runs it after seeding, `/molt:sync` runs it
   before merging, and `/molt:doctor` checks the result. `--no-prune` opts out.
-- Six molt commands: `inspect`, `add`, `review`, `sync`, `doctor`, and `new`.
-  They are static prompt files linked into Claude Code and OpenCode, not a
-  runtime.
+- Delivery workflow: syncs the Pages version badge to a release, opens a checked
+  PR, merges, and creates the tag and release on manual runs.
+- Eight molt commands: `inspect`, `add`, `review`, `sync`, `doctor`, `new`,
+  `history`, and `clear`. They are static prompt files linked into Claude Code
+  and OpenCode, not a runtime.
 - One docs page per command under `/docs/commands/<name>/`, with a commands
   index and sitemap entries.
 - `inspect --open` opens the store gist in the default browser.
