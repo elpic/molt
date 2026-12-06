@@ -51,12 +51,9 @@ and clear the flag. A queued change must not wait for a manual sync.
 Write these into the gist file as Probation. They are unverified hypotheses, not
 conclusions.
 
-- Restate the goal and the definition of done before writing any steps.
-- List what is out of scope; scope ambiguity causes more rework than a wrong step.
-- Every step needs a check that does not require asking the user.
-- Name the riskiest assumption and the cheapest test of it.
-- Cap the first plan at five steps; a longer plan is a project of its own.
-- Do not plan implementation details for code you have not read.
+- When two plans are close, choose the one whose failure is cheaper to detect.
+- A plan that cannot be paused after the first step is a bet, not a plan.
+- Estimate in checks, not hours; a check is the only unit you can verify.
 
 ## Procedure
 

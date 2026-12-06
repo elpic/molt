@@ -6,6 +6,15 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Fresh stores start with up to three sharp seed heuristics per skill instead of
+  six restatements of the procedure. The store README and topic index now
+  explain their own structure.
+- `scripts/seed-store.sh --reseed` replaces files that still contain only seed
+  evidence, so existing installs can adopt the curated seeds without touching
+  learned rules.
+
 ### Added
 
 - Six molt commands: `inspect`, `add`, `review`, `sync`, `doctor`, and `new`.

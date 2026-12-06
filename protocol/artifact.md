@@ -60,7 +60,9 @@ database instead. The skill format is the same; only the transport changes.
 
 ## Setup
 
-Create the gist once, with a README and an empty topic index:
+Create the gist once with a README and an empty topic index. The installer writes
+the full templates; for a manual gist, create the two placeholder files and let
+`scripts/seed-store.sh --store <id>` upgrade them:
 
 ```bash
 mkdir -p /tmp/molt

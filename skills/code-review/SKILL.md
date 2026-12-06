@@ -50,12 +50,9 @@ and clear the flag. A queued change must not wait for a manual sync.
 Write these into the gist file as Probation. They are unverified hypotheses, not
 conclusions.
 
-- Read the description, then the tests, then the diff.
-- Every blocking comment names a concrete failure mode or a concrete alternative.
-- Separate blocking issues from nits and label them.
-- If you cannot state what the change does in one sentence, ask before reviewing line by line.
-- Run the tests or trace at least one changed path when the environment allows it.
-- Review the riskiest hunk first; a long diff does not deserve a linear read.
+- The most dangerous hunk is the one with no tests, not the largest one.
+- Review the tests for what they do not assert; a passing suite can still miss the contract.
+- If the diff adds a branch, ask who owns the new state and how it is cleaned up.
 
 ## Procedure
 

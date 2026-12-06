@@ -137,6 +137,8 @@ mkdir -p /tmp/molt
 printf '# molt rules\n' > /tmp/molt/README.md
 printf '# Topic index\n\n| Topic | File | Confidence | Updated | Review after |\n|---|---|---|---|---|\n' > /tmp/molt/index.md
 gh gist create --desc "molt rules" /tmp/molt/README.md /tmp/molt/index.md
+# upgrade the README and index, then seed the skill files
+~/.molt/scripts/seed-store.sh --store <gist-id>
 ```
 
 Copy the id from the printed URL (the last path segment) into the router's
@@ -220,6 +222,10 @@ The rules are in the gist, so updating the pack never touches them.
 If a run that pulls a newer installer stops with
 `BOOTSTRAP_ARGS[@]: unbound variable`, the old copy was already running when it
 updated the pack. Run the same command again; the fixed copy is on disk by then.
+
+To replace seed-only skill files from an older install with the curated seeds,
+run `~/.molt/scripts/seed-store.sh --reseed` once. Files with real evidence are
+left alone, and the README and topic index are upgraded in place.
 
 ## Moving to another machine
 

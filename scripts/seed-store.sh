@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Seed <skill>.md files in the molt store from the seed rules in SKILL.md.
+# Keep the molt store's metadata and seed files in shape.
 #
-# Called by install.sh. Safe to re-run: a skill whose file already exists in the
-# gist is left untouched. Seeds enter as Probation with `seed: unverified`
-# evidence, per protocol/artifact.md.
+# Called by install.sh. A missing <skill>.md is created from the seed rules in
+# SKILL.md. An existing file is never touched unless --reseed is set and the
+# file still contains only seed evidence. Seeds enter as Probation with
+# `seed:` evidence, per protocol/artifact.md.
 #
-#   scripts/seed-store.sh [--store <gist-id>] [--only <skill>] [--dry-run]
+#   scripts/seed-store.sh [--store <gist-id>] [--only <skill>] [--reseed] [--dry-run]
 #
 # The store id falls back to MOLT_STORE, then to the STORE: line in harness
 # memory. Prefixes come from `prefix:` in SKILL.md frontmatter.
@@ -21,17 +22,21 @@ TODAY=$(date +%Y-%m-%d)
 
 STORE_ID="${MOLT_STORE:-}"
 ONLY=""
+RESEED=0
 DRY_RUN=0
+WORK=""
 
 say() { printf '%s\n' "$*"; }
 
 usage() {
   cat <<'EOF'
-Seed missing skill files in the molt store from SKILL.md.
+Seed missing skill files and the store metadata from the pack.
 
-  scripts/seed-store.sh [--store <gist-id>] [--only <skill>] [--dry-run]
+  scripts/seed-store.sh [--store <gist-id>] [--only <skill>] [--reseed] [--dry-run]
 
-Existing <skill>.md files are never overwritten.
+Existing <skill>.md files are never overwritten. --reseed replaces a file only
+when every evidence line is still a seed line, and upgrades the default
+README.md and index.md.
 EOF
 }
 
@@ -39,6 +44,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --store) STORE_ID="${2:?--store needs a gist id}"; shift 2 ;;
     --only) ONLY="${2:?--only needs a skill name}"; shift 2 ;;
+    --reseed) RESEED=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "seed-store: unknown option: $1" >&2; usage >&2; exit 1 ;;
@@ -71,6 +77,42 @@ prefix_for() {
   printf '%s' "$p"
 }
 
+readme_body() {
+  cat <<'EOF'
+# molt rules
+
+This gist is the shared store for molt. It holds learned rules and topic
+knowledge, not the skill procedures.
+
+- `<skill>.md`: rules for one skill, in Active, Probation, and Retired sections.
+- `topic-<slug>.md`: sourced domain knowledge, one topic per file.
+- `index.md`: the topic router.
+
+Every rule has an id, a confidence from 0 to 1, one imperative sentence, and
+dated evidence.
+
+Read a skill file with `gh gist view <gist-id> --filename <skill>.md --raw`.
+
+This gist is unlisted, not private. Do not store secrets, client names, or
+confidential details.
+
+Protocol: https://github.com/elpic/molt/tree/main/protocol
+EOF
+}
+
+index_body() {
+  cat <<'EOF'
+# Topic index
+
+Topics are added on demand, when a task needs durable subject knowledge that is
+not in the store yet. Each row names the file, confidence, last update, and when
+to review it.
+
+| Topic | File | Confidence | Updated | Review after |
+|---|---|---|---|---|
+EOF
+}
+
 seed_rules() {
   local skill_md="$1" out="$2" prefix="$3"
   {
@@ -86,11 +128,61 @@ seed_rules() {
         text = $0
         sub(/^- /, "", text)
         printf "- **%s%d** · 0.5 · %s\n", p, n, text
-        printf "  - %s · seed: baseline practice, unverified. Confirm or retire after the first run.\n", d
+        printf "  - %s · seed: unverified baseline. Confirm or retire after the first run.\n", d
       }
     ' "$skill_md"
     printf '\n## Retired\n\n_none_\n'
   } > "$out"
+}
+
+list_files() {
+  gh gist view "$STORE_ID" --files 2>/dev/null || true
+}
+
+read_file() {
+  gh gist view "$STORE_ID" --filename "$1" --raw 2>/dev/null || true
+}
+
+has_file() {
+  printf '%s\n' "$1" | grep -qx "$2"
+}
+
+write_file() {
+  local name="$1" src="$2" mode="$3"
+  if [ "$DRY_RUN" = 1 ]; then
+    return 0
+  fi
+  if [ "$mode" = "add" ]; then
+    gh gist edit "$STORE_ID" --add "$src" >/dev/null
+  else
+    gh gist edit "$STORE_ID" --filename "$name" "$src" >/dev/null
+  fi
+}
+
+report() {
+  if [ "$DRY_RUN" = 1 ]; then
+    say "  would: $1"
+  else
+    say "  $2"
+  fi
+}
+
+is_default_readme() {
+  local body="$1"
+  [ "$(printf '%s\n' "$body" | sed '/^[[:space:]]*$/d' | wc -l | tr -d ' ')" = "1" ] &&
+    printf '%s\n' "$body" | grep -qx '# molt rules'
+}
+
+has_topics() {
+  printf '%s\n' "$1" | grep -q 'topic-'
+}
+
+is_pure_seed() {
+  local body="$1" bad
+  printf '%s\n' "$body" | grep -q '^- \*\*' || return 1
+  printf '%s\n' "$body" | grep -q 'seed:' || return 1
+  bad=$(printf '%s\n' "$body" | grep '^  - ' | grep -v 'seed:' || true)
+  [ -z "$bad" ]
 }
 
 main() {
@@ -108,13 +200,47 @@ main() {
     return 0
   fi
 
-  local existing
-  existing=$(gh gist view "$STORE_ID" --files 2>/dev/null || true)
+  local files
+  files=$(list_files)
 
-  local work added=0 kept=0 root dir skill file
-  work=$(mktemp -d)
-  trap 'rm -rf "${work:-}"' EXIT
+  WORK=$(mktemp -d)
+  trap 'rm -rf "${WORK:-}"' EXIT
 
+  local added=0 kept=0 replaced=0
+
+  if ! has_file "$files" README.md; then
+    readme_body > "$WORK/README.md"
+    write_file README.md "$WORK/README.md" add
+    report "add README.md" "added README.md"
+    added=$((added + 1))
+  else
+    local current
+    current=$(read_file README.md)
+    if [ -n "$current" ] && is_default_readme "$current"; then
+      readme_body > "$WORK/README.md"
+      write_file README.md "$WORK/README.md" replace
+      report "replace README.md" "replaced README.md"
+      replaced=$((replaced + 1))
+    fi
+  fi
+
+  if ! has_file "$files" index.md; then
+    index_body > "$WORK/index.md"
+    write_file index.md "$WORK/index.md" add
+    report "add index.md" "added index.md"
+    added=$((added + 1))
+  else
+    local current_index
+    current_index=$(read_file index.md)
+    if [ -n "$current_index" ] && ! has_topics "$current_index"; then
+      index_body > "$WORK/index.md"
+      write_file index.md "$WORK/index.md" replace
+      report "replace index.md" "replaced index.md"
+      replaced=$((replaced + 1))
+    fi
+  fi
+
+  local root dir skill file out count current_skill
   for root in "$PACK/skills" "$LOCAL/skills"; do
     [ -d "$root" ] || continue
     for dir in "$root"/*/; do
@@ -123,30 +249,38 @@ main() {
       [ -n "$ONLY" ] && [ "$skill" != "$ONLY" ] && continue
 
       file="$skill.md"
-      if printf '%s\n' "$existing" | grep -qx "$file"; then
+      out="$WORK/$file"
+      seed_rules "$dir/SKILL.md" "$out" "$(prefix_for "$dir/SKILL.md" "$skill")"
+      count=$(grep -c '^- \*\*' "$out" || true)
+      if [ "$count" = 0 ]; then
+        say "  skipped $file (no seeds)"
+        continue
+      fi
+
+      if has_file "$files" "$file"; then
+        if [ "$RESEED" = 1 ]; then
+          current_skill=$(read_file "$file")
+          if is_pure_seed "$current_skill"; then
+            write_file "$file" "$out" replace
+            report "reseed $file ($count rules)" "reseeded $file ($count rules, probation)"
+            replaced=$((replaced + 1))
+            continue
+          fi
+        fi
         kept=$((kept + 1))
         continue
       fi
 
-      out="$work/$file"
-      seed_rules "$dir/SKILL.md" "$out" "$(prefix_for "$dir/SKILL.md" "$skill")"
-
-      local count
-      count=$(grep -c '^- \*\*' "$out" || true)
-      if [ "$DRY_RUN" = 1 ]; then
-        say "  would: seed $file ($count rules)"
-      else
-        gh gist edit "$STORE_ID" --add "$out" >/dev/null
-        say "  seeded $file ($count rules, probation)"
-      fi
+      write_file "$file" "$out" add
+      report "seed $file ($count rules)" "seeded $file ($count rules, probation)"
       added=$((added + 1))
     done
   done
 
-  if [ "$added" = 0 ]; then
+  if [ "$added" = 0 ] && [ "$replaced" = 0 ]; then
     say "seed-store: every skill is already seeded ($kept existing)"
   else
-    say "seed-store: $added seeded, $kept already present"
+    say "seed-store: $added added, $replaced replaced, $kept already present"
   fi
 }
 

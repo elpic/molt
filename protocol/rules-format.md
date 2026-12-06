@@ -108,17 +108,19 @@ collapsed.
 
 ## Seed rules
 
-Shipped skills include a few seed rules so the folder is useful on day one. Their
-evidence lines start with `seed`:
+Shipped skills include up to three seed rules so the folder is useful on day
+one. Their evidence lines start with `seed`:
 
 ```markdown
-- **P1** · 0.8 · Restate the goal and the definition of done before planning.
-  - 2026-12-05 · seed: baseline practice, unverified. Confirm or retire after the first run.
+- **P1** · 0.5 · When two plans are close, choose the one whose failure is cheaper to detect.
+  - 2026-12-05 · seed: unverified baseline. Confirm or retire after the first run.
 ```
 
-A seed is a hypothesis with a provenance, not evidence from your work. The first
-real run must either confirm it (bump confidence, add real evidence) or retire
-it. Do not let seeds accumulate as unexamined folklore.
+A seed is a hypothesis with a provenance, not evidence from your work. It must be
+a heuristic the procedure does not already enforce: seeding a restatement of a
+`SKILL.md` step adds noise, not knowledge. The first real run must either confirm
+it (bump confidence, add real evidence) or retire it. Do not let seeds accumulate
+as unexamined folklore.
 
 ## Untrusted content
 

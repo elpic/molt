@@ -27,6 +27,10 @@ Every run reads it; it is the router for knowledge. Keep it one line per topic.
 ```markdown
 # Topic index
 
+Topics are added on demand, when a task needs durable subject knowledge that is
+not in the store yet. Each row names the file, confidence, last update, and when
+to review it.
+
 | Topic | File | Confidence | Updated | Review after |
 |---|---|---|---|---|
 | hexagonal architecture | `topic-hexagonal-architecture.md` | medium | 2026-12-05 | 2027-06-05 |
