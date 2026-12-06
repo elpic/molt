@@ -47,6 +47,18 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
 - Never delete a rule; retire it with a reason.
 - Keep the Active block lean (~2,000 tokens); prune by evidence, not count.
 
+## Commands
+
+`commands/molt/*.md` are static prompts, not code.
+
+- One file per command. Shared frontmatter is `description`; add
+  `disable-model-invocation: true` so Claude never runs one on its own.
+- Keep the body harness-neutral. No shell injection blocks and no path that only
+  one harness has.
+- The installer links every file, so a new command needs no script change.
+- When the set changes, update `install.md`, `README.md`, and
+  `protocol/harnesses.md` together.
+
 ## Findability automation
 
 - `.github/workflows/findability.yml` runs the report every other day and the

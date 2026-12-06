@@ -104,9 +104,10 @@ One command for Claude Code and OpenCode:
 curl -fsSL https://elpic.github.io/molt/install.sh | bash
 ```
 
-It clones into `~/.molt`, symlinks the skills into both harnesses, creates a
-secret gist if `gh` is authenticated, and writes the `STORE:` pointer into
-`~/.claude/CLAUDE.md` and `~/.config/opencode/AGENTS.md`. Idempotent.
+It clones into `~/.molt`, symlinks the skills and commands into both harnesses,
+creates a secret gist if `gh` is authenticated, and writes the `STORE:` pointer
+into `~/.claude/CLAUDE.md` and `~/.config/opencode/AGENTS.md`. Idempotent: a
+re-run reuses the store already recorded in memory.
 
 ```bash
 # reuse an existing gist
@@ -149,6 +150,22 @@ For Codex, Pi, Gemini CLI, Cursor, and generic harnesses, append
 that harness loads, and fill in `STORE:` and `MEMORY SLOT:`.
 
 Full instructions: [`install.md`](install.md).
+
+## Commands
+
+Six prompt files ship in `commands/molt/` and are linked into both harnesses:
+
+| Claude Code | OpenCode | Purpose |
+|---|---|---|
+| `/molt:inspect [scope]` | `/molt/inspect [scope]` | List skills, rule counts, topics, flags |
+| `/molt:add <skill> <rule>` | `/molt/add <skill> <rule>` | Add one rule with evidence |
+| `/molt:review <skill>` | `/molt/review <skill>` | Propose confirm, refine, or retire |
+| `/molt:sync` | `/molt/sync` | Merge unsynced fallback blocks |
+| `/molt:doctor` | `/molt/doctor` | Check pack, links, store, and gist |
+| `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill |
+
+They are prompts, not a runtime. The agent uses the same `gh` and file tools it
+already has. Local skills live in `~/.molt-local/skills/` and survive updates.
 
 ## First run and fallback
 

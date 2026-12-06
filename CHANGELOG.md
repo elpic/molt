@@ -6,6 +6,19 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Six molt commands: `inspect`, `add`, `review`, `sync`, `doctor`, and `new`.
+  They are static prompt files linked into Claude Code and OpenCode, not a
+  runtime.
+- Local skills in `~/.molt-local/skills/`, linked by the installer and scaffolded
+  by `/molt:new`.
+
+### Fixed
+
+- Re-running the installer now reuses the `STORE:` gist already recorded in
+  harness memory instead of creating a second gist.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added
