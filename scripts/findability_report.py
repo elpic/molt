@@ -206,7 +206,7 @@ Query: {keyword}
 Suggested URL: /{slug}/
 Target: {target}
 
-### Lovable prompt
+### Page brief
 
 ```text
 Add a new page to the molt site at /{slug}/.
