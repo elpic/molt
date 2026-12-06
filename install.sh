@@ -181,7 +181,7 @@ create_store() {
 
   local work url
   work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
+  trap 'rm -rf "${work:-}"' EXIT
   printf '# molt rules\n' > "$work/README.md"
   {
     printf '# Topic index\n\n'
@@ -192,6 +192,8 @@ create_store() {
   url=$(gh gist create --desc "molt rules" "$work/README.md" "$work/index.md")
   STORE_ID="${url##*/}"
   say "    $url"
+  rm -rf "$work"
+  trap - EXIT
 }
 
 write_config() {
@@ -230,6 +232,14 @@ EOF
 main() {
   check_prereqs
   clone_or_update
+
+  # A git pull can replace this file while bash is still reading it. Restart
+  # once from the updated copy so the rest of the run uses the new logic.
+  if [ -z "${MOLT_BOOTSTRAPPED:-}" ] && [ -f "$MOLT_DIR/install.sh" ]; then
+    say "==> restarting from the updated installer"
+    MOLT_BOOTSTRAPPED=1 exec bash "$MOLT_DIR/install.sh" "$@"
+  fi
+
   discover_store
   create_store
 
@@ -275,4 +285,4 @@ main() {
   say "Next:  start a new session and ask what \`molt:debugging\` remembers."
 }
 
-main
+main "$@"
