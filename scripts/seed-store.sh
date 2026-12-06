@@ -208,35 +208,37 @@ main() {
 
   local added=0 kept=0 replaced=0
 
-  if ! has_file "$files" README.md; then
-    readme_body > "$WORK/README.md"
-    write_file README.md "$WORK/README.md" add
-    report "add README.md" "added README.md"
-    added=$((added + 1))
-  else
-    local current
-    current=$(read_file README.md)
-    if [ -n "$current" ] && is_default_readme "$current"; then
+  if [ -z "$ONLY" ]; then
+    if ! has_file "$files" README.md; then
       readme_body > "$WORK/README.md"
-      write_file README.md "$WORK/README.md" replace
-      report "replace README.md" "replaced README.md"
-      replaced=$((replaced + 1))
+      write_file README.md "$WORK/README.md" add
+      report "add README.md" "added README.md"
+      added=$((added + 1))
+    else
+      local current
+      current=$(read_file README.md)
+      if [ -n "$current" ] && is_default_readme "$current"; then
+        readme_body > "$WORK/README.md"
+        write_file README.md "$WORK/README.md" replace
+        report "replace README.md" "replaced README.md"
+        replaced=$((replaced + 1))
+      fi
     fi
-  fi
 
-  if ! has_file "$files" index.md; then
-    index_body > "$WORK/index.md"
-    write_file index.md "$WORK/index.md" add
-    report "add index.md" "added index.md"
-    added=$((added + 1))
-  else
-    local current_index
-    current_index=$(read_file index.md)
-    if [ -n "$current_index" ] && ! has_topics "$current_index"; then
+    if ! has_file "$files" index.md; then
       index_body > "$WORK/index.md"
-      write_file index.md "$WORK/index.md" replace
-      report "replace index.md" "replaced index.md"
-      replaced=$((replaced + 1))
+      write_file index.md "$WORK/index.md" add
+      report "add index.md" "added index.md"
+      added=$((added + 1))
+    else
+      local current_index
+      current_index=$(read_file index.md)
+      if [ -n "$current_index" ] && ! has_topics "$current_index"; then
+        index_body > "$WORK/index.md"
+        write_file index.md "$WORK/index.md" replace
+        report "replace index.md" "replaced index.md"
+        replaced=$((replaced + 1))
+      fi
     fi
   fi
 
