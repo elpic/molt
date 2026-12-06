@@ -1,0 +1,258 @@
+name: Delivery
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to deliver, for example v0.2.0"
+        required: true
+        type: string
+      dry_run:
+        description: "Update index.html and show the diff without opening a PR"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: delivery-${{ github.event.release.tag_name || github.event.inputs.version }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+
+jobs:
+  deliver:
+    name: Sync the site to the release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Resolve version
+        id: version
+        env:
+          RAW_VERSION: ${{ github.event_name == 'release' && github.event.release.tag_name || github.event.inputs.version }}
+        run: |
+          set -euo pipefail
+          version="${RAW_VERSION#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::invalid version: $RAW_VERSION"
+            exit 1
+          fi
+          echo "value=v$version" >> "$GITHUB_OUTPUT"
+          echo "delivering v$version"
+
+      - name: Require automation token
+        if: github.event.inputs.dry_run != 'true'
+        env:
+          AUTOMATION_TOKEN: ${{ secrets.AUTOMATION_TOKEN }}
+        run: |
+          if [ -z "$AUTOMATION_TOKEN" ]; then
+            echo "::error::AUTOMATION_TOKEN is missing. Add a fine-grained PAT with Contents and Pull requests read/write, then rerun."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Check the release tag
+        if: github.event_name == 'release'
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          set -euo pipefail
+          git fetch --tags --force
+          if ! git rev-parse "refs/tags/$VERSION" >/dev/null 2>&1; then
+            echo "::error::tag $VERSION does not exist"
+            exit 1
+          fi
+
+      - name: Compare with the current page
+        id: guard
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          set -euo pipefail
+          current=$(grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?' index.html | head -n1 || true)
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+          skip=false
+          if [ -n "$current" ]; then
+            if ! CURRENT="$current" VERSION="$VERSION" python3 - <<'PY'
+          import os
+          import sys
+
+          def key(value):
+              core, _, pre = value[1:].partition("-")
+              return (tuple(int(part) for part in core.split(".")), 0 if pre else 1, pre)
+
+          sys.exit(0 if key(os.environ["VERSION"]) >= key(os.environ["CURRENT"]) else 1)
+          PY
+            then
+              echo "::notice::index.html shows $current, which is newer than $VERSION"
+              skip=true
+            fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
+      - name: Update the page version
+        id: update
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+
+          version = os.environ["VERSION"]
+          path = pathlib.Path("index.html")
+          text = path.read_text()
+          new, count = re.subn(r"v\d+\.\d+\.\d+(?:[-.][0-9A-Za-z.-]+)?", version, text)
+          if count == 0:
+              raise SystemExit("no version string found in index.html")
+          path.write_text(new)
+          print(f"updated {count} occurrence(s) to {version}")
+          PY
+          if git diff --quiet -- index.html; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat -- index.html
+          fi
+
+      - name: Dry run summary
+        if: steps.update.outputs.changed == 'true' && github.event.inputs.dry_run == 'true'
+        run: |
+          {
+            echo "### Dry run"
+            echo "index.html was updated locally and not pushed."
+            echo '```diff'
+            git diff -- index.html
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Nothing to change
+        if: steps.update.outputs.changed == 'false'
+        run: echo "index.html already shows ${{ steps.version.outputs.value }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create the delivery branch
+        id: branch
+        if: steps.update.outputs.changed == 'true' && github.event.inputs.dry_run != 'true' && steps.guard.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          set -euo pipefail
+          branch="chore/delivery-$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add index.html
+          git commit -m "chore: sync site to $VERSION"
+          git push --force -u origin "$branch"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+
+      - name: Open the delivery PR
+        id: pr
+        if: steps.update.outputs.changed == 'true' && github.event.inputs.dry_run != 'true' && steps.guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMATION_TOKEN }}
+          VERSION: ${{ steps.version.outputs.value }}
+          BRANCH: ${{ steps.branch.outputs.branch }}
+        run: |
+          set -euo pipefail
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          if [ -z "$number" ]; then
+            url=$(gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore: sync site to $VERSION" \
+              --body "Updates the version badge on https://elpic.github.io/molt/ to $VERSION. Created by the Delivery workflow.")
+            number="${url##*/}"
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "url=https://github.com/${GITHUB_REPOSITORY}/pull/$number" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for required checks
+        if: steps.update.outputs.changed == 'true' && github.event.inputs.dry_run != 'true' && steps.guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 60); do
+            if gh pr checks "$PR" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 5
+          done
+          gh pr checks "$PR" --watch --interval 10
+
+      - name: Merge the delivery PR
+        if: steps.update.outputs.changed == 'true' && github.event.inputs.dry_run != 'true' && steps.guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMATION_TOKEN }}
+          PR: ${{ steps.pr.outputs.number }}
+        run: gh pr merge "$PR" --squash --delete-branch
+
+      - name: Update main
+        if: steps.update.outputs.changed == 'true' && github.event.inputs.dry_run != 'true' && steps.guard.outputs.skip != 'true'
+        run: |
+          git checkout main
+          git pull --ff-only
+
+      - name: Tag and release
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run != 'true' && steps.guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          set -euo pipefail
+          git fetch --tags --force
+          if git rev-parse "refs/tags/$VERSION" >/dev/null 2>&1; then
+            echo "tag $VERSION already exists"
+          else
+            git tag "$VERSION"
+            git push origin "$VERSION"
+          fi
+          if ! gh release view "$VERSION" >/dev/null 2>&1; then
+            gh release create "$VERSION" --generate-notes --title "$VERSION"
+          fi
+
+      - name: Verify the live page
+        if: github.event.inputs.dry_run != 'true' && steps.guard.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 120); do
+            if curl -fsSL "https://elpic.github.io/molt/?delivery=$GITHUB_RUN_ID" | grep -q "$VERSION"; then
+              {
+                echo "### Live"
+                echo "https://elpic.github.io/molt/ shows $VERSION"
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::live page did not show $VERSION after 10 minutes"
+          exit 1
+
+      - name: Summary
+        if: always()
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+          PR_URL: ${{ steps.pr.outputs.url }}
+        run: |
+          {
+            echo "### Delivery"
+            echo "- Version: $VERSION"
+            if [ -n "$PR_URL" ]; then echo "- Pull request: $PR_URL"; fi
+          } >> "$GITHUB_STEP_SUMMARY"

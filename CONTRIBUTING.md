@@ -27,6 +27,8 @@ Seeds ship in `SKILL.md`; rules live in the gist.
 
 - Seeds are unverified hypotheses, written into the gist as **Probation** on the
   first run.
+- At most three per skill. A seed must be a heuristic the procedure does not
+  already enforce; a restatement of a numbered step is noise.
 - A seed should be short, testable, and plausibly universal.
 - Do not ship "learned" rules in the pack. Evidence from your work does not
   belong in everyone else's gist.
@@ -58,6 +60,21 @@ The findability act job opens model-written pages. Treat them as drafts:
 - remove invented statistics or vague filler;
 - confirm internal links, canonical, and sitemap entries;
 - never add tokens, private data, or customer details.
+
+## Delivery
+
+`.github/workflows/delivery.yml` syncs the version badge on the Pages site.
+
+- A published GitHub release triggers it. It updates `index.html` to the release
+  tag, opens a PR, waits for the required checks, merges, and verifies the live
+  page.
+- A manual run (**Actions → Delivery → Run workflow**) takes a version. It does
+  the same, then creates the tag and a GitHub release on the merged commit. Use
+  `dry_run` to preview the diff without pushing.
+- It requires the `AUTOMATION_TOKEN` secret with Contents and Pull requests
+  read/write. PRs created with the default token do not trigger checks.
+- Tags must start with `v` and use semver (`v0.2.0`). The page is the only
+  versioned surface; do not hand-edit the badge.
 
 ## Changing the protocol
 
