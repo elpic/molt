@@ -8,6 +8,7 @@ and writes docs/commands/<name>/index.html. Standard library only.
 from __future__ import annotations
 
 import html
+import re
 from pathlib import Path
 
 DATE = "2026-12-06"
@@ -339,7 +340,205 @@ a3a3b1f  2026-12-06 14:05  debugging: seed from SKILL.md
 }
 
 
+
+# One entry per command drives every listing: the docs pages, the commands
+# index, the README and install.md tables, llms.txt, the sitemap, and the
+# homepage grid. Add a PAGES entry, a summary, and an icon; run this script.
+MARK_START = "<!-- molt:commands:start -->"
+MARK_END = "<!-- molt:commands:end -->"
+
+SUMMARIES = {'inspect': 'List skills, rule counts, topics, confidence, and flags. Add <code>--open</code> to '
+            'open the gist in the browser.',
+ 'add': 'Write one rule with dated evidence, then read it back and prove it persisted.',
+ 'review': 'Score one skill and propose confirm, refine, or retire changes before writing.',
+ 'sync': 'Merge unsynced fallback blocks at session start or on demand.',
+ 'doctor': 'Check the pack, links, store pointer, and gist reachability.',
+ 'new': 'Scaffold a local skill without touching the shared pack.',
+ 'history': "Read the store's revisions and the evidence line behind each rule change.",
+ 'clear': 'Remove a skill, a topic, the seed-only files, or everything. The gist keeps every '
+          'revision.'}
+
+ICONS = {'inspect': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
+            'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+            'stroke-linejoin="round" class="lucide lucide-search h-5 w-5 text-primary" '
+            'aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" '
+            'r="8"></circle></svg>',
+ 'add': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
+        'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+        'stroke-linejoin="round" class="lucide lucide-file-check-corner h-5 w-5 text-primary" '
+        'aria-hidden="true"><path d="M10.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 '
+        '1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v6"></path><path d="M14 2v5a1 1 0 0 0 1 '
+        '1h5"></path><path d="m14 20 2 2 4-4"></path></svg>',
+ 'review': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
+           'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+           'stroke-linejoin="round" class="lucide lucide-gauge h-5 w-5 text-primary" '
+           'aria-hidden="true"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 '
+           '0"></path></svg>',
+ 'sync': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
+         'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+         'stroke-linejoin="round" class="lucide lucide-refresh-cw h-5 w-5 text-primary" '
+         'aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 '
+         '8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 '
+         '1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>',
+ 'doctor': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
+           'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+           'stroke-linejoin="round" class="lucide lucide-shield-check h-5 w-5 text-primary" '
+           'aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 '
+           '18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 '
+           '19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>',
+ 'new': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
+        'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+        'stroke-linejoin="round" class="lucide lucide-pen-line h-5 w-5 text-primary" '
+        'aria-hidden="true"><path d="M13 21h8"></path><path d="M21.174 6.812a1 1 0 0 '
+        '0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 '
+        '2 0 0 0 .83-.497z"></path></svg>',
+ 'history': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
+            'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+            'stroke-linejoin="round" class="lucide lucide-history h-5 w-5 text-primary" '
+            'aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 '
+            '8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>',
+ 'clear': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
+          'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+          'stroke-linejoin="round" class="lucide lucide-trash-2 h-5 w-5 text-primary" '
+          'aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 '
+          '1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" '
+          'x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>'}
+
+ARROW = ('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide '
+ 'lucide-arrow-up-right h-4 w-4 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>')
+
+WORDS = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six",
+         7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten", 11: "Eleven",
+         12: "Twelve"}
+
+
+def plain(text: str) -> str:
+    """Strip inline HTML for Markdown and plain-text outputs."""
+    text = re.sub(r"<code>(.*?)</code>", r"`\1`", text)
+    text = re.sub(r"<[^>]+>", "", text)
+    return html.unescape(text).strip()
+
+
+def cell(text: str) -> str:
+    """Escape a value for a Markdown table cell."""
+    return text.replace("|", "\\|")
+
+
+def count_word(n: int) -> str:
+    return WORDS.get(n, str(n))
+
+
+def check_complete() -> None:
+    missing = [n for n in PAGES if n not in SUMMARIES or n not in ICONS]
+    if missing:
+        raise SystemExit(f"missing SUMMARIES/ICONS for: {', '.join(missing)}")
+
+
+def render_items() -> str:
+    lines = []
+    for name, summary in ((n, SUMMARIES[n]) for n in PAGES):
+        lines.append(
+            f'    <li><a href="/molt/docs/commands/{name}/">{name}</a>'
+            f"<p>{summary}</p></li>"
+        )
+    return "\n".join(lines)
+
+
+def render_readme_table() -> str:
+    rows = ["| Claude Code | OpenCode | Purpose |", "|---|---|---|"]
+    for name, page in PAGES.items():
+        rows.append(
+            f"| `{cell(page['claude'])}` | `{cell(page['command'])}` | "
+            f"{cell(plain(SUMMARIES[name]))} |"
+        )
+    return "\n".join(rows)
+
+
+def render_install_table() -> str:
+    rows = ["| Command | Claude Code | OpenCode | Purpose |", "|---|---|---|---|"]
+    for name, page in PAGES.items():
+        rows.append(
+            f"| {name} | `{cell(page['claude'])}` | `{cell(page['command'])}` | "
+            f"{cell(plain(SUMMARIES[name]))} |"
+        )
+    return "\n".join(rows)
+
+
+def render_llms_list() -> str:
+    lines = []
+    for name in PAGES:
+        text = plain(SUMMARIES[name])
+        text = text[0].lower() + text[1:]
+        lines.append(
+            f"- [{name}](https://elpic.github.io/molt/docs/commands/{name}/): {text}"
+        )
+    return "\n".join(lines)
+
+
+def render_sitemap() -> str:
+    blocks = []
+    for name in PAGES:
+        blocks.append(
+            "  <url>\n"
+            f"    <loc>https://elpic.github.io/molt/docs/commands/{name}/</loc>\n"
+            f"    <lastmod>{DATE}</lastmod>\n"
+            "    <changefreq>monthly</changefreq>\n"
+            "    <priority>0.7</priority>\n"
+            "  </url>"
+        )
+    return "\n".join(blocks)
+
+
+def render_home_cards() -> str:
+    cards = []
+    for name in PAGES:
+        cards.append(
+            f'<a href="/molt/docs/commands/{name}/" class="group rounded-xl border '
+            'border-border bg-card p-6 transition-colors hover:border-primary/40">'
+            '<div class="flex items-center justify-between">'
+            f"{ICONS[name]}{ARROW}</div>"
+            f'<h3 class="mt-5 font-mono text-base font-semibold">/molt/{name}</h3>'
+            f'<p class="mt-2 text-sm leading-relaxed text-muted-foreground">'
+            f"{SUMMARIES[name]}</p></a>"
+        )
+    return ('<div class="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">'
+            + "".join(cards) + "</div>")
+
+
+def write_between(rel: str, body: str) -> None:
+    path = ROOT / rel
+    text = path.read_text(encoding="utf-8")
+    start = text.index(MARK_START) + len(MARK_START)
+    end = text.index(MARK_END)
+    path.write_text(text[:start] + "\n" + body + "\n" + text[end:], encoding="utf-8")
+    print(f"updated {rel}")
+
+
+def build_docs_index() -> None:
+    template = (ROOT / "docs" / "commands-index-template.html").read_text(encoding="utf-8")
+    n = len(PAGES)
+    values = {
+        "DESCRIPTION": (
+            f"{count_word(n)} molt commands for reading, writing, reviewing, and "
+            "syncing the shared rule store. Prompt files, not a runtime."
+        ),
+        "LEDE": (
+            f"{count_word(n)} prompt files for the shared rule store. They use the "
+            "GitHub CLI you already have and do not run a server."
+        ),
+        "ITEMS": render_items(),
+    }
+    out = template
+    for key, value in values.items():
+        out = out.replace("{{" + key + "}}", value)
+    target = ROOT / "docs" / "commands" / "index.html"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(out, encoding="utf-8")
+    print(f"wrote {target.relative_to(ROOT)}")
+
+
 def main() -> None:
+    check_complete()
     template = TEMPLATE.read_text(encoding="utf-8")
     for name, page in PAGES.items():
         slug = f"docs/commands/{name}"
@@ -361,6 +560,13 @@ def main() -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(out, encoding="utf-8")
         print(f"wrote {target.relative_to(ROOT)}")
+
+    build_docs_index()
+    write_between("README.md", render_readme_table())
+    write_between("install.md", render_install_table())
+    write_between("llms.txt", render_llms_list())
+    write_between("sitemap.xml", render_sitemap())
+    write_between("index.html", render_home_cards())
 
 
 if __name__ == "__main__":

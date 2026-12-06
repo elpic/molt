@@ -94,18 +94,20 @@ For Cursor, either append the router to `AGENTS.md` or save it as
 
 ### Commands
 
-The installer links eight prompt files from `~/.molt/commands/molt/`:
+The installer links every prompt file in `~/.molt/commands/molt/`:
 
+<!-- molt:commands:start -->
 | Command | Claude Code | OpenCode | Purpose |
 |---|---|---|---|
-| inspect | `/molt:inspect [scope] [--open]` | `/molt/inspect [scope] [--open]` | List skills, rules, topics, flags. `--open` opens the gist |
-| add | `/molt:add <skill> <rule>` | `/molt/add <skill> <rule>` | Add one rule with evidence |
-| review | `/molt:review <skill>` | `/molt/review <skill>` | Propose confirm, refine, or retire |
-| sync | `/molt:sync` | `/molt/sync` | Reconcile queued changes. Automatic at session start |
-| doctor | `/molt:doctor` | `/molt/doctor` | Check pack, links, store, and gist |
-| new | `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill |
-| history | `/molt:history [skill]` | `/molt/history [skill]` | Show revisions and the evidence behind each change |
-| clear | `/molt:clear <scope>` | `/molt/clear <scope>` | Remove a skill, topic, the seeds, or everything |
+| inspect | `/molt:inspect [scope] [--open]` | `/molt/inspect [scope] [--open]` | List skills, rule counts, topics, confidence, and flags. Add `--open` to open the gist in the browser. |
+| add | `/molt:add <skill> <rule>` | `/molt/add <skill> <rule>` | Write one rule with dated evidence, then read it back and prove it persisted. |
+| review | `/molt:review <skill>` | `/molt/review <skill>` | Score one skill and propose confirm, refine, or retire changes before writing. |
+| sync | `/molt:sync` | `/molt/sync` | Merge unsynced fallback blocks at session start or on demand. |
+| doctor | `/molt:doctor` | `/molt/doctor` | Check the pack, links, store pointer, and gist reachability. |
+| new | `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill without touching the shared pack. |
+| history | `/molt:history [skill] [--limit N] [--diff]` | `/molt/history [skill] [--limit N] [--diff]` | Read the store's revisions and the evidence line behind each rule change. |
+| clear | `/molt:clear <skill\|topic\|seeds\|all>` | `/molt/clear <skill\|topic\|seeds\|all>` | Remove a skill, a topic, the seed-only files, or everything. The gist keeps every revision. |
+<!-- molt:commands:end -->
 
 Commands are prompts, not a runtime. They use the tools the agent already has.
 Skip them with `--no-commands`. Each command has a page at

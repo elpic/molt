@@ -153,18 +153,20 @@ Full instructions: [`install.md`](install.md).
 
 ## Commands
 
-Eight prompt files ship in `commands/molt/` and are linked into both harnesses:
+The prompt files in `commands/molt/` are linked into both harnesses:
 
+<!-- molt:commands:start -->
 | Claude Code | OpenCode | Purpose |
 |---|---|---|
-| `/molt:inspect [scope] [--open]` | `/molt/inspect [scope] [--open]` | List skills, rules, topics, flags. `--open` opens the gist |
-| `/molt:add <skill> <rule>` | `/molt/add <skill> <rule>` | Add one rule with evidence |
-| `/molt:review <skill>` | `/molt/review <skill>` | Propose confirm, refine, or retire |
-| `/molt:sync` | `/molt/sync` | Reconcile queued changes. Automatic at session start |
-| `/molt:doctor` | `/molt/doctor` | Check pack, links, store, and gist |
-| `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill |
-| `/molt:history [skill]` | `/molt/history [skill]` | Show revisions and the evidence behind each change |
-| `/molt:clear <scope>` | `/molt/clear <scope>` | Remove a skill, topic, the seeds, or everything |
+| `/molt:inspect [scope] [--open]` | `/molt/inspect [scope] [--open]` | List skills, rule counts, topics, confidence, and flags. Add `--open` to open the gist in the browser. |
+| `/molt:add <skill> <rule>` | `/molt/add <skill> <rule>` | Write one rule with dated evidence, then read it back and prove it persisted. |
+| `/molt:review <skill>` | `/molt/review <skill>` | Score one skill and propose confirm, refine, or retire changes before writing. |
+| `/molt:sync` | `/molt/sync` | Merge unsynced fallback blocks at session start or on demand. |
+| `/molt:doctor` | `/molt/doctor` | Check the pack, links, store pointer, and gist reachability. |
+| `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill without touching the shared pack. |
+| `/molt:history [skill] [--limit N] [--diff]` | `/molt/history [skill] [--limit N] [--diff]` | Read the store's revisions and the evidence line behind each rule change. |
+| `/molt:clear <skill\|topic\|seeds\|all>` | `/molt/clear <skill\|topic\|seeds\|all>` | Remove a skill, a topic, the seed-only files, or everything. The gist keeps every revision. |
+<!-- molt:commands:end -->
 
 They are prompts, not a runtime. The agent uses the same `gh` and file tools it
 already has. Local skills live in `~/.molt-local/skills/` and survive updates.
