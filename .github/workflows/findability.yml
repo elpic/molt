@@ -100,7 +100,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: findability-report
-          path: .
+          path: findability
 
       - name: Decide whether to run
         id: gate
