@@ -1,8 +1,8 @@
-# SEO report
+# Findability report
 
 A scheduled GitHub Action checks where `https://elpic.github.io/molt/` ranks for
 the keywords in [`keywords.txt`](keywords.txt), writes a small report, and
-comments it on a single `seo-report` issue.
+comments it on a single `findability` issue.
 
 ## Cost
 
@@ -32,14 +32,14 @@ export DATAFORSEO_LOGIN='...'
 export DATAFORSEO_PASSWORD='...'
 
 # plan only
-python3 scripts/seo_report.py --dry-run
+python3 scripts/findability_report.py --dry-run
 
 # real run
-python3 scripts/seo_report.py
+python3 scripts/findability_report.py
 ```
 
-The report lands in `seo/reports/YYYY-MM-DD.md`, the latest snapshot in
-`seo/latest.json`, and the issue body in `seo/issue.md`. Those three are
+The report lands in `findability/reports/YYYY-MM-DD.md`, the latest snapshot in
+`findability/latest.json`, and the issue body in `findability/issue.md`. Those three are
 generated and gitignored.
 
 ## Changing the keyword list

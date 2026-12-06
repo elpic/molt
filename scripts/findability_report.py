@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Daily SEO report for elpic.github.io/molt.
+"""Daily findability report for elpic.github.io/molt.
 
 Uses DataForSEO's Live Google Organic endpoint for a short keyword list.
 Standard library only. Reads credentials from DATAFORSEO_LOGIN and
@@ -58,7 +58,7 @@ def _post_task(task: dict) -> dict:
     request.add_header("Authorization", auth_header())
     request.add_header("Content-Type", "application/json")
     request.add_header("Accept", "application/json")
-    request.add_header("User-Agent", "molt-seo-report/1.0")
+    request.add_header("User-Agent", "molt-findability/1.0")
 
     data: dict | None = None
     last_error = ""
@@ -199,7 +199,7 @@ def build_report(
 ) -> tuple[str, dict]:
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     lines = [
-        f"# SEO report: {today}",
+        f"# Findability report: {today}",
         "",
         f"Target: {target}",
         f"Depth: top {depth}",
@@ -265,10 +265,10 @@ def build_report(
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--keywords-file", type=Path, default=Path("seo/keywords.txt"))
-    parser.add_argument("--out-dir", type=Path, default=Path("seo/reports"))
-    parser.add_argument("--latest", type=Path, default=Path("seo/latest.json"))
-    parser.add_argument("--issue-out", type=Path, default=Path("seo/issue.md"))
+    parser.add_argument("--keywords-file", type=Path, default=Path("findability/keywords.txt"))
+    parser.add_argument("--out-dir", type=Path, default=Path("findability/reports"))
+    parser.add_argument("--latest", type=Path, default=Path("findability/latest.json"))
+    parser.add_argument("--issue-out", type=Path, default=Path("findability/issue.md"))
     parser.add_argument("--depth", type=int, default=20)
     parser.add_argument("--max-keywords", type=int, default=20)
     parser.add_argument("--location-code", type=int, default=2840)
