@@ -146,7 +146,7 @@ jobs:
       - name: Draft the page
         if: steps.gate.outputs.run == 'true' && steps.guard.outputs.skip != 'true'
         env:
-          OPENCODE_MODEL: deepseek-v4-pro
+          OPENCODE_MODEL: glm-5.2
         run: |
           set -euo pipefail
           python3 scripts/findability_act.py
