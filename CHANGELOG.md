@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
 ### Changed
 
 - The store is now one `<skill>.yml` per skill. `SKILL.md` keeps the general
@@ -71,5 +73,6 @@ All notable changes are documented here. The format follows
 - OpenCode act job that drafts one page on Mondays and opens a pull request.
 - Security policy, code of conduct, contributing guide, and PR template.
 
-[Unreleased]: https://github.com/elpic/molt/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/elpic/molt/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/elpic/molt/releases/tag/v0.2.0
 [0.1.0]: https://github.com/elpic/molt/releases/tag/v0.1.0
