@@ -273,6 +273,8 @@ MEMORY SLOT: $file
 
 Portable skills live in $MOLT_DIR/skills. Before a matching task, load
 \`<skill>.md\` from the gist, follow the procedure, and update the gist afterwards.
+Say so in one line before acting, so the user can see the skill in play:
+\`molt: <skill> — <active> active, <probation> probation\`.
 Commands: inspect, add, review, sync, doctor, new under the \`molt/\` command folder.
 If a molt block is unsynced, reconcile it at session start before using the rules.
 See $MOLT_DIR/protocol/ for the loop, topic knowledge, and fallback rules.

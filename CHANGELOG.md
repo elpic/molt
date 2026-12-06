@@ -16,6 +16,9 @@ All notable changes are documented here. The format follows
 
 ### Added
 
+- A skill announces itself in one line before it acts — `molt: debugging — 0
+  active, 6 probation` — so the user can see which rules are in play and whether
+  they are still on probation. OpenCode also shows a toast.
 - `scripts/prune-store.sh`: removes every file the store does not need, so the
   set stays closed. The installer runs it after seeding, `/molt:sync` runs it
   before merging, and `/molt:doctor` checks the result. `--no-prune` opts out.
