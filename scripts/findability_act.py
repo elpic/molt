@@ -37,8 +37,10 @@ def read_gap(latest: Path) -> tuple[str, dict]:
     data = json.loads(latest.read_text(encoding="utf-8"))
     for keyword, value in (data.get("keywords") or {}).items():
         if value.get("position") is None and not value.get("error"):
-            return keyword, value
-    raise SystemExit("no gap in latest.json")
+            slug = slugify(keyword)
+            if not (Path(slug) / "index.html").exists():
+                return keyword, value
+    raise SystemExit("no gap without an existing page")
 
 
 def build_prompt(keyword: str, brief: str, top: dict | None) -> str:
