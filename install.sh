@@ -277,7 +277,7 @@ Portable skills live in $MOLT_DIR/skills. Before a matching task, load
 Each skill has a \`LEARNING.md\`; read it before acting and after every run.
 Say so in one line before acting, so the user can see the skill in play:
 \`molt: <skill> — <active> active, <probation> probation\`.
-Commands: inspect, add, review, sync, doctor, new under the \`molt/\` command folder.
+Commands: inspect, add, review, sync, doctor, new, history, clear under the \`molt/\` command folder.
 If a molt block is unsynced, reconcile it at session start before using the rules.
 See $MOLT_DIR/protocol/ for the loop, topic knowledge, and fallback rules.
 Never create a local rules file.
