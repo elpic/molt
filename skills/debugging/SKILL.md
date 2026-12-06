@@ -50,12 +50,9 @@ and clear the flag. A queued change must not wait for a manual sync.
 Write these into the gist file as Probation. They are unverified hypotheses, not
 conclusions.
 
-- Reproduce the failure before changing anything.
-- Read the full error and stack trace before forming a hypothesis.
-- Change one variable per experiment; state the prediction before running it.
-- Add a regression test that fails without the fix.
-- Bisect the history before adding logging when the regression is not in the current diff.
-- Delete suspected code before guarding it; fewer paths are easier to trust.
+- If the failure disappears when you observe it, suspect timing or state, not a logic error.
+- When the stack trace points into a library, check the caller's contract before the library's code.
+- A bug that needs two changes to reproduce is usually in their interaction; isolate the boundary between them.
 
 ## Procedure
 

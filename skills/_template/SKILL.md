@@ -53,7 +53,7 @@ and clear the flag. A queued change must not wait for a manual sync.
 Write these into the gist file as Probation. They are unverified hypotheses, not
 conclusions.
 
-- Replace this seed with a real rule, or leave the gist file empty.
+- Add up to three hypotheses that are not already steps in the procedure.
 
 ## Procedure
 

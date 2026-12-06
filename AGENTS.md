@@ -46,6 +46,8 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
 
 ## Writing seeds
 
+- At most three per skill. A seed must be a heuristic the procedure does not
+  already enforce; a restatement of a numbered step is noise.
 - One imperative sentence.
 - Mark them as unverified in the skill; they enter the gist as Probation.
 - Never present a seed as evidence from real work.

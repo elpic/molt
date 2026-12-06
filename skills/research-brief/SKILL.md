@@ -50,12 +50,9 @@ and clear the flag. A queued change must not wait for a manual sync.
 Write these into the gist file as Probation. They are unverified hypotheses, not
 conclusions.
 
-- Every factual claim has a source and an access date.
-- Separate what the sources say from what you infer; label inference.
-- Prefer primary sources; name the primary behind any secondary.
-- State the strongest counter-evidence and a confidence level.
-- Do not cite a source you have not opened.
-- Cap the brief at 800 words unless the user asks for depth.
+- A source that only repeats another source is not a second source.
+- If two credible sources disagree, the brief is about the disagreement, not the average.
+- A number without a date is a rumor.
 
 ## Procedure
 

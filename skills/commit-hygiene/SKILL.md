@@ -50,12 +50,9 @@ and clear the flag. A queued change must not wait for a manual sync.
 Write these into the gist file as Probation. They are unverified hypotheses, not
 conclusions.
 
-- Read `git diff --staged` and `git diff` before writing the message.
-- One logical change per commit; split with `git add -p`.
-- Use `type(scope): imperative summary`, under 72 characters.
-- Never use `git commit --no-verify`.
-- Never amend or force-push history already on a shared branch.
-- Put the why in the body; keep the title scannable.
+- If the message needs an "and", the change is probably two commits.
+- If the title is hard to write, the change is not atomic yet.
+- Reverting the commit should be a single, safe operation; if it is not, split it.
 
 ## Procedure
 

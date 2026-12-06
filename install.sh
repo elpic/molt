@@ -190,12 +190,36 @@ create_store() {
   local work url
   work=$(mktemp -d)
   trap 'rm -rf "${work:-}"' EXIT
-  printf '# molt rules\n' > "$work/README.md"
-  {
-    printf '# Topic index\n\n'
-    printf '| Topic | File | Confidence | Updated | Review after |\n'
-    printf '|---|---|---|---|---|\n'
-  } > "$work/index.md"
+  cat > "$work/README.md" <<'EOF'
+# molt rules
+
+This gist is the shared store for molt. It holds learned rules and topic
+knowledge, not the skill procedures.
+
+- `<skill>.md`: rules for one skill, in Active, Probation, and Retired sections.
+- `topic-<slug>.md`: sourced domain knowledge, one topic per file.
+- `index.md`: the topic router.
+
+Every rule has an id, a confidence from 0 to 1, one imperative sentence, and
+dated evidence.
+
+Read a skill file with `gh gist view <gist-id> --filename <skill>.md --raw`.
+
+This gist is unlisted, not private. Do not store secrets, client names, or
+confidential details.
+
+Protocol: https://github.com/elpic/molt/tree/main/protocol
+EOF
+  cat > "$work/index.md" <<'EOF'
+# Topic index
+
+Topics are added on demand, when a task needs durable subject knowledge that is
+not in the store yet. Each row names the file, confidence, last update, and when
+to review it.
+
+| Topic | File | Confidence | Updated | Review after |
+|---|---|---|---|---|
+EOF
 
   url=$(gh gist create --desc "molt rules" "$work/README.md" "$work/index.md")
   STORE_ID="${url##*/}"

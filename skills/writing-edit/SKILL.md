@@ -50,12 +50,9 @@ and clear the flag. A queued change must not wait for a manual sync.
 Write these into the gist file as Probation. They are unverified hypotheses, not
 conclusions.
 
-- Lead with the point; the first sentence carries the claim.
-- Cut adverbs and hedges that do not change the meaning; keep words that carry a constraint.
-- Prefer active verbs and name the actor.
-- Preserve the author's voice; do not rewrite what is already clear.
-- Replace abstractions with the concrete example the author already gave.
-- Read the result aloud; split any sentence you would have to breathe in the middle of.
+- Keep the author's odd word if it is precise; replace it if it is only decorative.
+- Cut the sentence that explains why the previous sentence is true; the reader can usually infer it.
+- If a paragraph has two points, split it; if a sentence has two verbs, check the subject.
 
 ## Procedure
 

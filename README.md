@@ -129,6 +129,7 @@ printf '# molt rules\n' > /tmp/molt/README.md
 printf '# Topic index\n\n| Topic | File | Confidence | Updated | Review after |\n|---|---|---|---|---|\n' > /tmp/molt/index.md
 gh gist create --desc "molt rules" /tmp/molt/README.md /tmp/molt/index.md
 # copy the id from the URL into the router's STORE: line
+~/.molt/scripts/seed-store.sh --store <gist-id>
 
 # Claude Code
 mkdir -p ~/.claude/skills
