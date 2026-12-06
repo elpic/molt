@@ -1,4 +1,4 @@
-name: Findability report
+name: Findability
 
 on:
   schedule:
@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   report:
-    name: Findability report
+    name: Report
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
