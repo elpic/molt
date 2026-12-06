@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guides · molt</title>
+<meta name="description" content="Practical guides to agent skills, self-evolving skills, memory, and the harnesses molt supports.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="canonical" href="https://elpic.github.io/molt/docs/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{--bg:#0a0a0a;--panel:#12161b;--text:#f5f5f5;--muted:#9aa4b2;--line:#232a33;--accent:#7dd3a0;--sans:Inter,-apple-system,system-ui,sans-serif;--mono:ui-monospace,"JetBrains Mono",Menlo,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:820px;margin:0 auto;padding:0 24px}
+  header.site{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,10,10,.9);backdrop-filter:blur(8px);z-index:10}
+  header.site .wrap{display:flex;align-items:center;gap:10px;height:56px;font:13px var(--mono);color:var(--muted)}
+  header.site a{color:var(--muted)}
+  header.site a:hover{color:var(--text)}
+  header.site nav{margin-left:auto;display:flex;gap:18px}
+  main{padding:56px 0 40px}
+  .kicker{font:12px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin:0}
+  h1{font-size:clamp(34px,5vw,48px);line-height:1.1;letter-spacing:-1px;margin:12px 0 12px}
+  .lede{color:var(--muted);max-width:620px;margin:0 0 36px}
+  .guides{list-style:none;padding:0;margin:0}
+  .guides li{border-bottom:1px solid var(--line);padding:20px 0}
+  .guides a{font-size:20px;font-weight:600;color:var(--text)}
+  .guides a:hover{color:var(--accent)}
+  .guides p{margin:6px 0 0;color:var(--muted);font-size:14px}
+  footer.site{border-top:1px solid var(--line);margin-top:64px;padding:22px 0 40px;color:var(--muted);font:12px var(--mono)}
+  footer.site .wrap{display:flex;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="/molt/">elpic</a><span>/</span><a href="/molt/">molt</a><span>/</span><span>guides</span>
+  <nav><a href="/molt/">Home</a><a href="https://github.com/elpic/molt/tree/main/protocol">Protocol</a><a href="https://github.com/elpic/molt">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <p class="kicker">guides</p>
+  <h1>Practical guides.</h1>
+  <p class="lede">Agent skills, self-evolving rules, memory, and the harnesses molt supports. Each guide targets one real question and cites its sources.</p>
+  <ul class="guides">{{ITEMS}}</ul>
+</main>
+<footer class="site"><div class="wrap"><a href="/molt/">molt</a><span>·</span><a href="https://github.com/elpic/molt">GitHub</a><span>·</span><span>MIT</span></div></footer>
+</body>
+</html>

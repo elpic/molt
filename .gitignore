@@ -11,6 +11,8 @@ findability/reports/
 findability/latest.json
 findability/issue.md
 findability/brief.md
+findability/pr.json
+findability/pr-body.md
 
 # Python bytecode (the SEO scripts use stdlib only, but py_compile leaves these)
 __pycache__/

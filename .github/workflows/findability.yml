@@ -10,6 +10,10 @@ on:
         description: "Plan only, no DataForSEO calls"
         type: boolean
         default: true
+      act:
+        description: "Draft a page and open a PR for the first gap"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -49,11 +53,12 @@ jobs:
         if: github.event_name == 'schedule' || inputs.dry_run != true
         uses: actions/upload-artifact@v4
         with:
-          name: findability
+          name: findability-report
           path: |
             findability/reports/
             findability/issue.md
             findability/brief.md
+            findability/latest.json
           retention-days: 30
 
       - name: Post issue
@@ -64,7 +69,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          gh label create findability --color 7dd3a0 --description "Automated Findability report" >/dev/null 2>&1 || true
+          gh label create findability --color 7dd3a0 --description "Findability report and drafts" >/dev/null 2>&1 || true
           printf '\n[Run details](%s)\n' "$RUN_URL" >> findability/issue.md
           number=$(gh issue list --label findability --state open --json number --jq '.[0].number // empty')
           if [ -n "$number" ]; then
@@ -72,3 +77,103 @@ jobs:
           else
             gh issue create --title "Findability report" --label findability --body-file findability/issue.md
           fi
+
+  act:
+    name: Draft page
+    needs: report
+    if: github.event_name == 'schedule' || (inputs.act == true && inputs.dry_run != true)
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Download report
+        uses: actions/download-artifact@v4
+        with:
+          name: findability-report
+          path: .
+
+      - name: Decide whether to run
+        id: gate
+        run: |
+          set -euo pipefail
+          if [ "${{ inputs.act }}" = "true" ] || [ "$(date -u +%u)" = "1" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Skip when a draft PR is already open
+        id: guard
+        if: steps.gate.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh pr list --label findability --state open --json number --jq '.[0].number' | grep -q .; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sign in to OpenCode
+        if: steps.gate.outputs.run == 'true' && steps.guard.outputs.skip != 'true'
+        env:
+          AUDIENCE: https://opencode.ai/console
+          CLIENT_ID: ${{ secrets.OPENCODE_CLIENT_ID }}
+        run: |
+          set -euo pipefail
+          oidc=$(curl -sSf --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" | jq -r .value)
+          token=$(curl -sSf https://opencode.ai/console/auth/oauth/token \
+            -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+            -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
+            -d client_id="$CLIENT_ID" \
+            -d subject_token="$oidc" | jq -r .access_token)
+          echo "::add-mask::$token"
+          echo "OPENCODE_API_KEY=$token" >> "$GITHUB_ENV"
+
+      - name: Draft the page
+        if: steps.gate.outputs.run == 'true' && steps.guard.outputs.skip != 'true'
+        env:
+          OPENCODE_MODEL: deepseek-v4-pro
+        run: |
+          set -euo pipefail
+          python3 scripts/findability_act.py
+
+      - name: Open the PR
+        if: steps.gate.outputs.run == 'true' && steps.guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ ! -f findability/pr.json ]; then
+            echo "No page was generated."
+            exit 0
+          fi
+          branch=$(jq -r .branch findability/pr.json)
+          title=$(jq -r .title findability/pr.json)
+          slug=$(jq -r .slug findability/pr.json)
+          git config user.name "findability-bot"
+          git config user.email "findability-bot@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add docs sitemap.xml index.html "$slug"
+          git commit -m "findability: add $slug"
+          git push -u origin "$branch"
+          gh pr create \
+            --title "$title" \
+            --body-file findability/pr-body.md \
+            --label findability \
+            --base main \
+            --head "$branch"
