@@ -91,15 +91,6 @@ jobs:
           git push origin "$VERSION"
           gh release create "$VERSION" --generate-notes --title "$VERSION"
 
-      - uses: actions/configure-pages@v6
-        if: steps.guard.outputs.skip != 'true'
-
-      - uses: actions/jekyll-build-pages@v1
-        if: steps.guard.outputs.skip != 'true'
-        with:
-          source: ./
-          destination: ./_site
-
       - name: Inject the release version
         if: steps.guard.outputs.skip != 'true'
         env:
@@ -112,14 +103,23 @@ jobs:
           import re
 
           version = os.environ["VERSION"]
-          path = pathlib.Path("_site/index.html")
+          path = pathlib.Path("index.html")
           text = path.read_text()
           new, count = re.subn(r"v\d+\.\d+\.\d+(?:[-.][0-9A-Za-z.-]+)?", version, text)
           if count == 0:
-              raise SystemExit("no version string found in _site/index.html")
+              raise SystemExit("no version string found in index.html")
           path.write_text(new)
           print(f"injected {version} into {count} badge(s)")
           PY
+
+      - uses: actions/configure-pages@v6
+        if: steps.guard.outputs.skip != 'true'
+
+      - uses: actions/jekyll-build-pages@v1
+        if: steps.guard.outputs.skip != 'true'
+        with:
+          source: ./
+          destination: ./_site
 
       - uses: actions/upload-pages-artifact@v5
         if: steps.guard.outputs.skip != 'true'
