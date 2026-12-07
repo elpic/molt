@@ -105,10 +105,23 @@ EOF
 seed_rules() {
   local skill_md="$1" out="$2" skill="$3" prefix="$4"
   local seeds="$out.seeds" line text n=0
+  # Each seed is one bullet. A bullet may wrap across indented lines in
+  # SKILL.md; join them so the rule is not truncated at the first line.
   awk '
     /^### Seed rules/ { f = 1; next }
     f && /^## /      { f = 0 }
-    f && /^- /       { print }
+    f && /^- / {
+      if (item != "") print item
+      item = substr($0, 3)
+      next
+    }
+    f && item != "" && /^[[:space:]]+[^[:space:]]/ {
+      line = $0
+      sub(/^[[:space:]]+/, "", line)
+      item = item " " line
+      next
+    }
+    END { if (item != "") print item }
   ' "$skill_md" > "$seeds"
   {
     printf '# molt, one file per skill. Schema: protocol/rules-format.md\n'
@@ -121,9 +134,18 @@ seed_rules() {
     else
       printf 'rules:\n'
       while IFS= read -r line; do
+        text="$line"
+        # A YAML single-quoted scalar only needs doubled single quotes. Tabs
+        # and carriage returns would change meaning or break the line, so
+        # normalise them before quoting.
+        text=$(printf '%s' "$text" | tr -d '\r' | tr '\t' ' ' | sed "s/'/''/g")
+        case "$text" in
+          *[[:cntrl:]]*)
+            say "seed-store: control character in the seed for $skill; skipped"
+            continue
+            ;;
+        esac
         n=$((n + 1))
-        text="${line#- }"
-        text=$(printf '%s' "$text" | sed "s/'/''/g")
         printf '  - id: %s%d\n' "$prefix" "$n"
         printf '    status: probation\n'
         printf '    confidence: 0.5\n'

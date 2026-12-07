@@ -24,6 +24,10 @@ jobs:
           python -m pip install --quiet pyyaml
           python scripts/test_migrate_rule_store.py
 
+      - name: Test seed rendering
+        shell: bash
+        run: /bin/bash scripts/test-seed-store.sh
+
       - name: Test version calculation
         run: python scripts/test_next_version.py
 
