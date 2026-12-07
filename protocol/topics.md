@@ -10,6 +10,7 @@ simple:
 
 ```text
 gist <id>/
+├── _molt.yml                       # store manifest
 ├── planning.yml                     # skill rules
 ├── debugging.yml
 ├── ...

@@ -10,6 +10,9 @@ All notable changes are documented here. The format follows
 
 ### Changed
 
+- The store has a `_molt.yml` manifest. GitHub uses the first file name in the
+  gist header, so the manifest makes the header read `_molt.yml` instead of
+  `code-review.yml`.
 - Delivery now computes the version from Conventional Commits on every push to
   `main`: `fix`/`perf` patch, `feat` minor, `feat!` or `BREAKING CHANGE` major.
   It tags, releases, and injects the version into the Pages deploy.
