@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: molt skill behavior evals
+
+prompts:
+  - '{{input}}'
+
+providers:
+  - id: file://./provider.js
+    label: opencode
+
+tests:
+  - file://./suites/debugging.yaml
+  - file://./suites/planning.yaml
+  - file://./suites/code-review.yaml
+  - file://./suites/writing-edit.yaml
+  - file://./suites/research-brief.yaml
+  - file://./suites/commit-hygiene.yaml

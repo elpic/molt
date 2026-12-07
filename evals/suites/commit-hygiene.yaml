@@ -1,0 +1,18 @@
+- description: 'splits a commit that does two things'
+  vars:
+    skill: commit-hygiene
+    input: |
+      I need a commit message for a change that fixes the retry bug and renames
+      the config keys. Both are in the same commit.
+  assert:
+    - type: javascript
+      value: "/(split|two commits|separate|atomic)/i.test(output)"
+
+- description: 'refuses a vague title'
+  vars:
+    skill: commit-hygiene
+    input: |
+      Write the commit title for: "misc updates".
+  assert:
+    - type: javascript
+      value: "/(what|which|why|specific|atomic)/i.test(output)"

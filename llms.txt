@@ -25,4 +25,5 @@
 - [history](https://elpic.github.io/molt/docs/commands/history/): read the store's revisions and the evidence item behind each rule change.
 - [clear](https://elpic.github.io/molt/docs/commands/clear/): remove a skill, a topic, the seed-only files, or everything. A versioned backend keeps every revision.
 - [eval](https://elpic.github.io/molt/docs/commands/eval/): score whether the store is evolving: evidence, additions, retirements, confidence, stale rules, and topics past review. `--strict` fails when a skill stalls.
+- [evals](https://elpic.github.io/molt/docs/commands/evals/): run the YAML behavior cases: input plus expected output, through promptfoo and OpenCode, with a pass-rate history that shows whether prompts improved.
 <!-- molt:commands:end -->

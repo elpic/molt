@@ -126,6 +126,7 @@ The installer links every prompt file in `~/.molt/commands/molt/`:
 | history | `/molt:history [skill] [--limit N] [--diff]` | `/molt/history [skill] [--limit N] [--diff]` | Read the store's revisions and the evidence item behind each rule change. |
 | clear | `/molt:clear <skill\|topic\|seeds\|all>` | `/molt/clear <skill\|topic\|seeds\|all>` | Remove a skill, a topic, the seed-only files, or everything. A versioned backend keeps every revision. |
 | eval | `/molt:eval [--since N] [--strict] [--json]` | `/molt/eval [--since N] [--strict] [--json]` | Score whether the store is evolving: evidence, additions, retirements, confidence, stale rules, and topics past review. `--strict` fails when a skill stalls. |
+| evals | `/molt:evals [skill] [--filter-pattern <regex>]` | `/molt/evals [skill] [--filter-pattern <regex>]` | Run the YAML behavior cases: input plus expected output, through promptfoo and OpenCode, with a pass-rate history that shows whether prompts improved. |
 <!-- molt:commands:end -->
 
 Commands are prompts, not a runtime. They use the tools the agent already has.

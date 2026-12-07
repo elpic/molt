@@ -17,3 +17,6 @@ findability/pr-body.md
 # Python bytecode (the SEO scripts use stdlib only, but py_compile leaves these)
 __pycache__/
 *.pyc
+
+# Raw promptfoo output; the compact summary lives in evals/history.jsonl
+evals/results/

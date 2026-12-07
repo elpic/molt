@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Run the behavior evals in evals/suites through promptfoo and OpenCode.
+#
+#   scripts/run-evals.sh                      # current working tree
+#   MOLT_PROMPT_REF=v0.7.0 scripts/run-evals.sh   # baseline prompt from a tag
+#   MOLT_EVAL_MODEL=openai/gpt-5 scripts/run-evals.sh
+#   scripts/run-evals.sh --filter-pattern debugging
+#
+# Requires Node (npx) and an OpenCode model that is signed in. Results land in
+# evals/results/ and a compact summary is appended to evals/history.jsonl.
+# PROMPTFOO_VERSION pins the framework; override only on purpose.
+
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+VERSION="${PROMPTFOO_VERSION:-0.127.0}"
+LABEL="${MOLT_EVAL_LABEL:-manual}"
+REF="${MOLT_PROMPT_REF:-}"
+CONCURRENCY="${MOLT_EVAL_CONCURRENCY:-2}"
+
+command -v npx >/dev/null 2>&1 || {
+  echo "run-evals: npx is required (install Node.js)" >&2
+  exit 1
+}
+
+mkdir -p "$ROOT/evals/results"
+stamp=$(date -u +%Y%m%dT%H%M%SZ)
+out="$ROOT/evals/results/${stamp}-${LABEL}.json"
+
+echo "behavior evals · label $LABEL · ref ${REF:-working tree}"
+[ -n "${MOLT_EVAL_MODEL:-}" ] && echo "model: $MOLT_EVAL_MODEL"
+
+status=0
+npx --yes "promptfoo@$VERSION" eval \
+  -c "$ROOT/evals/promptfooconfig.yaml" \
+  --no-cache --no-progress-bar \
+  --max-concurrency "$CONCURRENCY" \
+  -o "$out" "$@" || status=$?
+
+if [ -f "$out" ]; then
+  python3 "$ROOT/scripts/eval_history.py" record "$out" --label "$LABEL" ${REF:+--ref "$REF"}
+  python3 "$ROOT/scripts/eval_history.py" report
+else
+  echo "run-evals: promptfoo wrote no results file" >&2
+  exit 1
+fi
+
+exit "$status"

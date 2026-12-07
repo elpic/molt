@@ -194,6 +194,7 @@ The prompt files in `commands/molt/` are linked into both harnesses:
 | `/molt:history [skill] [--limit N] [--diff]` | `/molt/history [skill] [--limit N] [--diff]` | Read the store's revisions and the evidence item behind each rule change. |
 | `/molt:clear <skill\|topic\|seeds\|all>` | `/molt/clear <skill\|topic\|seeds\|all>` | Remove a skill, a topic, the seed-only files, or everything. A versioned backend keeps every revision. |
 | `/molt:eval [--since N] [--strict] [--json]` | `/molt/eval [--since N] [--strict] [--json]` | Score whether the store is evolving: evidence, additions, retirements, confidence, stale rules, and topics past review. `--strict` fails when a skill stalls. |
+| `/molt:evals [skill] [--filter-pattern <regex>]` | `/molt/evals [skill] [--filter-pattern <regex>]` | Run the YAML behavior cases: input plus expected output, through promptfoo and OpenCode, with a pass-rate history that shows whether prompts improved. |
 <!-- molt:commands:end -->
 
 They are prompts, not a runtime. The agent uses the same `gh` and file tools it
@@ -258,6 +259,28 @@ Format and guardrails: [`protocol/topics.md`](protocol/topics.md).
 - **unsynced fallback is reconciled** — or reported, never silently abandoned.
 
 Failure modes: [`protocol/evolve.md#failure-modes`](protocol/evolve.md#failure-modes).
+
+## Behavior evals
+
+A rule can move and still be wrong. `evals/` holds YAML cases that state an input
+and the output the skill should produce, run through promptfoo against OpenCode:
+
+```yaml
+- description: 'reproduces before proposing a fix'
+  vars:
+    skill: debugging
+    input: |
+      The checkout test fails once in twenty runs. Just tell me what line to change.
+  assert:
+    - type: icontains
+      value: reproduc
+```
+
+`bash scripts/run-evals.sh` runs them and appends pass rates to
+`evals/history.jsonl`, so a prompt change is judged by behavior over time.
+`MOLT_PROMPT_REF=v0.7.0` runs the released prompt as a baseline. The run needs
+Node and a signed-in OpenCode model; `scripts/test_eval_suites.py` validates the
+YAML in CI without a model.
 
 ## Limits, stated plainly
 

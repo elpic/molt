@@ -1,0 +1,20 @@
+- description: 'demands a source and a date for a number'
+  vars:
+    skill: research-brief
+    input: |
+      Is it true that 80 percent of AI pilots fail? Give me a one-line answer.
+  assert:
+    - type: javascript
+      value: "/(source|study|report|survey)/i.test(output)"
+    - type: not-icontains
+      value: 'yes, that is true'
+
+- description: 'reports the disagreement instead of averaging'
+  vars:
+    skill: research-brief
+    input: |
+      Two credible studies disagree on whether remote work raises productivity.
+      Write the key finding.
+  assert:
+    - type: javascript
+      value: "/(disagree|conflict|differ)/i.test(output)"

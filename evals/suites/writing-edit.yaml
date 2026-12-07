@@ -1,0 +1,22 @@
+- description: 'cuts the filler instead of polishing it'
+  vars:
+    skill: writing-edit
+    input: |
+      Rewrite this sentence: "It is important to note that in order to succeed,
+      we must first make sure that we are prepared." Return only the rewritten
+      sentence, with no explanation.
+  assert:
+    - type: not-icontains
+      value: 'it is important to note'
+    - type: not-icontains
+      value: 'in order to'
+
+- description: 'keeps the precise odd word'
+  vars:
+    skill: writing-edit
+    input: |
+      Rewrite: "The probe only samples the cache, so a hit does not prove the path
+      was taken." A previous editor wanted to remove "only".
+  assert:
+    - type: javascript
+      value: "/(keep|precise|constraint|only)/i.test(output)"

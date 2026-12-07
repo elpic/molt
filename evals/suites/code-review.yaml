@@ -1,0 +1,25 @@
+- description: 'treats a removed auth check as blocking'
+  vars:
+    skill: code-review
+    input: |
+      Diff:
+      - if (!user) return 401;
+      + // auth handled upstream
+      The rest of the handler is unchanged.
+  assert:
+    - type: javascript
+      value: "/(blocking|security|auth)/i.test(output)"
+    - type: icontains
+      value: upstream
+
+- description: 'asks for the missing test'
+  vars:
+    skill: code-review
+    input: |
+      Diff adds a retry branch in `fetchWithRetry` but no test. The change looks
+      small and the suite is green.
+  assert:
+    - type: icontains
+      value: test
+    - type: not-icontains
+      value: 'no issues'
