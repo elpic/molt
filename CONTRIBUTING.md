@@ -76,7 +76,9 @@ push also earns a release:
 Every push builds and deploys the Pages site. On a release it also tags the merge
 commit and creates the GitHub release with generated notes. The page shows the
 new version on a release, and the latest released version otherwise. The version
-badge in `index.html` is only a fallback; the deployed page is what visitors see.
+badge in `index.html` is a `v0.0.0-dev` placeholder that Delivery replaces at
+deploy time, so a tag checkout never shows a stale version. The deployed page is
+what visitors see.
 
 A manual run (**Actions -> Delivery -> Run workflow**) can force a version or
 redeploy an existing one. Leave the input empty to compute from commits. A tag

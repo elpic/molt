@@ -21,6 +21,10 @@ All notable changes are documented here. The format follows
 
 ### Changed
 
+- The `index.html` version badge is a `v0.0.0-dev` placeholder. Delivery replaces
+  it at deploy time, so checking out a tag no longer shows the old `v0.2.0`
+  source badge next to the release.
+
 - Workflow actions are pinned to commit SHAs with a `# vX` comment, so a moved
   tag cannot change what runs. Dependabot still updates them weekly, and
   Integration fails on a floating tag.
