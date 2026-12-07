@@ -4,7 +4,7 @@
 Rules:
   feat! / BREAKING CHANGE  -> major
   feat                     -> minor
-  fix, perf                -> patch
+  fix, perf, revert        -> patch
   anything else            -> no release
 
 Usage:
@@ -24,6 +24,9 @@ from dataclasses import dataclass
 BREAKING_SUBJECT = re.compile(r"^[a-zA-Z]+(?:\([^)]+\))?!:")
 FEAT_SUBJECT = re.compile(r"^feat(?:\([^)]+\))?:")
 FIX_SUBJECT = re.compile(r"^(?:fix|perf)(?:\([^)]+\))?:")
+# Conventional `revert:` and GitHub's `Revert "feat: ..."` title both undo a
+# change that already shipped, so they need a patch release of their own.
+REVERT_SUBJECT = re.compile(r'^(?:revert(?:\([^)]+\))?:|Revert ")')
 BREAKING_BODY = re.compile(r"^BREAKING[ -]CHANGE:", re.MULTILINE)
 
 
@@ -41,7 +44,9 @@ def bump_for(commits: list[Commit]) -> str:
             return "major"
         if FEAT_SUBJECT.match(commit.subject):
             bump = "minor"
-        elif FIX_SUBJECT.match(commit.subject) and bump == "none":
+        elif (
+            FIX_SUBJECT.match(commit.subject) or REVERT_SUBJECT.match(commit.subject)
+        ) and bump == "none":
             bump = "patch"
     return bump
 

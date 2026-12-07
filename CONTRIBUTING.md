@@ -68,7 +68,7 @@ The findability act job opens model-written pages. Treat them as drafts:
 commits since the last tag and applies Conventional Commits to decide whether the
 push also earns a release:
 
-- `fix:` or `perf:` bumps the patch;
+- `fix:`, `perf:`, or a revert bumps the patch;
 - `feat:` bumps the minor;
 - `feat!:` or a `BREAKING CHANGE:` footer bumps the major;
 - anything else (`chore`, `docs`, `test`, `ci`, `style`) does not release.
