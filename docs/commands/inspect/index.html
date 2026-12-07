@@ -79,11 +79,11 @@
 /molt/inspect --open</code></pre>
 <p>Scope it to one skill or one topic name. With no argument it reports everything.</p>
 
-<h2>Open the gist</h2>
-<p><code>--open</code> resolves the <code>STORE:</code> id and runs <code>gh gist view &lt;id&gt; --web</code>, which opens the gist in your default browser. The report still prints, so you can read the summary and edit the raw Markdown in one step.</p>
+<h2>Open the store</h2>
+<p><code>--open</code> asks the store client, <code>store.sh open</code>, to open the backend: a gist in the browser, a directory in the file manager, or whatever the custom backend supports. The report still prints, so you can inspect the summary and edit the raw files in one step.</p>
 
 <h2>How it finds the store</h2>
-<p>It reads the <code>STORE:</code> line from the molt block in harness memory. If no store is configured it stops and tells you to run the installer with <code>--store</code> instead of guessing. If the gist is unreachable it reads the fallback blocks and says so.</p>
+<p>It reads the <code>STORE:</code> line from the molt block in harness memory and calls <code>store.sh</code>, which resolves a gist, a directory, or a custom program. If no store is configured it stops and tells you to run the installer with <code>--store</code> instead of guessing. If the backend is unreachable it reads the fallback blocks and says so.</p>
 
 <h2>What it does not do</h2>
 <p>Inspect never seeds, repairs, or updates a rule. Use <code>/molt/add</code> to write one rule, <code>/molt/review</code> to change a skill after an evaluation, and <code>/molt/sync</code> to flush the fallback queue.</p>

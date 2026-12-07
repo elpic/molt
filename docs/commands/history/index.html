@@ -98,10 +98,10 @@ a3a3b1f  2026-12-06 14:05  debugging: seed from SKILL.md
     +        note: 'seed: unverified baseline'</code></pre>
 
 <h2>Empty messages</h2>
-<p><code>gh gist edit</code> creates a revision with an empty commit message. When that happens the command says so and falls back to the diff and the evidence items rather than inventing an intent. Writes made from a clone can use a real message; see <a href="https://github.com/elpic/molt/blob/main/protocol/artifact.md"><code>protocol/artifact.md</code></a>.</p>
+<p><code>store.sh write</code> creates a revision with an empty commit message when the backend is a gist. When that happens the command says so and falls back to the diff and the evidence items rather than inventing an intent. Writes made from a clone can use a real message; see <a href="https://github.com/elpic/molt/blob/main/protocol/artifact.md"><code>protocol/artifact.md</code></a>.</p>
 
 <h2>Where the history lives</h2>
-<p>The command clones the store once into <code>~/.cache/molt/&lt;id&gt;</code> and pulls it on later runs. Delete that directory to force a fresh clone. Nothing is written to the gist.</p></article>
+<p>For a gist the client clones it once into <code>~/.cache/molt/gist-&lt;id&gt;</code> and pulls it on later runs. A directory backend uses its own git repository. A custom backend reports its own history, or exits <code>2</code> when it has none. Nothing is written to the store.</p></article>
   <aside class="callout"><strong>Run it.</strong> OpenCode: <code>/molt/history [skill] [--limit N] [--diff]</code>. Claude Code: <code>/molt:history [skill] [--limit N] [--diff]</code>. Install with <code>curl -fsSL https://elpic.github.io/molt/install.sh | bash</code>.</aside>
   <p class="more"><a href="/molt/docs/commands/">All commands</a> · <a href="/molt/docs/">Guides</a> · <a href="/molt/">Home</a></p>
 </main>

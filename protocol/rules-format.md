@@ -225,9 +225,15 @@ Retiring a rule:
 
 ## Where the document lives
 
-The canonical copy is `rules-<skill>.yml` in the shared secret gist. When the gist is
-unreachable, the skill writes the same shape to a `molt:<skill>` block in harness
-memory and marks it `unsynced`; the next reachable run merges it back.
+The canonical copy is `rules-<skill>.yml` in the store. The store is a shared
+secret gist by default, and a directory or a custom program when configured; the
+file and the schema are identical either way. Read and write it through
+`scripts/store.sh`, never `gh` or the filesystem directly.
+
+When the store is unreachable, the skill writes the same shape to a
+`molt:<skill>` block in harness memory and marks it `unsynced`; the next
+reachable run merges it back.
 
 There is no `RULES.md` in the skill folder. See [`artifact.md`](artifact.md) for
-the gist contract and [`memory.md`](memory.md) for the fallback.
+the store contract, [`backend.md`](backend.md) for the transport, and
+[`memory.md`](memory.md) for the fallback.

@@ -116,8 +116,8 @@ Run this inside every skill, before and after the work.
 
 ### Before acting
 
-1. List the gist files (`gh gist view <id> --files`) and read `topics.yml` when it
-   exists; identify the topics the task actually touches. A commit message does
+1. List the store files (`bash <pack>/scripts/store.sh list`) and read
+   `topics.yml` when it exists; identify the topics the task actually touches. A commit message does
    not need hexagonal architecture; a feature in a domain does.
 2. Load the matching `topic-*.md` files.
 3. If a central topic is missing or thin, **research before acting**:

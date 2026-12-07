@@ -16,8 +16,8 @@ MEMORY SLOT: <file this harness loads — e.g. ~/.codex/AGENTS.md or ./AGENTS.md
 
 Before starting a task that matches a skill below:
 
-1. Load `rules-<skill>.yml` from the gist:
-   `gh gist view <gist-id> --filename rules-<skill>.yml --raw`. Say so in one line
+1. Load `rules-<skill>.yml` through the store client:
+   `bash <pack>/scripts/store.sh read rules-<skill>.yml`. Say so in one line
    before acting: `molt: <skill> — <active> active, <probation> probation`.
 2. Read `topics.yml` when it exists and load the `topic-*.md` files the task
    touches. If a central topic is missing or thin, research 1–3 primary sources

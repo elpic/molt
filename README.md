@@ -20,10 +20,13 @@ Live: [elpic.github.io/molt](https://elpic.github.io/molt/) · Guides:
 ```
 
 ```bash
-gh gist view <id> --filename rules-debugging.yml --raw
+bash ~/.molt/scripts/store.sh read rules-debugging.yml
 mkdir -p /tmp/molt
-gh gist edit <id> --filename rules-debugging.yml /tmp/molt/rules-debugging.yml
+bash ~/.molt/scripts/store.sh write rules-debugging.yml /tmp/molt/rules-debugging.yml
 ```
+
+The client resolves the backend from `STORE:`. Skills and commands never call
+`gh` or the filesystem directly.
 
 ## Why a gist
 
@@ -37,8 +40,8 @@ gh gist edit <id> --filename rules-debugging.yml /tmp/molt/rules-debugging.yml
 | Survives `git pull` | **yes** | yes | no | — |
 
 A gist is a single object with revisions. It is also a git repo if you ever want
-to clone it, but the skill does not need to: `gh gist view` and `gh gist edit`
-are enough.
+to clone it, but the skill does not need to: the store client reads and writes a
+gist, a directory, or a custom backend with the same commands.
 
 ## Privacy, stated plainly
 
@@ -182,14 +185,14 @@ The prompt files in `commands/molt/` are linked into both harnesses:
 <!-- molt:commands:start -->
 | Claude Code | OpenCode | Purpose |
 |---|---|---|
-| `/molt:inspect [scope] [--open]` | `/molt/inspect [scope] [--open]` | List skills, rule counts, topics, confidence, and flags. Add `--open` to open the gist in the browser. |
+| `/molt:inspect [scope] [--open]` | `/molt/inspect [scope] [--open]` | List skills, rule counts, topics, confidence, and flags. Add `--open` to open the store in the browser. |
 | `/molt:add <skill> <rule>` | `/molt/add <skill> <rule>` | Write one rule with dated evidence, then read it back and prove it persisted. |
 | `/molt:review <skill>` | `/molt/review <skill>` | Score one skill and propose confirm, refine, or retire changes before writing. |
 | `/molt:sync` | `/molt/sync` | Merge unsynced fallback blocks at session start or on demand. |
-| `/molt:doctor` | `/molt/doctor` | Check the pack, links, store pointer, and gist reachability. |
+| `/molt:doctor` | `/molt/doctor` | Check the pack, links, store pointer, and backend reachability. |
 | `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill without touching the shared pack. |
 | `/molt:history [skill] [--limit N] [--diff]` | `/molt/history [skill] [--limit N] [--diff]` | Read the store's revisions and the evidence item behind each rule change. |
-| `/molt:clear <skill\|topic\|seeds\|all>` | `/molt/clear <skill\|topic\|seeds\|all>` | Remove a skill, a topic, the seed-only files, or everything. The gist keeps every revision. |
+| `/molt:clear <skill\|topic\|seeds\|all>` | `/molt/clear <skill\|topic\|seeds\|all>` | Remove a skill, a topic, the seed-only files, or everything. A versioned backend keeps every revision. |
 <!-- molt:commands:end -->
 
 They are prompts, not a runtime. The agent uses the same `gh` and file tools it

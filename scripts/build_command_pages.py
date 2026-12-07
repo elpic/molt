@@ -39,11 +39,11 @@ PAGES = {
 /molt/inspect --open</code></pre>
 <p>Scope it to one skill or one topic name. With no argument it reports everything.</p>
 
-<h2>Open the gist</h2>
-<p><code>--open</code> resolves the <code>STORE:</code> id and runs <code>gh gist view &lt;id&gt; --web</code>, which opens the gist in your default browser. The report still prints, so you can read the summary and edit the raw Markdown in one step.</p>
+<h2>Open the store</h2>
+<p><code>--open</code> asks the store client, <code>store.sh open</code>, to open the backend: a gist in the browser, a directory in the file manager, or whatever the custom backend supports. The report still prints, so you can inspect the summary and edit the raw files in one step.</p>
 
 <h2>How it finds the store</h2>
-<p>It reads the <code>STORE:</code> line from the molt block in harness memory. If no store is configured it stops and tells you to run the installer with <code>--store</code> instead of guessing. If the gist is unreachable it reads the fallback blocks and says so.</p>
+<p>It reads the <code>STORE:</code> line from the molt block in harness memory and calls <code>store.sh</code>, which resolves a gist, a directory, or a custom program. If no store is configured it stops and tells you to run the installer with <code>--store</code> instead of guessing. If the backend is unreachable it reads the fallback blocks and says so.</p>
 
 <h2>What it does not do</h2>
 <p>Inspect never seeds, repairs, or updates a rule. Use <code>/molt/add</code> to write one rule, <code>/molt/review</code> to change a skill after an evaluation, and <code>/molt/sync</code> to flush the fallback queue.</p>
@@ -80,7 +80,7 @@ flags: debugging D11 has no evidence; 1 unsynced block in ~/.claude/CLAUDE.md</c
 <li>If the file is missing, seeds it from <code>skills/&lt;skill&gt;/SKILL.md</code> as `probation`.</li>
 <li>Merges by rule id. Existing evidence items are kept.</li>
 <li>Adds the new rule as `probation` with a dated evidence item and a specific reason.</li>
-<li>Writes with <code>gh gist edit</code>, reads the file back, and confirms the rule is present.</li>
+<li>Writes with <code>store.sh write</code>, reads the file back with <code>store.sh read</code>, and confirms the rule is present.</li>
 </ol>
 
 <h2>Topic variant</h2>
@@ -199,8 +199,8 @@ flags: debugging D11 has no evidence; 1 unsynced block in ~/.claude/CLAUDE.md</c
 <li><strong>Skills.</strong> Every <code>skills/*/SKILL.md</code>, <code>EVAL.md</code>, and <code>LEARNING.md</code> exists, including local skills.</li>
 <li><strong>Links.</strong> Claude Code and OpenCode skills directories contain symlinks into the pack.</li>
 <li><strong>Commands.</strong> The <code>molt/</code> command files are linked into both harnesses.</li>
-<li><strong>Store.</strong> The <code>STORE:</code> ids in both memory files match.</li>
-<li><strong>Gist.</strong> <code>gh gist view &lt;id&gt; --files</code> works and the skill and topic files are listed.</li>
+<li><strong>Store.</strong> The <code>STORE:</code> lines in both memory files match and name a known backend.</li>
+<li><strong>Backend.</strong> <code>store.sh backend</code> resolves and <code>store.sh list</code> returns the skill and topic files.</li>
 <li><strong>File set.</strong> It holds <code>molt.md</code>, <code>rules-&lt;skill&gt;.yml</code>, <code>topic-*.md</code>, and <code>topics.yml</code> when topics exist. Nothing else: no <code>README.md</code>, no <code>topics.yml</code> without topics, no stray exports.</li>
 <li><strong>Fallback.</strong> Any <code>unsynced: true</code> blocks are reported.</li>
 </ul>
@@ -300,10 +300,10 @@ a3a3b1f  2026-12-06 14:05  debugging: seed from SKILL.md
     +        note: 'seed: unverified baseline'</code></pre>
 
 <h2>Empty messages</h2>
-<p><code>gh gist edit</code> creates a revision with an empty commit message. When that happens the command says so and falls back to the diff and the evidence items rather than inventing an intent. Writes made from a clone can use a real message; see <a href="https://github.com/elpic/molt/blob/main/protocol/artifact.md"><code>protocol/artifact.md</code></a>.</p>
+<p><code>store.sh write</code> creates a revision with an empty commit message when the backend is a gist. When that happens the command says so and falls back to the diff and the evidence items rather than inventing an intent. Writes made from a clone can use a real message; see <a href="https://github.com/elpic/molt/blob/main/protocol/artifact.md"><code>protocol/artifact.md</code></a>.</p>
 
 <h2>Where the history lives</h2>
-<p>The command clones the store once into <code>~/.cache/molt/&lt;id&gt;</code> and pulls it on later runs. Delete that directory to force a fresh clone. Nothing is written to the gist.</p>
+<p>For a gist the client clones it once into <code>~/.cache/molt/gist-&lt;id&gt;</code> and pulls it on later runs. A directory backend uses its own git repository. A custom backend reports its own history, or exits <code>2</code> when it has none. Nothing is written to the store.</p>
 """,
     },
     "clear": {
@@ -355,15 +355,15 @@ MARK_START = "<!-- molt:commands:start -->"
 MARK_END = "<!-- molt:commands:end -->"
 
 SUMMARIES = {'inspect': 'List skills, rule counts, topics, confidence, and flags. Add <code>--open</code> to '
-            'open the gist in the browser.',
+            'open the store in the browser.',
  'add': 'Write one rule with dated evidence, then read it back and prove it persisted.',
  'review': 'Score one skill and propose confirm, refine, or retire changes before writing.',
  'sync': 'Merge unsynced fallback blocks at session start or on demand.',
- 'doctor': 'Check the pack, links, store pointer, and gist reachability.',
+ 'doctor': 'Check the pack, links, store pointer, and backend reachability.',
  'new': 'Scaffold a local skill without touching the shared pack.',
  'history': "Read the store's revisions and the evidence item behind each rule change.",
- 'clear': 'Remove a skill, a topic, the seed-only files, or everything. The gist keeps every '
-          'revision.'}
+ 'clear': 'Remove a skill, a topic, the seed-only files, or everything. A versioned '
+          'backend keeps every revision.'}
 
 ICONS = {'inspect': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
             'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '

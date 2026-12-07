@@ -16,12 +16,12 @@
 ## Commands
 
 <!-- molt:commands:start -->
-- [inspect](https://elpic.github.io/molt/docs/commands/inspect/): list skills, rule counts, topics, confidence, and flags. Add `--open` to open the gist in the browser.
+- [inspect](https://elpic.github.io/molt/docs/commands/inspect/): list skills, rule counts, topics, confidence, and flags. Add `--open` to open the store in the browser.
 - [add](https://elpic.github.io/molt/docs/commands/add/): write one rule with dated evidence, then read it back and prove it persisted.
 - [review](https://elpic.github.io/molt/docs/commands/review/): score one skill and propose confirm, refine, or retire changes before writing.
 - [sync](https://elpic.github.io/molt/docs/commands/sync/): merge unsynced fallback blocks at session start or on demand.
-- [doctor](https://elpic.github.io/molt/docs/commands/doctor/): check the pack, links, store pointer, and gist reachability.
+- [doctor](https://elpic.github.io/molt/docs/commands/doctor/): check the pack, links, store pointer, and backend reachability.
 - [new](https://elpic.github.io/molt/docs/commands/new/): scaffold a local skill without touching the shared pack.
 - [history](https://elpic.github.io/molt/docs/commands/history/): read the store's revisions and the evidence item behind each rule change.
-- [clear](https://elpic.github.io/molt/docs/commands/clear/): remove a skill, a topic, the seed-only files, or everything. The gist keeps every revision.
+- [clear](https://elpic.github.io/molt/docs/commands/clear/): remove a skill, a topic, the seed-only files, or everything. A versioned backend keeps every revision.
 <!-- molt:commands:end -->

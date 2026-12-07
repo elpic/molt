@@ -10,14 +10,18 @@ fallback.
 
 Read the `STORE:` line from harness memory/router. Before loading the skill's
 file, check for a `molt:<skill>` block marked `unsynced: true`. If one exists and
-the gist is reachable, reconcile it first: fetch, merge by rule id, write, read
+the store is reachable, reconcile it first: fetch, merge by rule id, write, read
 back, clear the flag. Do not wait for a manual sync.
 
-Load the skill's file from the gist:
+Load the skill's file through the store client:
 
 ```bash
-gh gist view <id> --filename rules-<skill>.yml --raw
+bash <pack>/scripts/store.sh read rules-<skill>.yml
 ```
+
+`<pack>` is the pack path from the router block. The client resolves the
+backend, so this is the same command for a gist, a directory, or a custom
+program.
 
 Say so in one line before acting — `molt: debugging — 0 active, 6 probation` —
 with the counts from the file you just read. The user should never have to guess
@@ -27,7 +31,7 @@ Then read the topic index, when it exists, and load the `topic-*.md` files the
 task touches:
 
 ```bash
-gh gist view <id> --filename topics.yml --raw
+bash <pack>/scripts/store.sh read topics.yml
 ```
 
 Follow **Active**. Treat **Probation** as experiments. Ignore **Retired** — it is
@@ -85,8 +89,8 @@ Write the file back:
 ```bash
 mkdir -p /tmp/molt
 # write the document to /tmp/molt/rules-<skill>.yml first
-gh gist edit <id> --filename rules-<skill>.yml /tmp/molt/rules-<skill>.yml
-gh gist view <id> --filename rules-<skill>.yml --raw   # read back
+bash <pack>/scripts/store.sh write rules-<skill>.yml /tmp/molt/rules-<skill>.yml
+bash <pack>/scripts/store.sh read rules-<skill>.yml   # read back
 ```
 
 Then, separately, **topic learning**:
@@ -96,9 +100,9 @@ Then, separately, **topic learning**:
 - update `topics.yml` if confidence or `review_after` changed;
 - if nothing new was learned, say "no topic update" and leave it alone.
 
-If the gist is unreachable, write the compact block to harness memory with
+If the store is unreachable, write the compact block to harness memory with
 `unsynced: true`. Say so; the next reachable run reconciles it. Topic updates are
-deferred until the gist is back.
+deferred until the store is back.
 
 ## 5. Stay within budget
 
