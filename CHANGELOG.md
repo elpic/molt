@@ -6,6 +6,12 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Manual setup includes `molt.md` in `gh gist create`, so the gist header reads
+  `molt` on the first write instead of a skill name. The landing page tree and
+  the protocol setup text match.
+
 ### Fixed
 
 - Delivery deploys the site on every push to `main`. Releases stay tied to
