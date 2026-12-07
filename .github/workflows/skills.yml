@@ -38,6 +38,17 @@ jobs:
         shell: bash
         run: /bin/bash scripts/test-install.sh
 
+      - name: Check site templates stay unpublished
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in docs/command-template.html docs/commands-index-template.html; do
+            if ! grep -qx -- "  - $file" _config.yml; then
+              echo "::error file=_config.yml::$file is a build input but Jekyll would publish it"
+              exit 1
+            fi
+          done
+
       - name: Validate skill folders
         shell: bash
         run: |

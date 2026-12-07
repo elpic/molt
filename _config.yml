@@ -16,6 +16,7 @@ exclude:
   - LICENSE
   - install.md
   - docs/command-template.html
+  - docs/commands-index-template.html
   - CODE_OF_CONDUCT.md
   - SECURITY.md
   - CHANGELOG.md
