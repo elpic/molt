@@ -4,6 +4,12 @@ The canonical store is **one secret GitHub gist**, with one YAML file per
 skill. A gist is a single remote, versioned object: no repository layout, no
 state branch, no file next to the skill.
 
+The transport is a **backend**. A gist is the default; `scripts/store.sh` also
+speaks to a directory and to any program that implements
+[`backend.md`](backend.md). The file set and the rule format below do not change
+with the backend. Skills, commands, and scripts call the store client, never `gh`
+or the filesystem directly.
+
 ```text
 gist <id>/
 ├── molt.md                       # store README

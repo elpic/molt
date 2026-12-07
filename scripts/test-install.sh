@@ -92,6 +92,12 @@ if [ "${FAKE_GH_MODE:-fail}" = "auth-ok" ]; then
                 if [ -n "${FAKE_GIST_DIR:-}" ]; then cp "$2" "$FAKE_GIST_DIR/$(basename "$2")"; fi
                 shift 2
                 ;;
+              --filename)
+                if [ "${FAKE_GH_SEED_FAIL:-0}" = 1 ]; then exit 1; fi
+                printf 'wrote %s\n' "$2" >> "$log"
+                if [ -n "${FAKE_GIST_DIR:-}" ]; then cp "$3" "$FAKE_GIST_DIR/$2"; fi
+                shift 3
+                ;;
               *) shift ;;
             esac
           done
@@ -192,6 +198,31 @@ test_new_store_holds_only_skill_files() {
   FAKE_GH_MODE=fail
   FAKE_GH_LOG=""
   ok "a new store is created with molt.md and YAML rule files, no README.md or topic index"
+}
+
+test_file_store() {
+  local home="$WORK/filestore" out="$WORK/filestore.log" store="$WORK/filestore-data"
+  make_pack "$home/pack"
+  make_fake_gh "$home/bin"
+
+  if ! run_install "$home/pack" "$home" "$out" --store "file:$store"; then
+    cat "$out" >&2
+    fail "installer exited non-zero with a file store"
+  fi
+
+  [ -f "$store/molt.md" ] || fail "file store has no molt.md"
+  ls "$store"/rules-*.yml >/dev/null 2>&1 || fail "file store has no rule files"
+  grep -q "^STORE: file $store" "$home/claude/CLAUDE.md" || fail "file store pointer is missing"
+
+  local before
+  before=$(ls "$store" | sort)
+  if ! run_install "$home/pack" "$home" "$out" --store "file:$store"; then
+    cat "$out" >&2
+    fail "second install with a file store failed"
+  fi
+  [ "$(ls "$store" | sort)" = "$before" ] || fail "a second install changed the file store"
+
+  ok "a file store is created, seeded, pointed at, and reused"
 }
 
 test_prune_removes_extras() {
@@ -378,6 +409,7 @@ YAML
 
 test_default_install
 test_new_store_holds_only_skill_files
+test_file_store
 test_prune_removes_extras
 test_legacy_rule_migration
 test_flags_survive_reexec

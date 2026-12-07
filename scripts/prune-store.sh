@@ -12,7 +12,7 @@
 # renamed topic — is removed. The gist keeps a revision per write, so nothing
 # is lost; `git revert` on a gist clone restores it.
 #
-#   scripts/prune-store.sh [--store <gist-id>] [--dry-run]
+#   scripts/prune-store.sh [--store <spec>] [--dry-run]
 #
 # Never removes the last file: a gist always keeps at least one.
 
@@ -21,19 +21,21 @@ shopt -s nullglob
 
 PACK="${MOLT_DIR:-$HOME/.molt}"
 LOCAL="${MOLT_LOCAL_DIR:-$HOME/.molt-local}"
-CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-OPENCODE_DIR="${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}"
 
-STORE_ID="${MOLT_STORE:-}"
+STORE_SPEC="${MOLT_STORE:-}"
 DRY_RUN=0
 
 say() { printf '%s\n' "$*"; }
+
+store() {
+  MOLT_STORE="$STORE_SPEC" bash "$PACK/scripts/store.sh" "$@"
+}
 
 usage() {
   cat <<'EOF'
 Remove files the molt store does not need.
 
-  scripts/prune-store.sh [--store <gist-id>] [--dry-run]
+  scripts/prune-store.sh [--store <spec>] [--dry-run]
 
 Keeps molt.md, rules-<skill>.yml, topic-*.md, and topics.yml when topics exist.
 Removes the rest.
@@ -42,27 +44,12 @@ EOF
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --store) STORE_ID="${2:?--store needs a gist id}"; shift 2 ;;
+    --store) STORE_SPEC="${2:?--store needs a backend specification}"; shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "prune-store: unknown option: $1" >&2; usage >&2; exit 1 ;;
   esac
 done
-
-STORE_ID="${STORE_ID##*/}"
-
-discover_store() {
-  [ -n "$STORE_ID" ] && return 0
-  local file id
-  for file in "$CLAUDE_DIR/CLAUDE.md" "$OPENCODE_DIR/AGENTS.md"; do
-    [ -f "$file" ] || continue
-    id=$(sed -n 's/^STORE: gist \([A-Za-z0-9]*\).*/\1/p' "$file" | head -n 1)
-    if [ -n "$id" ]; then
-      STORE_ID="$id"
-      return 0
-    fi
-  done
-}
 
 # 0 when $1 is part of the expected set.
 is_expected() {
@@ -84,23 +71,14 @@ contains() {
 }
 
 main() {
-  discover_store
-  if [ -z "$STORE_ID" ]; then
+  if ! store backend >/dev/null 2>&1; then
     say "prune-store: no store configured; nothing to prune"
-    return 0
-  fi
-  if ! command -v gh >/dev/null 2>&1; then
-    say "prune-store: gh not found; skipping"
-    return 0
-  fi
-  if ! gh auth status >/dev/null 2>&1; then
-    say "prune-store: gh is not authenticated; skipping"
     return 0
   fi
 
   local existing
-  if ! existing=$(gh gist view "$STORE_ID" --files 2>/dev/null); then
-    say "prune-store: could not read gist $STORE_ID; nothing pruned"
+  if ! existing=$(store list 2>/dev/null); then
+    say "prune-store: could not read the store; nothing pruned"
     return 0
   fi
   if [ -z "$existing" ]; then
@@ -175,7 +153,7 @@ main() {
     if [ "$DRY_RUN" = 1 ]; then
       say "  would: remove $file"
     else
-      gh gist edit "$STORE_ID" --remove "$file" >/dev/null
+      store delete "$file" >/dev/null
       say "  removed $file"
     fi
   done

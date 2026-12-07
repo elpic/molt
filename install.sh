@@ -5,7 +5,7 @@
 #   curl -fsSL https://raw.githubusercontent.com/elpic/molt/main/install.sh | bash
 #
 # Flags:
-#   --store <gist-id>   use an existing gist instead of creating one
+#   --store <spec>      gist:<id>, file:<path>, cmd:<program>, or a bare gist id
 #   --no-store          install skills only, do not create a gist
 #   --no-seed           create the skill files without seed rules
 #   --no-prune          keep extra files in the gist instead of removing them
@@ -34,7 +34,7 @@ SEED_STORE=1
 PRUNE_STORE=1
 WRITE_CONFIG=1
 DRY_RUN=0
-STORE_ID="${MOLT_STORE:-}"
+STORE_SPEC="${MOLT_STORE:-}"
 
 usage() {
   cat <<'EOF'
@@ -44,7 +44,7 @@ shared gist, and record the STORE pointer in harness memory. Idempotent.
   curl -fsSL https://raw.githubusercontent.com/elpic/molt/main/install.sh | bash
 
 Flags:
-  --store <gist-id>   use an existing gist instead of creating one
+  --store <spec>      gist:<id>, file:<path>, cmd:<program>, or a bare gist id
   --no-store          install skills only, do not create a gist
   --no-seed           create the skill files without seed rules
   --no-prune          keep extra files in the gist instead of removing them
@@ -64,7 +64,7 @@ BOOTSTRAP_ARGS=("$@")
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --store) STORE_ID="${2:?--store needs a gist id}"; shift 2 ;;
+    --store) STORE_SPEC="${2:?--store needs a backend specification}"; shift 2 ;;
     --no-store) CREATE_STORE=0; shift ;;
     --no-seed) SEED_STORE=0; shift ;;
     --no-prune) PRUNE_STORE=0; shift ;;
@@ -79,8 +79,34 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-# Accept a full gist URL as well as a bare id.
-STORE_ID="${STORE_ID##*/}"
+# Accept gist:<id>, file:<path>, cmd:<program>, a full gist URL, or a bare
+# gist id, and store the canonical "kind value" form.
+normalize_store() {
+  local spec="$1" value
+  case "$spec" in
+    gist\ *|file\ *|cmd\ *) ;;
+    gist:*|file:*|cmd:*) spec="${spec%%:*}"' '"${spec#*:}" ;;
+    https://gist.github.com/*) spec="gist ${spec##*/}" ;;
+    "") ;;
+    *) spec="gist $spec" ;;
+  esac
+  if [ "${spec%% *}" = "gist" ]; then
+    value="${spec#gist }"
+    spec="gist ${value##*/}"
+  fi
+  printf '%s' "$spec"
+}
+
+STORE_SPEC=$(normalize_store "$STORE_SPEC")
+
+store_kind() {
+  printf '%s' "${STORE_SPEC%% *}"
+}
+
+store_value() {
+  [ "$STORE_SPEC" = "$(store_kind)" ] && return 0
+  printf '%s' "${STORE_SPEC#* }"
+}
 
 say() { printf '%s\n' "$*"; }
 run() {
@@ -158,13 +184,13 @@ link_commands() {
 }
 
 discover_store() {
-  [ -n "$STORE_ID" ] && return 0
-  local file id
+  [ -n "$STORE_SPEC" ] && return 0
+  local file line
   for file in "$CLAUDE_DIR/CLAUDE.md" "$OPENCODE_DIR/AGENTS.md"; do
     [ -f "$file" ] || continue
-    id=$(sed -n 's/^STORE: gist \([A-Za-z0-9]*\).*/\1/p' "$file" | head -n 1)
-    if [ -n "$id" ]; then
-      STORE_ID="$id"
+    line=$(sed -n 's/^STORE:[[:space:]]*\(.*\)$/\1/p' "$file" | head -n 1)
+    if [ -n "$line" ]; then
+      STORE_SPEC=$(normalize_store "$line")
       say "==> reusing store from $file"
       return 0
     fi
@@ -172,7 +198,24 @@ discover_store() {
 }
 
 create_store() {
-  [ -n "$STORE_ID" ] && return 0
+  if [ -n "$STORE_SPEC" ]; then
+    case "$(store_kind)" in
+      file)
+        local path
+        path=$(store_value)
+        if [ "$DRY_RUN" = 1 ]; then
+          say "==> would create the file store at $path"
+        else
+          run mkdir -p "$path"
+          say "==> using the file store at $path"
+        fi
+        ;;
+      cmd)
+        say "==> using the command store: $(store_value)"
+        ;;
+    esac
+    return 0
+  fi
   [ "$CREATE_STORE" = 1 ] || return 0
 
   if ! command -v gh >/dev/null 2>&1; then
@@ -210,7 +253,7 @@ create_store() {
     return 0
   fi
   if [ "$DRY_RUN" = 1 ]; then
-    STORE_ID="<new-gist-id>"
+    STORE_SPEC="gist <new-gist-id>"
     say "  would: create gist with ${#files[@]} skill file(s), no README or topic index"
     rm -rf "$work"
     trap - EXIT
@@ -219,7 +262,7 @@ create_store() {
 
   local url
   url=$(gh gist create --desc "molt" "${files[@]}")
-  STORE_ID="${url##*/}"
+  STORE_SPEC=$(normalize_store "$url")
   say "    $url"
   rm -rf "$work"
   trap - EXIT
@@ -230,10 +273,10 @@ create_store() {
 # the learned rules and the pruner deletes the old one.
 migrate_store() {
   [ "$SEED_STORE" = 1 ] || [ "$PRUNE_STORE" = 1 ] || return 0
-  [ -n "$STORE_ID" ] || return 0
+  [ -n "$STORE_SPEC" ] || return 0
   [ -f "$MOLT_DIR/scripts/migrate-store.sh" ] || return 0
 
-  local args=(--store "$STORE_ID")
+  local args=(--store "$STORE_SPEC")
   if [ "$DRY_RUN" = 1 ]; then
     args+=(--dry-run)
   fi
@@ -253,11 +296,11 @@ migrate_store() {
 
 seed_store() {
   [ "$SEED_STORE" = 1 ] || return 0
-  [ -n "$STORE_ID" ] || return 0
+  [ -n "$STORE_SPEC" ] || return 0
   [ -f "$MOLT_DIR/scripts/seed-store.sh" ] || return 0
 
   say "==> seeding the store from SKILL.md seed rules"
-  local args=(--store "$STORE_ID")
+  local args=(--store "$STORE_SPEC")
   if [ "$DRY_RUN" = 1 ]; then
     args+=(--dry-run)
   fi
@@ -272,11 +315,11 @@ seed_store() {
 # set stays closed.
 prune_store() {
   [ "$PRUNE_STORE" = 1 ] || return 0
-  [ -n "$STORE_ID" ] || return 0
+  [ -n "$STORE_SPEC" ] || return 0
   [ -f "$MOLT_DIR/scripts/prune-store.sh" ] || return 0
 
   say "==> pruning files the store does not need"
-  local args=(--store "$STORE_ID")
+  local args=(--store "$STORE_SPEC")
   if [ "$DRY_RUN" = 1 ]; then
     args+=(--dry-run)
   fi
@@ -298,7 +341,7 @@ write_config() {
 <!-- molt:config:start -->
 ## molt
 
-STORE: gist $STORE_ID
+STORE: $STORE_SPEC
 MEMORY SLOT: $file
 
 Portable skills live in $MOLT_DIR/skills. Before a matching task, load
@@ -353,7 +396,7 @@ main() {
   fi
 
   if [ "$WRITE_CONFIG" = 1 ]; then
-    if [ -z "$STORE_ID" ]; then
+    if [ -z "$STORE_SPEC" ]; then
       say "==> no store configured; skills installed but learning is off"
       say "    create a gist and re-run with --store <gist-id>"
     else
@@ -388,8 +431,8 @@ main() {
   if [ -d "$MOLT_DIR" ]; then
     say "Pack:  $MOLT_DIR"
   fi
-  if [ -n "$STORE_ID" ]; then
-    say "Store: gist $STORE_ID"
+  if [ -n "$STORE_SPEC" ]; then
+    say "Store: $STORE_SPEC"
   fi
   if [ "$INSTALL_COMMANDS" = 1 ]; then
     say "Try:   /molt:inspect in Claude Code, /molt/inspect in OpenCode"

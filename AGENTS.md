@@ -12,11 +12,13 @@ Read-only distribution for portable skills. A skill is a folder under
 - `EVAL.md` — how to judge a run.
 - `LEARNING.md` — the first-class learning loop. The same loop in every skill.
 
-Learned rules and topic knowledge are **not here**. They live in the shared
-secret gist configured by the router: `rules-<skill>.yml` for rules, `topic-<slug>.md`
-for domain knowledge, indexed by `topics.yml`. Harness memory is the offline
-fallback. There is no runtime, no CLI, no state repo, and no dependency to
-install. Do not add one, and do not add a `RULES.md` or a topic file here.
+Learned rules and topic knowledge are **not here**. They live in the store
+configured by the router: `rules-<skill>.yml` for rules, `topic-<slug>.md` for
+domain knowledge, indexed by `topics.yml`. Harness memory is the offline
+fallback. The store is a gist by default, a directory or a `cmd` program by
+configuration. There is no daemon, no state repo, and no dependency to install.
+The one executable is `scripts/store.sh`, plain shell; do not add another
+transport, and do not add a `RULES.md` or a topic file here.
 
 ## Making a change
 
@@ -70,6 +72,17 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
   `docs/commands/index.html`, the README and install.md tables, `llms.txt`, the
   sitemap, and the homepage grid, with the count derived. Never hand-edit those
   listings or write a command count into prose.
+
+## Store backends
+
+- `scripts/store.sh` is the only transport. It resolves `STORE:` to a gist, a
+  directory, or `cmd`: a program that implements `protocol/backend.md`.
+- Do not call `gh gist` or the filesystem from a command or skill. Call
+  `scripts/store.sh`.
+- A backend implements `list`, `read`, `write`, `delete`, and optionally
+  `history` and `read --rev` for a revision. Unsupported operations exit 2.
+- `scripts/backend-template.py` is the reference implementation to copy.
+- Test with `/bin/bash scripts/test-store.sh`; it uses a fake `gh` and no network.
 
 ## YAML rule store
 
