@@ -72,9 +72,12 @@ Create the gist once, holding the skill files and nothing else:
 
 ```bash
 mkdir -p /tmp/molt
-bash scripts/seed-store.sh --dir /tmp/molt      # writes rules-<skill>.yml per skill
-gh gist create --desc "molt" /tmp/molt/*.yml
+bash scripts/seed-store.sh --dir /tmp/molt      # writes molt.md + rules-<skill>.yml
+gh gist create --desc "molt" /tmp/molt/molt.md /tmp/molt/rules-*.yml
 ```
+
+Pass `molt.md` as well as the rule files. It sorts first, and GitHub names the
+gist after its first file, so skipping it makes the header a skill name.
 
 It prints the gist URL. Copy the id (the part after the last `/`) into the
 `STORE:` line of the router:

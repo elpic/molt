@@ -143,13 +143,15 @@ there. It stays local until you contribute it to the pack.
 
 ## 2. Create the shared artifact
 
-One secret gist holds one file per skill and one file per topic. Nothing else:
-no `README.md`, and `topics.yml` only once a topic exists.
+One secret gist holds one file per skill and one file per topic, plus the
+`molt.md` store README. Nothing else: no other `README.md`, and `topics.yml` only
+once a topic exists. `molt.md` sorts before the rule files, and GitHub names the
+gist after its first file, so the header reads `molt`.
 
 ```bash
 mkdir -p /tmp/molt
-bash ~/.molt/scripts/seed-store.sh --dir /tmp/molt   # rules-<skill>.yml per skill
-gh gist create --desc "molt" /tmp/molt/*.yml
+bash ~/.molt/scripts/seed-store.sh --dir /tmp/molt   # molt.md + rules-<skill>.yml
+gh gist create --desc "molt" /tmp/molt/molt.md /tmp/molt/rules-*.yml
 ```
 
 Copy the id from the printed URL (the last path segment) into the router's
