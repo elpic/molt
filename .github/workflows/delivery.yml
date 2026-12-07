@@ -18,6 +18,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: read
 
 jobs:
   publish:
@@ -26,7 +27,7 @@ jobs:
     timeout-minutes: 30
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -136,8 +137,42 @@ jobs:
         with:
           path: ./_site
 
+      # The upload can finish before the artifacts API lists the file, and
+      # deploy-pages then reports "Found 0 artifacts" even though the upload
+      # succeeded. Wait until the artifact is visible before deploying.
+      - name: Wait for the Pages artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 36); do
+            count=$(gh api \
+              "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" \
+              --jq '[.artifacts[] | select(.expired == false)] | length')
+            if [ "$count" -gt 0 ]; then
+              echo "the Pages artifact is visible"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::the Pages artifact never became visible"
+          exit 1
+
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        continue-on-error: true
+
+      # Pages occasionally answers "Deployment failed, try again later" after
+      # the deployment is created. One retry turns that into a green run.
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+      - name: Fail when both deploy attempts failed
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry.outcome != 'success'
+        run: |
+          echo "::error::Pages deployment failed twice"
+          exit 1
 
       - name: Verify the live page
         env:
