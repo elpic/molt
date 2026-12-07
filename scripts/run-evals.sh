@@ -17,15 +17,16 @@ VERSION="${PROMPTFOO_VERSION:-0.127.0}"
 LABEL="${MOLT_EVAL_LABEL:-manual}"
 REF="${MOLT_PROMPT_REF:-}"
 CONCURRENCY="${MOLT_EVAL_CONCURRENCY:-2}"
+RESULTS_DIR="${MOLT_EVAL_RESULTS_DIR:-$ROOT/evals/results}"
 
 command -v npx >/dev/null 2>&1 || {
   echo "run-evals: npx is required (install Node.js)" >&2
   exit 1
 }
 
-mkdir -p "$ROOT/evals/results"
+mkdir -p "$RESULTS_DIR"
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
-out="$ROOT/evals/results/${stamp}-${LABEL}.json"
+out="$RESULTS_DIR/${stamp}-${LABEL//\//-}.json"
 
 echo "behavior evals · label $LABEL · ref ${REF:-working tree}"
 [ -n "${MOLT_EVAL_MODEL:-}" ] && echo "model: $MOLT_EVAL_MODEL"
@@ -37,12 +38,16 @@ npx --yes "promptfoo@$VERSION" eval \
   --max-concurrency "$CONCURRENCY" \
   -o "$out" "$@" || status=$?
 
-if [ -f "$out" ]; then
-  python3 "$ROOT/scripts/eval_history.py" record "$out" --label "$LABEL" ${REF:+--ref "$REF"}
-  python3 "$ROOT/scripts/eval_history.py" report
-else
+if [ ! -f "$out" ]; then
   echo "run-evals: promptfoo wrote no results file" >&2
   exit 1
+fi
+
+echo "results_file=$out"
+
+if [ "${MOLT_EVAL_SKIP_HISTORY:-0}" != "1" ]; then
+  python3 "$ROOT/scripts/eval_history.py" record "$out" --label "$LABEL" ${REF:+--ref "$REF"}
+  python3 "$ROOT/scripts/eval_history.py" report
 fi
 
 exit "$status"

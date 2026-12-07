@@ -17,6 +17,9 @@ evals/
 
 ## A case
 
+Each skill needs at least two cases. Start from `_template.yaml`; the validator
+rejects a suite with one case because that is a smoke test, not a suite.
+
 ```yaml
 - description: 'reproduces before proposing a fix'
   vars:
@@ -48,6 +51,13 @@ evals/
 Keep expectations behavioral and specific. Do not loosen an assertion to make a
 run pass; change the prompt or retire the expectation with a reason.
 
+## Rules need cases
+
+A behavioral rule without a case is an untested instruction. When a run adds or
+refines a rule, add a case that fails without it, or say why it cannot be tested.
+`/molt/add` and `/molt/review` enforce the check, and `protocol/evolve.md` makes
+it part of the loop. The nightly run then tells you whether the rule helped.
+
 ## Run
 
 ```bash
@@ -60,6 +70,10 @@ bash scripts/run-evals.sh --filter-pattern debugging
 Requirements: Node (`npx`) and an OpenCode model that is signed in. The
 provider disables tools, so the model answers in text and the result reflects
 the prompt.
+
+The provider has two transports. Locally it calls `opencode run`. In CI it calls
+the OpenCode Zen chat API with `MOLT_EVAL_TRANSPORT=http`, `OPENCODE_API_KEY`,
+and `MOLT_EVAL_MODEL`, which avoids needing a signed-in CLI on the runner.
 
 Environment:
 
@@ -83,6 +97,15 @@ at                   label    ref      debugging  planning  overall
 
 Run the released prompt as a baseline, then the working tree after a change, and
 read the delta. The history is committed; raw results are not.
+
+## Nightly CI
+
+`.github/workflows/behavior.yml` runs at 06:00 UTC and on demand. It runs the
+latest tag as the baseline, the working tree as the current prompt, and fails
+only when a skill regresses or a transport error appears. The comparison and
+raw results go to the job summary and a 30-day artifact. It needs the
+`OPENCODE_CLIENT_ID` secret; the model comes from the `MOLT_EVAL_MODEL` repository
+variable, the workflow input, or `deepseek-v4-flash` by default.
 
 ## Validate without a model
 

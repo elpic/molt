@@ -26,6 +26,12 @@ All notable changes are documented here. The format follows
 
 ### Added
 
+- A nightly `Behavior Evals` workflow (06:00 UTC, plus on demand) runs the latest
+  tag as the baseline and the working tree as the current prompt, then fails only
+  on a per-skill regression or a transport error. It compares through
+  `scripts/eval_compare.py`, publishes the table to the job summary, and keeps
+  the raw results as a 30-day artifact. CI uses the OpenCode OIDC exchange and
+  the Zen HTTP API, so the runner needs no signed-in CLI.
 - Behavior evals: `evals/suites/<skill>.yaml` states an input and the output the
   skill must produce, and `scripts/run-evals.sh` runs them through promptfoo and
   OpenCode. Each run appends a pass-rate summary to `evals/history.jsonl`, so a
@@ -40,6 +46,9 @@ All notable changes are documented here. The format follows
   reason, stale evidence, overdue topics, unindexed topic files, and an active
   block over the soft budget. `--strict` fails on a stuck skill or a health
   problem; `--json` emits the same data for a script.
+- Every skill now needs at least two behavior cases, and a new or refined
+  behavioral rule needs a case that fails without it. `add`, `review`, and
+  `LEARNING.md` enforce the pairing; `evals/suites/_template.yaml` is the shape.
 - `scripts/backend_memory.py`, an in-memory backend for tests. Import
   `MemoryBackend` for deterministic, disk-free fixtures, or point `STORE: cmd` at
   it with `MOLT_MEMORY_STATE` for a cross-process scratch store.

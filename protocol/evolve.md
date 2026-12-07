@@ -84,6 +84,11 @@ Then make one change:
 | a rule never applies | **retire** it |
 | a new rule seems plausible but is unproven | **add as Probation** |
 
+Every behavioral rule needs a case in `evals/suites/<skill>.yaml` that would
+fail without it. The case is the rule's regression test; without one, the rule is
+an untested instruction. If a rule cannot be tested honestly, say so and keep it
+on probation.
+
 Write the file back:
 
 ```bash

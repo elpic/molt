@@ -88,8 +88,14 @@
 2026-12-07T12:49:47Z v0.7.0      v0.7.0        2/2        2/2       12/12</code></pre>
 <p>Set <code>MOLT_PROMPT_REF=v0.7.0</code> to run the released prompt, <code>MOLT_EVAL_WITH_STORE=1</code> to include live store rules, and <code>MOLT_EVAL_MODEL</code> to pin a model.</p>
 
+<h2>Rules need cases</h2>
+<p>A behavioral rule without a case is an untested instruction. When a run adds or refines a rule, add a case that fails without it, or say why it cannot be tested. <code>/molt/add</code> and <code>/molt/review</code> enforce the check, and the nightly run tells you whether the rule helped.</p>
+
+<h2>Nightly CI</h2>
+<p>The <code>Behavior Evals</code> workflow runs at 06:00 UTC and on demand. It runs the latest tag as the baseline and the working tree as the current prompt, then fails only when a skill regresses or a transport error appears. It calls the OpenCode Zen API with the OIDC exchange, so the runner needs no signed-in CLI. Comparison and raw results go to the job summary and a 30-day artifact.</p>
+
 <h2>Requirements</h2>
-<p>Node with <code>npx</code>, and an OpenCode model that is signed in. <code>python3 scripts/test_eval_suites.py</code> validates the YAML without a model and runs in CI.</p></article>
+<p>Node with <code>npx</code>, and an OpenCode model (local CLI, or <code>OPENCODE_API_KEY</code> plus <code>MOLT_EVAL_MODEL</code> for the HTTP transport). <code>python3 scripts/test_eval_suites.py</code> validates the YAML without a model and runs in CI. Every skill needs at least two cases; start from <code>_template.yaml</code>.</p></article>
   <aside class="callout"><strong>Run it.</strong> OpenCode: <code>/molt/evals [skill] [--filter-pattern &lt;regex&gt;]</code>. Claude Code: <code>/molt:evals [skill] [--filter-pattern &lt;regex&gt;]</code>. Install with <code>curl -fsSL https://elpic.github.io/molt/install.sh | bash</code>.</aside>
   <p class="more"><a href="/molt/docs/commands/">All commands</a> · <a href="/molt/docs/">Guides</a> · <a href="/molt/">Home</a></p>
 </main>

@@ -9,6 +9,9 @@
 //   MOLT_EVAL_MODEL       provider/model passed to `opencode run -m`
 //   MOLT_PROMPT_REF       git ref to read SKILL.md from, for baseline comparisons
 //   MOLT_EVAL_WITH_STORE  "1" to append the live store rules for the skill
+//   MOLT_EVAL_TRANSPORT   "cli" (default locally) or "http" (OpenCode Zen API)
+//   MOLT_EVAL_API_URL     chat completions URL for the http transport
+//   OPENCODE_API_KEY      bearer token for the http transport
 //   MOLT_EVAL_TIMEOUT_MS  per-case timeout (default 180000)
 
 const { execFileSync } = require('node:child_process');
@@ -18,6 +21,18 @@ const path = require('node:path');
 
 const PACK = process.env.MOLT_PACK || path.resolve(__dirname, '..');
 const TIMEOUT = Number(process.env.MOLT_EVAL_TIMEOUT_MS || 180000);
+const API_URL =
+  process.env.MOLT_EVAL_API_URL || 'https://opencode.ai/zen/v1/chat/completions';
+
+function transport() {
+  if (process.env.MOLT_EVAL_TRANSPORT) {
+    return process.env.MOLT_EVAL_TRANSPORT;
+  }
+  if (process.env.OPENCODE_API_KEY && process.env.MOLT_EVAL_MODEL) {
+    return 'http';
+  }
+  return 'cli';
+}
 
 function readSkill(skill) {
   const ref = process.env.MOLT_PROMPT_REF;
@@ -86,12 +101,68 @@ function textFromJsonLines(stdout) {
   return parts.join('\n').trim();
 }
 
+function runCli(task) {
+  const args = ['run', '--format', 'json', '--archived'];
+  if (process.env.MOLT_EVAL_MODEL) {
+    args.push('-m', process.env.MOLT_EVAL_MODEL);
+  }
+  args.push(task);
+  const stdout = execFileSync('opencode', args, {
+    cwd: os.tmpdir(),
+    encoding: 'utf8',
+    timeout: TIMEOUT,
+    maxBuffer: 16 * 1024 * 1024,
+    env: process.env,
+  });
+  return textFromJsonLines(stdout);
+}
+
+async function runHttp(task) {
+  const key = process.env.OPENCODE_API_KEY;
+  const model = process.env.MOLT_EVAL_MODEL;
+  if (!key) {
+    throw new Error('OPENCODE_API_KEY is required for the http transport');
+  }
+  if (!model) {
+    throw new Error('MOLT_EVAL_MODEL is required for the http transport');
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT);
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${key}`,
+      },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: 'user', content: task }],
+        max_tokens: 2000,
+      }),
+      signal: controller.signal,
+    });
+    const body = await response.text();
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${body.slice(0, 200)}`);
+    }
+    const data = JSON.parse(body);
+    const content = data.choices && data.choices[0] && data.choices[0].message.content;
+    if (!content) {
+      throw new Error('the response had no content');
+    }
+    return String(content).trim();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 class OpenCodeProvider {
   id() {
     return 'molt-opencode';
   }
 
-  async callApi(prompt, context) {
+  async callApi(_prompt, context) {
     const vars = (context && context.vars) || {};
     const skill = vars.skill;
     if (!skill) {
@@ -102,36 +173,25 @@ class OpenCodeProvider {
     }
 
     const task = buildPrompt(skill, String(vars.input), vars.rules);
-    const args = ['run', '--format', 'json', '--archived'];
-    if (process.env.MOLT_EVAL_MODEL) {
-      args.push('-m', process.env.MOLT_EVAL_MODEL);
-    }
-    args.push(task);
-
+    const mode = transport();
     try {
-      const stdout = execFileSync('opencode', args, {
-        cwd: os.tmpdir(),
-        encoding: 'utf8',
-        timeout: TIMEOUT,
-        maxBuffer: 16 * 1024 * 1024,
-        env: process.env,
-      });
-      const output = textFromJsonLines(stdout);
+      const output = mode === 'http' ? await runHttp(task) : runCli(task);
       if (!output) {
-        return { error: 'OpenCode returned no text', metadata: { skill } };
+        return { error: 'the model returned no text', metadata: { skill, transport: mode } };
       }
       return {
         output,
         metadata: {
           skill,
+          transport: mode,
           model: process.env.MOLT_EVAL_MODEL || '(opencode default)',
           prompt_ref: process.env.MOLT_PROMPT_REF || 'working tree',
         },
       };
     } catch (error) {
       return {
-        error: `opencode failed: ${error.message}`,
-        metadata: { skill },
+        error: `${mode} transport failed: ${error.message}`,
+        metadata: { skill, transport: mode },
       };
     }
   }
