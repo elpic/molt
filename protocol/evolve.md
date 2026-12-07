@@ -16,7 +16,7 @@ back, clear the flag. Do not wait for a manual sync.
 Load the skill's file from the gist:
 
 ```bash
-gh gist view <id> --filename <skill>.yml --raw
+gh gist view <id> --filename rules-<skill>.yml --raw
 ```
 
 Say so in one line before acting — `molt: debugging — 0 active, 6 probation` —
@@ -84,9 +84,9 @@ Write the file back:
 
 ```bash
 mkdir -p /tmp/molt
-# write the document to /tmp/molt/<skill>.yml first
-gh gist edit <id> --filename <skill>.yml /tmp/molt/<skill>.yml
-gh gist view <id> --filename <skill>.yml --raw   # read back
+# write the document to /tmp/molt/rules-<skill>.yml first
+gh gist edit <id> --filename rules-<skill>.yml /tmp/molt/rules-<skill>.yml
+gh gist view <id> --filename rules-<skill>.yml --raw   # read back
 ```
 
 Then, separately, **topic learning**:

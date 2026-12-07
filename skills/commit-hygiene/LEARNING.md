@@ -7,7 +7,7 @@ the store.
 ## The store
 
 Find the `STORE:` line in this harness's memory/router. Your rule file is
-`<skill>.yml`, where `<skill>` is this folder's name. Topic knowledge lives in
+`rules-<skill>.yml`, where `<skill>` is this folder's name. Topic knowledge lives in
 `topic-*.md`, indexed by `topics.yml` once a topic exists.
 
 If the file is missing, create it from the **Seed rules** in `SKILL.md` as
@@ -17,13 +17,13 @@ memory with `unsynced: true`. That block is a queue, not a second source of trut
 Read it with:
 
 ```bash
-gh gist view <id> --filename <skill>.yml --raw
+gh gist view <id> --filename rules-<skill>.yml --raw
 gh gist view <id> --filename topics.yml --raw
 ```
 
 ## Before acting
 
-1. Read `<skill>.yml`. Follow `active`, try `probation`, ignore `retired`.
+1. Read `rules-<skill>.yml`. Follow `active`, try `probation`, ignore `retired`.
 2. Read `topics.yml` when it exists and load only the topics the task touches.
 3. Apply a rule only when its `applies_to` matches the task. Run the topic's
    **fit check**.
@@ -48,8 +48,8 @@ gh gist view <id> --filename topics.yml --raw
 
    ```bash
    mkdir -p /tmp/molt
-   gh gist edit <id> --filename <skill>.yml /tmp/molt/<skill>.yml
-   gh gist view <id> --filename <skill>.yml --raw
+   gh gist edit <id> --filename rules-<skill>.yml /tmp/molt/rules-<skill>.yml
+   gh gist view <id> --filename rules-<skill>.yml --raw
    ```
 5. If the store is unreachable, write the `molt:<skill>` fallback block with
    `unsynced: true` and say the change is local. The next reachable run

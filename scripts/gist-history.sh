@@ -29,7 +29,7 @@ Show what changed in the molt store, and why.
 
   scripts/gist-history.sh [skill] [--limit N] [--diff] [--store <gist-id>]
 
-  skill        only revisions touching <skill>.yml
+  skill        only revisions touching rules-<skill>.yml
   --limit N    revisions to show (default 10)
   --diff       also print the raw patch for each revision
 EOF
@@ -89,14 +89,14 @@ main() {
   local total revs
   total=$(git -C "$dir" rev-list --count HEAD)
   if [ -n "$SKILL" ]; then
-    revs=$(git -C "$dir" log --format=%H --max-count="$LIMIT" -- "$SKILL.yml")
+    revs=$(git -C "$dir" log --format=%H --max-count="$LIMIT" -- "rules-$SKILL.yml")
   else
     revs=$(git -C "$dir" log --format=%H --max-count="$LIMIT")
   fi
 
   say "store $STORE_ID · $total revision(s)"
   say "cache $dir"
-  [ -n "$SKILL" ] && say "filter ${SKILL}.yml"
+  [ -n "$SKILL" ] && say "filter rules-${SKILL}.yml"
   say ""
 
   local rev when msg files file
@@ -111,7 +111,7 @@ main() {
       say "    (no YAML files in this revision)"
     else
       for file in $files; do
-        [ -n "$SKILL" ] && [ "$file" != "$SKILL.yml" ] && continue
+        [ -n "$SKILL" ] && [ "$file" != "rules-$SKILL.yml" ] && continue
         say "    $file"
         git -C "$dir" show --format= --unified=3 --no-color "$rev" -- "$file" |
           sed 's/^/    /'

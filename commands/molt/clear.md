@@ -7,9 +7,9 @@ Clear part of the molt store: $ARGUMENTS
 
 Interpret the target as one of:
 
-- `skill <name>` — remove `<name>.yml`
+- `skill <name>` — remove `rules-<name>.yml`
 - `topic <slug>` — remove `topic-<slug>.md`, its entry in `topics.yml`, and `topics.yml` itself when it was the last topic
-- `all` — remove every `<skill>.yml` and `topic-*.md`, and `topics.yml` when it exists. Keep `_molt.yml`.
+- `all` — remove every `rules-<skill>.yml` and `topic-*.md`, and `topics.yml` when it exists. Keep `molt.md`.
 - `seeds` — remove only files whose rules are all `probation` and whose evidence notes all start with `seed:`
 
 If the scope is missing or ambiguous, list what is there and ask. Never guess before a destructive step.

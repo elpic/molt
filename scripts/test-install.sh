@@ -163,11 +163,12 @@ test_new_store_holds_only_skill_files() {
     cat "$log" >&2
     fail "the new store was created with README.md or index.md"
   fi
-  grep -q 'planning.yml' "$log" || fail "the new store was not created from skill files"
+  grep -q 'molt.md' "$log" || fail "the new store was created without molt.md"
+  grep -q 'rules-planning.yml' "$log" || fail "the new store was not created from skill files"
   grep -q '^STORE: gist feedfacecafebeef' "$home/claude/CLAUDE.md" || fail "created store id was not recorded"
   FAKE_GH_MODE=fail
   FAKE_GH_LOG=""
-  ok "a new store is created from YAML skill files, with no README or topic index"
+  ok "a new store is created with molt.md and YAML rule files, no README.md or topic index"
 }
 
 test_prune_removes_extras() {
@@ -181,7 +182,7 @@ test_prune_removes_extras() {
   FAKE_GH_LOG="$log"
   FAKE_GIST_FILES="README.md
 index.md
-planning.yml
+rules-planning.yml
 report-2026.md"
   if ! run_install "$home/pack" "$home" "$out"; then
     cat "$out" >&2
@@ -191,13 +192,13 @@ report-2026.md"
   grep -q 'removed README.md' "$log" || fail "README.md was not pruned"
   grep -q 'removed index.md' "$log" || fail "an index with no topics was not pruned"
   grep -q 'removed report-2026.md' "$log" || fail "a stray file was not pruned"
-  if grep -q 'removed planning.yml' "$log"; then
+  if grep -q 'removed rules-planning.yml' "$log"; then
     fail "a skill file was pruned"
   fi
 
   # A topic makes topics.yml legitimate.
   : > "$log"
-  FAKE_GIST_FILES="planning.yml
+  FAKE_GIST_FILES="rules-planning.yml
 topics.yml
 topic-testing-strategy.md"
   if ! run_install "$home/pack" "$home" "$out"; then
@@ -211,7 +212,7 @@ topic-testing-strategy.md"
   # --no-prune leaves the store alone.
   : > "$log"
   FAKE_GIST_FILES="README.md
-planning.yml"
+rules-planning.yml"
   if ! run_install "$home/pack" "$home" "$out" --no-prune; then
     cat "$out" >&2
     fail "installer exited non-zero with --no-prune"

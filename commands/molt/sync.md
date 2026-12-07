@@ -6,7 +6,7 @@ disable-model-invocation: true
 Reconcile the molt fallback queue now, without waiting for the next session start.
 
 1. Find every `molt:<skill>` block in harness memory marked `unsynced: true`. The block holds YAML: `unsynced`, `updated`, and a `rules` list.
-2. For each block, read `<skill>.yml` from the gist.
+2. For each block, read `rules-<skill>.yml` from the gist.
 3. Merge by rule id:
    - keep every evidence item;
    - keep the later confirmation date;

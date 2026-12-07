@@ -14,7 +14,7 @@ decision from sources. Not for a quick fact you already know.
 ## How this skill learns
 
 This file is the general procedure. It does not change during a run. The variable
-state lives in the store as `<skill>.yml`; topic knowledge lives beside it.
+state lives in the store as `rules-<skill>.yml`; topic knowledge lives beside it.
 
 Read `LEARNING.md` before acting and after every run.
 

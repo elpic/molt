@@ -13,7 +13,7 @@ Read-only distribution for portable skills. A skill is a folder under
 - `LEARNING.md` — the first-class learning loop. The same loop in every skill.
 
 Learned rules and topic knowledge are **not here**. They live in the shared
-secret gist configured by the router: `<skill>.yml` for rules, `topic-<slug>.md`
+secret gist configured by the router: `rules-<skill>.yml` for rules, `topic-<slug>.md`
 for domain knowledge, indexed by `topics.yml`. Harness memory is the offline
 fallback. There is no runtime, no CLI, no state repo, and no dependency to
 install. Do not add one, and do not add a `RULES.md` or a topic file here.
@@ -76,7 +76,7 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
 - `protocol/rules-format.md` defines the per-skill schema.
 - `LEARNING.md` in each skill is the first-class learning loop. `SKILL.md` holds
   the general procedure and the seeds; the store holds the variable state as
-  `<skill>.yml`.
+  `rules-<skill>.yml`.
 - `scripts/migrate_rule_store.py` converts one legacy Markdown rule file. It is
   read-only and never edits the gist.
 - Test with

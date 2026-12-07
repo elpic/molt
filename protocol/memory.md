@@ -91,7 +91,7 @@ reachable run.
 
 At the start of the next run where the gist is reachable, before the task:
 
-1. read `<skill>.yml` from the gist;
+1. read `rules-<skill>.yml` from the gist;
 2. read the `unsynced` block from memory;
 3. merge by rule id, keeping all evidence and the later confirmation dates;
 4. write the merged document to the gist;

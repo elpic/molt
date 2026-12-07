@@ -3,8 +3,8 @@
 #
 # The expected set is closed:
 #
-#   _molt.yml         the store manifest
-#   <skill>.yml       one per skill in the pack, plus .molt-local
+#   molt.md           the store README
+#   rules-<skill>.yml       one per skill in the pack, plus .molt-local
 #   topic-*.md        domain knowledge, kept as found
 #   topics.yml        only while at least one topic file exists
 #
@@ -35,7 +35,8 @@ Remove files the molt store does not need.
 
   scripts/prune-store.sh [--store <gist-id>] [--dry-run]
 
-Keeps <skill>.yml, topic-*.md, and topics.yml when topics exist. Removes the rest.
+Keeps molt.md, rules-<skill>.yml, topic-*.md, and topics.yml when topics exist.
+Removes the rest.
 EOF
 }
 
@@ -67,13 +68,13 @@ discover_store() {
 is_expected() {
   local name="$1" skill
   case "$name" in
-    _molt.yml) return 0 ;;
+    molt.md) return 0 ;;
     topic-*.md) return 0 ;;
     *.yml) ;;
     *) return 1 ;;
   esac
   for skill in "${SKILLS[@]+"${SKILLS[@]}"}"; do
-    [ "$name" = "$skill.yml" ] && return 0
+    [ "$name" = "rules-$skill.yml" ] && return 0
   done
   return 1
 }

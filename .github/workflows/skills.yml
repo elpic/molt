@@ -99,7 +99,7 @@ jobs:
               fail=1
             fi
 
-            if ! grep -q "<skill>.yml" "$dir/LEARNING.md"; then
+            if ! grep -q "rules-<skill>.yml" "$dir/LEARNING.md"; then
               echo "::error file=$dir/LEARNING.md::missing the per-skill YAML file"
               fail=1
             fi

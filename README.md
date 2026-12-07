@@ -13,16 +13,16 @@ Live: [elpic.github.io/molt](https://elpic.github.io/molt/) · Guides:
 
 ```text
         ~/.molt/skills/debugging/              one secret gist
-        ├── SKILL.md  (procedure + seeds)      debugging.yml
-        ├── EVAL.md   (success rubric)         planning.yml
-        └── LEARNING.md (learning loop)        code-review.yml
+        ├── SKILL.md  (procedure + seeds)      rules-debugging.yml
+        ├── EVAL.md   (success rubric)         rules-planning.yml
+        └── LEARNING.md (learning loop)        rules-code-review.yml
                                                ...
 ```
 
 ```bash
-gh gist view <id> --filename debugging.yml --raw
+gh gist view <id> --filename rules-debugging.yml --raw
 mkdir -p /tmp/molt
-gh gist edit <id> --filename debugging.yml /tmp/molt/debugging.yml
+gh gist edit <id> --filename rules-debugging.yml /tmp/molt/rules-debugging.yml
 ```
 
 ## Why a gist
@@ -102,7 +102,7 @@ rules:
 
 ## The loop
 
-1. **Recall** — read `<skill>.yml` from the gist.
+1. **Recall** — read `rules-<skill>.yml` from the gist.
 2. **Act** — follow Active rules; treat Probation as experiments.
 3. **Evaluate** — score the run with `EVAL.md`.
 4. **Persist** — re-read, merge by rule id, change at most one rule with dated
@@ -145,7 +145,7 @@ git clone https://github.com/elpic/molt ~/.molt
 
 # one shared artifact: a secret gist holding only the skill files
 mkdir -p /tmp/molt
-bash ~/.molt/scripts/seed-store.sh --dir /tmp/molt   # <skill>.yml per skill
+bash ~/.molt/scripts/seed-store.sh --dir /tmp/molt   # rules-<skill>.yml per skill
 gh gist create --desc "molt" /tmp/molt/*.yml
 # copy the id from the URL into the router's STORE: line
 ~/.molt/scripts/seed-store.sh --store <gist-id>
@@ -197,7 +197,7 @@ changes at session start, and `/molt/sync` forces it immediately.
 
 ## First run and fallback
 
-If `<skill>.yml` is missing, the agent creates it from the **Seed rules** in
+If `rules-<skill>.yml` is missing, the agent creates it from the **Seed rules** in
 `SKILL.md`, all as `probation`. They are hypotheses, not conclusions.
 
 If the gist is unreachable, the agent writes a compact `molt:<skill>` block into

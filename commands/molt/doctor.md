@@ -11,8 +11,8 @@ Verify the molt install. Report a short table, then a verdict.
 4. Commands: the Claude Code and OpenCode command directories contain the `molt/` files.
 5. Store: the `STORE:` gist id is present in both memory files and matches.
 6. Gist: `gh gist view <id> --files` works.
-7. File set: it holds only `_molt.yml`, `<skill>.yml`, `topic-*.md`, and `topics.yml` when at least one topic exists. Flag anything else: `<skill>.md` rule files, `index.md`, `README.md`, a stray export.
-8. YAML: every `<skill>.yml` has `version: 1`, `skill`, `prefix`, `updated`, and a `rules` list. Every `topics.yml` has a `topics` list.
+7. File set: it holds only `molt.md`, `rules-<skill>.yml`, `topic-*.md`, and `topics.yml` when at least one topic exists. Flag anything else: `<skill>.md` rule files, `index.md`, `README.md`, a stray export.
+8. YAML: every `rules-<skill>.yml` has `version: 1`, `skill`, `prefix`, `updated`, and a `rules` list. Every `topics.yml` has a `topics` list.
 9. Fallback: list any `unsynced: true` blocks.
 
 Do not change anything. If a check fails, name the exact command that fixes it.

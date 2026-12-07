@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Keep the store's skill files in shape.
 #
-# Called by install.sh. A missing <skill>.yml is created from the seed rules in
+# Called by install.sh. A missing rules-<skill>.yml is created from the seed rules in
 # SKILL.md. An existing file is never touched unless --reseed is set and the
 # file still contains only seed evidence. Seeds enter as Probation with
 # `seed:` evidence, per protocol/artifact.md.
@@ -43,7 +43,7 @@ Seed missing skill files and the store metadata from the pack.
   scripts/seed-store.sh [--store <gist-id>] [--only <skill>] [--reseed]
                         [--dir <path>] [--skeleton] [--dry-run]
 
-Existing <skill>.yml files are never overwritten. --reseed replaces a file only
+Existing rules-<skill>.yml files are never overwritten. --reseed replaces a file only
 when every note is still a seed note. --dir writes the rendered files locally
 instead of touching the gist.
 EOF
@@ -86,6 +86,20 @@ prefix_for() {
     p=$(printf '%s' "$name" | tr '[:lower:]-' '[:upper:] ' | awk '{s="";for(i=1;i<=NF;i++)s=s substr($i,1,1);print s}')
   fi
   printf '%s' "$p"
+}
+
+readme_body() {
+  cat <<'EOF'
+# molt
+
+This gist is the shared rule store for molt. It holds one `rules-<skill>.yml`
+file per skill, topic knowledge in `topic-<slug>.md`, and `topics.yml` once a
+topic exists.
+
+Schema: https://github.com/elpic/molt/blob/main/protocol/rules-format.md
+
+The gist is unlisted, not private. Do not store secrets or confidential detail.
+EOF
 }
 
 seed_rules() {
@@ -180,7 +194,7 @@ render_all() {
   local out_dir="$1" root dir skill out rendered=0
   mkdir -p "$out_dir"
   if [ -z "$ONLY" ]; then
-    printf '# molt, the shared rule store\nversion: 1\n' > "$out_dir/_molt.yml"
+    readme_body > "$out_dir/molt.md"
   fi
   for root in "$PACK/skills" "$LOCAL/skills"; do
     [ -d "$root" ] || continue
@@ -188,7 +202,7 @@ render_all() {
       skill=$(basename "$dir")
       [ "$skill" = "_template" ] && continue
       [ -n "$ONLY" ] && [ "$skill" != "$ONLY" ] && continue
-      out="$out_dir/$skill.yml"
+      out="$out_dir/rules-$skill.yml"
       seed_rules "$dir/SKILL.md" "$out" "$skill" "$(prefix_for "$dir/SKILL.md" "$skill")"
       rendered=$((rendered + 1))
     done
@@ -224,10 +238,10 @@ main() {
 
   local added=0 kept=0 replaced=0
 
-  if [ -z "$ONLY" ] && ! has_file "$files" "_molt.yml"; then
-    printf '# molt, the shared rule store\nversion: 1\n' > "$WORK/_molt.yml"
-    write_file "_molt.yml" "$WORK/_molt.yml" add
-    report "add _molt.yml" "added _molt.yml"
+  if [ -z "$ONLY" ] && ! has_file "$files" "molt.md"; then
+    readme_body > "$WORK/molt.md"
+    write_file "molt.md" "$WORK/molt.md" add
+    report "add molt.md" "added molt.md"
     added=$((added + 1))
   fi
 
@@ -239,7 +253,7 @@ main() {
       [ "$skill" = "_template" ] && continue
       [ -n "$ONLY" ] && [ "$skill" != "$ONLY" ] && continue
 
-      file="$skill.yml"
+      file="rules-$skill.yml"
       out="$WORK/$file"
       seed_rules "$dir/SKILL.md" "$out" "$skill" "$(prefix_for "$dir/SKILL.md" "$skill")"
       count=$(grep -c '^  - id:' "$out" || true)

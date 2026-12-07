@@ -9,7 +9,7 @@ Interpret the target as `<skill> <rule text>`. If the rule text is missing, ask 
 
 Follow `protocol/artifact.md` and step 4 of `protocol/evolve.md`:
 
-1. Read the `STORE:` line and the current `<skill>.yml`.
+1. Read the `STORE:` line and the current `rules-<skill>.yml`.
 2. If the file is missing, create it from `<pack>/skills/<skill>/SKILL.md` with the seed rules as `probation`.
 3. Merge by rule id and never drop an existing evidence item.
 4. Append one mapping to `rules`:

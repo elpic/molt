@@ -72,7 +72,7 @@
 
 <h2>What happens</h2>
 <ol>
-<li>Reads the <code>STORE:</code> line and the current <code>&lt;skill&gt;.yml</code>.</li>
+<li>Reads the <code>STORE:</code> line and the current <code>rules-&lt;skill&gt;.yml</code>.</li>
 <li>If the file is missing, seeds it from <code>skills/&lt;skill&gt;/SKILL.md</code> as `probation`.</li>
 <li>Merges by rule id. Existing evidence items are kept.</li>
 <li>Adds the new rule as `probation` with a dated evidence item and a specific reason.</li>
