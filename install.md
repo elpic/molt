@@ -29,10 +29,18 @@ curl -fsSL .../install.sh | bash -s -- --no-opencode
 ```
 
 The script is idempotent: re-running pulls the pack and updates the config block
-in place. It also prunes the gist to the expected set, so a store made by an
-older install loses its `README.md`, its legacy `<skill>.md` files, and any empty
-`index.md`. Seeding is additive: a `rules-<skill>.yml` that already exists is never
+in place. Before seeding, it renames a legacy `<skill>.yml` to
+`rules-<skill>.yml` and reads the new file back before removing the old one, so
+learned rules survive the upgrade. It then prunes the gist to the expected set,
+removing a stray `README.md`, an empty `index.md`, and files that no skill owns.
+Seeding is additive: a `rules-<skill>.yml` that already exists is never
 overwritten. It never writes a rules file.
+
+A legacy `<skill>.md` cannot be renamed automatically, because the Markdown has to
+be converted to YAML first. When one is present the installer reports it and
+skips seeding and pruning for that run, so nothing is replaced by fresh seeds and
+nothing is deleted. Convert it with `scripts/migrate_rule_store.py`, then run the
+installer again.
 
 ## Manual setup
 
@@ -230,9 +238,11 @@ updated the pack. Run the same command again; the fixed copy is on disk by then.
 
 To replace seed-only skill files from an older install with the curated seeds,
 run `~/.molt/scripts/seed-store.sh --reseed` once. Files with real evidence are
-left alone. A store made by an older installer also loses its `README.md`, its
-legacy `<skill>.md` files, and an empty `index.md` on the next install;
-`--no-prune` keeps them.
+left alone. On the next install, a legacy `<skill>.yml` is renamed to
+`rules-<skill>.yml` before seeding, so its rules are kept. A legacy `<skill>.md`
+stops seeding and pruning until it is converted with
+`scripts/migrate_rule_store.py`. A stray `README.md` and an empty `index.md` are
+pruned; `--no-prune` keeps them.
 
 ## Moving to another machine
 

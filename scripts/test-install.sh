@@ -48,6 +48,25 @@ if [ "${FAKE_GH_MODE:-fail}" = "auth-ok" ]; then
     gist)
       case "$2" in
         view)
+          filename=""
+          prev=""
+          for arg in "$@"; do
+            case "$prev" in
+              --filename) filename="$arg" ;;
+            esac
+            prev="$arg"
+          done
+          if [ -n "$filename" ]; then
+            if [ -n "${FAKE_GIST_DIR:-}" ] && [ -f "$FAKE_GIST_DIR/$filename" ]; then
+              cat "$FAKE_GIST_DIR/$filename"
+              exit 0
+            fi
+            exit 1
+          fi
+          if [ -n "${FAKE_GIST_DIR:-}" ]; then
+            (cd "$FAKE_GIST_DIR" && ls -1)
+            exit 0
+          fi
           if [ -n "${FAKE_GIST_FILES:-}" ]; then
             printf '%s\n' "$FAKE_GIST_FILES"
             exit 0
@@ -64,10 +83,13 @@ if [ "${FAKE_GH_MODE:-fail}" = "auth-ok" ]; then
             case "$1" in
               --remove)
                 printf 'removed %s\n' "$2" >> "$log"
+                if [ -n "${FAKE_GIST_DIR:-}" ]; then rm -f "$FAKE_GIST_DIR/$2"; fi
                 shift 2
                 ;;
               --add)
                 if [ "${FAKE_GH_SEED_FAIL:-0}" = 1 ]; then exit 1; fi
+                printf 'added %s\n' "$2" >> "$log"
+                if [ -n "${FAKE_GIST_DIR:-}" ]; then cp "$2" "$FAKE_GIST_DIR/$(basename "$2")"; fi
                 shift 2
                 ;;
               *) shift ;;
@@ -107,6 +129,7 @@ run_install() {
   FAKE_GH_MODE="${FAKE_GH_MODE:-fail}" \
     FAKE_GH_LOG="${FAKE_GH_LOG:-}" \
     FAKE_GIST_FILES="${FAKE_GIST_FILES:-}" \
+    FAKE_GIST_DIR="${FAKE_GIST_DIR:-}" \
     FAKE_GH_SEED_FAIL="${FAKE_GH_SEED_FAIL:-0}" \
     PATH="$home/bin:$PATH" \
     MOLT_DIR="$pack" \
@@ -259,9 +282,104 @@ test_dry_run() {
   ok "dry run stays in the first process and writes nothing"
 }
 
+test_legacy_rule_migration() {
+  local home="$WORK/legacy" out="$WORK/legacy.log" log="$WORK/legacy.log.args" gist="$WORK/legacy.gist"
+  make_pack "$home/pack"
+  make_fake_gh "$home/bin"
+  write_memory "$home/claude" deadbeef
+  mkdir -p "$gist"
+  cat > "$gist/planning.yml" <<'YAML'
+version: 1
+skill: planning
+prefix: PL
+updated: 2026-12-01
+rules:
+  - id: PL7
+    status: active
+    rule: A learned planning rule that must survive the rename.
+    applies_to: [planning]
+    scope: all
+    evidence:
+      - date: 2026-12-01
+        note: learned in a real run
+YAML
+  printf 'molt store\n' > "$gist/molt.md"
+  : > "$log"
+
+  FAKE_GH_MODE=auth-ok
+  FAKE_GH_LOG="$log"
+  FAKE_GIST_DIR="$gist"
+  if ! run_install "$home/pack" "$home" "$out"; then
+    cat "$out" >&2
+    fail "installer exited non-zero while migrating a legacy store"
+  fi
+
+  grep -q 'migrated planning.yml -> rules-planning.yml' "$out" || fail "the legacy file was not migrated"
+  [ -f "$gist/rules-planning.yml" ] || fail "rules-planning.yml was not written"
+  grep -q 'PL7' "$gist/rules-planning.yml" || fail "the learned rule did not survive the migration"
+  [ ! -f "$gist/planning.yml" ] || fail "the legacy file was not removed after migration"
+  grep -q 'removed planning.yml' "$log" || fail "the legacy file was not removed through the API"
+
+  # A legacy Markdown file cannot be migrated automatically. Seeding must not
+  # create a replacement that lets the pruner delete the learned rules.
+  local gist2="$WORK/legacy-md.gist" home2="$WORK/legacy-md" out2="$WORK/legacy-md.log" log2="$WORK/legacy-md.log.args"
+  make_pack "$home2/pack"
+  make_fake_gh "$home2/bin"
+  write_memory "$home2/claude" deadbeef
+  mkdir -p "$gist2"
+  printf '# planning rules\n\n- a learned planning rule\n' > "$gist2/planning.md"
+  printf 'molt store\n' > "$gist2/molt.md"
+  : > "$log2"
+
+  FAKE_GH_MODE=auth-ok
+  FAKE_GH_LOG="$log2"
+  FAKE_GIST_DIR="$gist2"
+  if ! run_install "$home2/pack" "$home2" "$out2"; then
+    cat "$out2" >&2
+    fail "installer exited non-zero with a legacy Markdown rule file"
+  fi
+
+  grep -q 'legacy Markdown rule files need conversion' "$out2" || fail "the legacy Markdown file was not reported"
+  [ -f "$gist2/planning.md" ] || fail "the legacy Markdown file was removed"
+  [ ! -f "$gist2/rules-planning.yml" ] || fail "seeding ran next to a legacy Markdown file"
+  if grep -q 'removed planning.md' "$log2"; then
+    fail "pruning removed a legacy Markdown file"
+  fi
+
+  # When the rename fails, the pruner must keep the old file rather than
+  # delete the only copy of the learned rules.
+  local gist3="$WORK/legacy-fail.gist" home3="$WORK/legacy-fail" out3="$WORK/legacy-fail.log" log3="$WORK/legacy-fail.log.args"
+  make_pack "$home3/pack"
+  make_fake_gh "$home3/bin"
+  write_memory "$home3/claude" deadbeef
+  mkdir -p "$gist3"
+  printf 'version: 1\nskill: planning\nrules:\n  - id: PL7\n    status: active\n' > "$gist3/planning.yml"
+  printf 'molt store\n' > "$gist3/molt.md"
+  : > "$log3"
+
+  FAKE_GH_MODE=auth-ok
+  FAKE_GH_SEED_FAIL=1
+  FAKE_GH_LOG="$log3"
+  FAKE_GIST_DIR="$gist3"
+  if ! run_install "$home3/pack" "$home3" "$out3"; then
+    cat "$out3" >&2
+    fail "installer exited non-zero when the legacy rename failed"
+  fi
+
+  [ -f "$gist3/planning.yml" ] || fail "a failed migration lost the legacy file"
+  grep -q 'kept planning.yml' "$out3" || fail "the pruner did not keep a legacy file with no replacement"
+
+  FAKE_GH_MODE=fail
+  FAKE_GH_SEED_FAIL=0
+  FAKE_GH_LOG=""
+  FAKE_GIST_DIR=""
+  ok "a legacy rules file is migrated, a legacy Markdown file blocks seeding, and a failed rename is kept"
+}
+
 test_default_install
 test_new_store_holds_only_skill_files
 test_prune_removes_extras
+test_legacy_rule_migration
 test_flags_survive_reexec
 test_dry_run
 

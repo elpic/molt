@@ -6,6 +6,15 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The installer migrates a legacy `<skill>.yml` to `rules-<skill>.yml` before
+  seeding and pruning. It reads the new file back before removing the old one,
+  and the pruner keeps a legacy file while its replacement is missing.
+- A legacy `<skill>.md` stops seeding and pruning for that run instead of being
+  replaced by fresh seeds and then deleted. Convert it with
+  `scripts/migrate_rule_store.py` and rerun the installer.
+
 ## [0.2.0] - 2026-12-06
 
 ### Changed
