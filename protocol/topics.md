@@ -10,9 +10,9 @@ simple:
 
 ```text
 gist <id>/
-├── _molt.yml                       # store manifest
-├── planning.yml                     # skill rules
-├── debugging.yml
+├── molt.md                       # store README
+├── rules-planning.yml                     # skill rules
+├── rules-debugging.yml
 ├── ...
 ├── topic-hexagonal-architecture.md
 ├── topic-testing-strategy.md

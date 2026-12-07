@@ -6,20 +6,20 @@ state branch, no file next to the skill.
 
 ```text
 gist <id>/
-├── _molt.yml                       # store manifest
-├── planning.yml                     # skill rules
-├── debugging.yml
-├── code-review.yml
-├── writing-edit.yml
-├── research-brief.yml
-├── commit-hygiene.yml
+├── molt.md                       # store README
+├── rules-planning.yml                     # skill rules
+├── rules-debugging.yml
+├── rules-code-review.yml
+├── rules-writing-edit.yml
+├── rules-research-brief.yml
+├── rules-commit-hygiene.yml
 ├── topic-hexagonal-architecture.md # domain knowledge
 ├── topic-<slug>.md
 └── topics.yml                        # topic index, created with the first topic
 ```
 
-The store holds nothing else. The manifest is a two-line marker, not a rule file. No
-`README.md`: a gist description already says
+The store holds nothing else. `molt.md` is the README, not a rule file. The gist
+description also says
 what it is, and a file that no run reads is a file that drifts. No `topics.yml`
 until a topic exists, and `scripts/prune-store.sh` removes either one if an
 older install left it behind.
@@ -34,8 +34,8 @@ Two kinds of files, one namespace:
 
 | File | Holds | Indexed |
 |---|---|---|
-| `_molt.yml` | store manifest and schema version | no |
-| `<skill>.yml` | procedural rules for a skill | no |
+| `molt.md` | store README | no |
+| `rules-<skill>.yml` | procedural rules for a skill | no |
 | `topic-<slug>.md` | sourced domain knowledge | yes, in `topics.yml` |
 | `topics.yml` | topic index: slug, file, confidence, dates | — |
 
@@ -72,7 +72,7 @@ Create the gist once, holding the skill files and nothing else:
 
 ```bash
 mkdir -p /tmp/molt
-bash scripts/seed-store.sh --dir /tmp/molt      # writes <skill>.yml per skill
+bash scripts/seed-store.sh --dir /tmp/molt      # writes rules-<skill>.yml per skill
 gh gist create --desc "molt" /tmp/molt/*.yml
 ```
 
@@ -96,7 +96,7 @@ topic. An existing store that carries them is cleaned by
 `scripts/prune-store.sh`, which runs at the end of every install.
 
 Then symlink the skills and start a session. If you skipped seeding, the first
-run for a skill adds `<skill>.yml` to the gist from the seed rules. Topic files are
+run for a skill adds `rules-<skill>.yml` to the gist from the seed rules. Topic files are
 added when a task needs knowledge that is not there yet.
 
 If you do not have a gist id yet, the skill should offer to create one instead of
@@ -106,7 +106,7 @@ guessing.
 
 ```bash
 gh gist view <id> --files                        # what the store holds
-gh gist view <id> --filename debugging.yml --raw
+gh gist view <id> --filename rules-debugging.yml --raw
 gh gist view <id> --filename topics.yml --raw      # only when a topic exists
 ```
 
@@ -133,14 +133,14 @@ Save the document to a temporary file, then replace the gist file:
 
 ```bash
 mkdir -p /tmp/molt
-# write the document to /tmp/molt/debugging.yml first
-gh gist edit <id> --filename debugging.yml /tmp/molt/debugging.yml
+# write the document to /tmp/molt/rules-debugging.yml first
+gh gist edit <id> --filename rules-debugging.yml /tmp/molt/rules-debugging.yml
 ```
 
 First time, add it instead:
 
 ```bash
-gh gist edit <id> --add /tmp/molt/debugging.yml
+gh gist edit <id> --add /tmp/molt/rules-debugging.yml
 ```
 
 Topic files are written the same way. `topics.yml` comes with the first topic, not
@@ -149,7 +149,7 @@ before it.
 Then read it back:
 
 ```bash
-gh gist view <id> --filename debugging.yml --raw
+gh gist view <id> --filename rules-debugging.yml --raw
 ```
 
 The read-back is mandatory. A write is not persisted until a read proves it.
@@ -167,7 +167,7 @@ they differ in history:
 ```bash
 gh gist clone <id> /tmp/molt-store
 cd /tmp/molt-store
-# edit debugging.yml
+# edit rules-debugging.yml
 git commit -am "debugging: confirm D3 (+0.05); retire D6 as too slow"
 git push
 ```
@@ -180,7 +180,7 @@ API equivalent, if the harness has HTTP but not `gh`:
 
 ```text
 PATCH /gists/<id>
-{ "files": { "debugging.yml": { "content": "..." } } }
+{ "files": { "rules-debugging.yml": { "content": "..." } } }
 ```
 
 ## Concurrency
@@ -223,7 +223,7 @@ Details of the block: [`memory.md`](memory.md).
 
 ## Bootstrapping a skill
 
-If `<skill>.yml` does not exist in the gist:
+If `rules-<skill>.yml` does not exist in the gist:
 
 - take the **Seed rules** from `SKILL.md`;
 - assign ids (`D1`, `D2`, …);

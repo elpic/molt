@@ -6,7 +6,7 @@
 """Convert a legacy Markdown molt rule file to the YAML store.
 
 Reads one `<skill>.md` from a gist or a local file, parses the Active,
-Probation, and Retired sections, and emits `<skill>.yml` per
+Probation, and Retired sections, and emits `rules-<skill>.yml` per
 protocol/rules-format.md. Read-only: it never edits the gist.
 
   uv run --no-project --with pyyaml scripts/migrate_rule_store.py \
@@ -16,7 +16,7 @@ protocol/rules-format.md. Read-only: it never edits the gist.
     --file debugging.md --skill debugging --stdout
 
   uv run --no-project --with pyyaml scripts/migrate_rule_store.py \
-    --check /tmp/molt-yaml/debugging.yml
+    --check /tmp/molt-yaml/rules-debugging.yml
 """
 
 from __future__ import annotations
@@ -366,7 +366,7 @@ def main() -> int:
         return 0
 
     args.out.mkdir(parents=True, exist_ok=True)
-    target = args.out / f"{document['skill']}.yml"
+    target = args.out / f"rules-{document['skill']}.yml"
     target.write_text(rendered, encoding="utf-8")
 
     counts: dict[str, int] = {}

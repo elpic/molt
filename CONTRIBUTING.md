@@ -12,7 +12,7 @@ learning belongs in your gist, not in this repository.
 4. Copy `LEARNING.md` from another skill or `_template`. It is the first-class
    learning loop and should stay the same across the pack.
 5. Do **not** add a `RULES.md`, a store id, or a config file. The gist holds the
-   variable rules as `<skill>.yml`.
+   variable rules as `rules-<skill>.yml`.
 6. Test it in at least one real harness with a real gist: seed the file, write
    one change, then start a new session and confirm it is retrieved.
 7. Open a PR. Say which harness, which task, and which gist command you used.
@@ -24,7 +24,7 @@ a hardcoded map.
 
 ## Seeds versus rules
 
-Seeds ship in `SKILL.md`; the variable rules live in the gist as `<skill>.yml`.
+Seeds ship in `SKILL.md`; the variable rules live in the gist as `rules-<skill>.yml`.
 
 - Seeds are unverified hypotheses, written into the gist as `probation` on the
   first run.

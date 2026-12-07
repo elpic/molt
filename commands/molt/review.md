@@ -5,7 +5,7 @@ disable-model-invocation: true
 
 Review the molt skill named by $ARGUMENTS.
 
-1. Read the `STORE:` line, load `<skill>.yml`, and load the topic files it touches from `topics.yml`.
+1. Read the `STORE:` line, load `rules-<skill>.yml`, and load the topic files it touches from `topics.yml`.
 2. Read `<pack>/skills/<skill>/EVAL.md` and `LEARNING.md` for the success criteria and the learning loop.
 3. For each rule decide: confirm, refine, retire, or leave. Require a specific reason for every change.
 4. Flag contradictions, rules with no evidence, rules whose `applies_to` no longer matches, and Active content over the soft budget.

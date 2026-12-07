@@ -10,14 +10,14 @@ All notable changes are documented here. The format follows
 
 ### Changed
 
-- The store has a `_molt.yml` manifest. GitHub uses the first file name in the
-  gist header, so the manifest makes the header read `_molt.yml` instead of
-  `code-review.yml`.
+- The store has a `molt.md` README and `rules-<skill>.yml` rule files. GitHub
+  uses the first file name in the gist header, so the header reads `molt.md`
+  instead of a skill file.
 - Delivery now computes the version from Conventional Commits on every push to
   `main`: `fix`/`perf` patch, `feat` minor, `feat!` or `BREAKING CHANGE` major.
   It tags, releases, and injects the version into the Pages deploy.
 - The store gist is named `molt`; the files stay one per skill.
-- The store is now one `<skill>.yml` per skill. `SKILL.md` keeps the general
+- The store is now one `rules-<skill>.yml` file per skill. `SKILL.md` keeps the general
   procedure and seed rules; the variable state is YAML with `applies_to`,
   `scope`, `confidence`, and dated evidence.
 - `LEARNING.md` is a first-class file in every skill. It holds the learning loop,

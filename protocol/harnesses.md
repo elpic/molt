@@ -8,7 +8,7 @@ indexed by `topics.yml` once a topic exists); harness memory is the offline fall
 
 ```text
         ~/.molt/skills/<name>/              shared gist
-        ├── SKILL.md                        <skill>.yml
+        ├── SKILL.md                        rules-<skill>.yml
         ├── EVAL.md                         (one file per skill)
         └── LEARNING.md                     (the learning loop)
                  ▲                                 ▲

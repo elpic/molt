@@ -31,7 +31,7 @@ curl -fsSL .../install.sh | bash -s -- --no-opencode
 The script is idempotent: re-running pulls the pack and updates the config block
 in place. It also prunes the gist to the expected set, so a store made by an
 older install loses its `README.md`, its legacy `<skill>.md` files, and any empty
-`index.md`. Seeding is additive: a `<skill>.yml` that already exists is never
+`index.md`. Seeding is additive: a `rules-<skill>.yml` that already exists is never
 overwritten. It never writes a rules file.
 
 ## Manual setup
@@ -140,7 +140,7 @@ no `README.md`, and `topics.yml` only once a topic exists.
 
 ```bash
 mkdir -p /tmp/molt
-bash ~/.molt/scripts/seed-store.sh --dir /tmp/molt   # <skill>.yml per skill
+bash ~/.molt/scripts/seed-store.sh --dir /tmp/molt   # rules-<skill>.yml per skill
 gh gist create --desc "molt" /tmp/molt/*.yml
 ```
 
@@ -155,7 +155,7 @@ STORE: gist 0123456789abcdef0123456789abcdef
 private: anyone with the URL can read it. Do not put client names, credentials,
 or internal incidents in it.
 
-The first run of each skill adds `<skill>.yml` to the gist from its seed rules.
+The first run of each skill adds `rules-<skill>.yml` to the gist from its seed rules.
 Topic files are added when a task needs knowledge that is not there yet.
 
 ## 2b. Topic knowledge
@@ -193,7 +193,7 @@ otherwise treat its artifact as a Claude-only fallback.
 
 Start a **new session** and ask:
 
-> Read `debugging.yml` from the molt gist and quote the first `active` rule.
+> Read `rules-debugging.yml` from the molt gist and quote the first `active` rule.
 
 A working install reads the gist (or the fallback block) and quotes a rule. If
 the file is missing, it should offer to seed it.

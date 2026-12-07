@@ -190,7 +190,7 @@ create_store() {
   trap 'rm -rf "${work:-}"' EXIT
 
   # Create the gist from the skill files themselves. A brand-new store holds
-  # exactly what the protocol expects: <skill>.yml and nothing else. No README
+  # exactly what the protocol expects: molt.md and rules-<skill>.yml. No other README
   # and no topic index, which only exist as noise to prune later.
   local args=(--dir "$work")
   if [ "$SEED_STORE" = 1 ]; then
@@ -200,6 +200,9 @@ create_store() {
   fi
 
   files=("$work"/*.yml)
+  if [ -f "$work/molt.md" ]; then
+    files=("$work/molt.md" "${files[@]}")
+  fi
   if [ "${#files[@]}" = 0 ]; then
     say "    no skill files to write; store creation skipped"
     rm -rf "$work"
@@ -237,7 +240,7 @@ seed_store() {
   fi
 }
 
-# The store holds only what a run reads: <skill>.yml and topic-*.md, plus
+# The store holds only what a run reads: rules-<skill>.yml and topic-*.md, plus
 # topics.yml while topics exist. A gist made by an older installer carries a
 # README.md, rule .md files, or an empty index.md; remove them here so the file
 # set stays closed.
@@ -273,7 +276,7 @@ STORE: gist $STORE_ID
 MEMORY SLOT: $file
 
 Portable skills live in $MOLT_DIR/skills. Before a matching task, load
-\`<skill>.yml\` from the gist, follow the procedure, and update the gist afterwards.
+\`rules-<skill>.yml\` from the gist, follow the procedure, and update the gist afterwards.
 Each skill has a \`LEARNING.md\`; read it before acting and after every run.
 Say so in one line before acting, so the user can see the skill in play:
 \`molt: <skill> — <active> active, <probation> probation\`.

@@ -1,6 +1,6 @@
 # Rule format
 
-One `<skill>.yml` per skill. The file is plain YAML, so a human, an agent, and a
+One `rules-<skill>.yml` per skill. The file is plain YAML, so a human, an agent, and a
 diff viewer all read the same thing. The canonical copy is in the shared gist;
 the offline fallback is a `molt:<skill>` block in harness memory.
 
@@ -160,7 +160,7 @@ a pointer.
 The gist API has no conditional write, so the rule is **fetch, merge, write,
 read back**:
 
-1. read `<skill>.yml`;
+1. read `rules-<skill>.yml`;
 2. merge by `id`, keeping every evidence item and the later confirmation date;
 3. write the file;
 4. read it back. A write is not persisted until the read proves it.
@@ -225,7 +225,7 @@ Retiring a rule:
 
 ## Where the document lives
 
-The canonical copy is `<skill>.yml` in the shared secret gist. When the gist is
+The canonical copy is `rules-<skill>.yml` in the shared secret gist. When the gist is
 unreachable, the skill writes the same shape to a `molt:<skill>` block in harness
 memory and marks it `unsynced`; the next reachable run merges it back.
 

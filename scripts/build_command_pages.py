@@ -27,7 +27,7 @@ PAGES = {
 
 <h2>What it shows</h2>
 <ul>
-<li><strong>Skills.</strong> Every <code>&lt;skill&gt;.yml</code> in the gist with `active`, `probation`, and `retired` counts, the oldest evidence date, and any rule that has no evidence line.</li>
+<li><strong>Skills.</strong> Every <code>rules-&lt;skill&gt;.yml</code> in the gist with `active`, `probation`, and `retired` counts, the oldest evidence date, and any rule that has no evidence line.</li>
 <li><strong>Topics.</strong> <code>topic-*.md</code> files with confidence, updated date, and review after, read through <code>topics.yml</code> when it exists. Overdue topics are flagged.</li>
 <li><strong>Unseeded skills.</strong> Skills that have no file in the gist yet, so you know a first run will create one.</li>
 <li><strong>Fallback queue.</strong> Any <code>molt:&lt;skill&gt;</code> block marked <code>unsynced: true</code>.</li>
@@ -76,7 +76,7 @@ flags: debugging D11 has no evidence; 1 unsynced block in ~/.claude/CLAUDE.md</c
 
 <h2>What happens</h2>
 <ol>
-<li>Reads the <code>STORE:</code> line and the current <code>&lt;skill&gt;.yml</code>.</li>
+<li>Reads the <code>STORE:</code> line and the current <code>rules-&lt;skill&gt;.yml</code>.</li>
 <li>If the file is missing, seeds it from <code>skills/&lt;skill&gt;/SKILL.md</code> as `probation`.</li>
 <li>Merges by rule id. Existing evidence items are kept.</li>
 <li>Adds the new rule as `probation` with a dated evidence item and a specific reason.</li>
@@ -160,7 +160,7 @@ flags: debugging D11 has no evidence; 1 unsynced block in ~/.claude/CLAUDE.md</c
 
 <h2>What it does</h2>
 <ol>
-<li>Prunes files the store does not need: anything that is not <code>_molt.yml</code>, <code>&lt;skill&gt;.yml</code>, <code>topic-*.md</code>, or <code>topics.yml</code> with topics behind it.</li>
+<li>Prunes files the store does not need: anything that is not <code>molt.md</code>, <code>rules-&lt;skill&gt;.yml</code>, <code>topic-*.md</code>, or <code>topics.yml</code> with topics behind it.</li>
 <li>Finds every <code>molt:&lt;skill&gt;</code> block marked <code>unsynced: true</code>.</li>
 <li>Reads the matching gist file.</li>
 <li>Merges by rule id, keeping every evidence item.</li>
@@ -201,7 +201,7 @@ flags: debugging D11 has no evidence; 1 unsynced block in ~/.claude/CLAUDE.md</c
 <li><strong>Commands.</strong> The <code>molt/</code> command files are linked into both harnesses.</li>
 <li><strong>Store.</strong> The <code>STORE:</code> ids in both memory files match.</li>
 <li><strong>Gist.</strong> <code>gh gist view &lt;id&gt; --files</code> works and the skill and topic files are listed.</li>
-<li><strong>File set.</strong> It holds <code>_molt.yml</code>, <code>&lt;skill&gt;.yml</code>, <code>topic-*.md</code>, and <code>topics.yml</code> when topics exist. Nothing else: no <code>README.md</code>, no <code>topics.yml</code> without topics, no stray exports.</li>
+<li><strong>File set.</strong> It holds <code>molt.md</code>, <code>rules-&lt;skill&gt;.yml</code>, <code>topic-*.md</code>, and <code>topics.yml</code> when topics exist. Nothing else: no <code>README.md</code>, no <code>topics.yml</code> without topics, no stray exports.</li>
 <li><strong>Fallback.</strong> Any <code>unsynced: true</code> blocks are reported.</li>
 </ul>
 
@@ -252,7 +252,7 @@ result     install looks correct</code></pre>
 <p>Local skills live in <code>~/.molt-local/skills/</code>. The installer links both the pack and the local directory, so they survive <code>git pull</code>. They are not in the upstream repository and do not appear on another machine.</p>
 
 <h2>First use</h2>
-<p>The first real run seeds <code>&lt;name&gt;.yml</code> in the gist from the new skill's seed rules, as `probation`. From then on it learns like any other skill.</p>
+<p>The first real run seeds <code>rules-&lt;name&gt;.yml</code> in the gist from the new skill's seed rules, as `probation`. From then on it learns like any other skill.</p>
 
 <h2>Contributing it</h2>
 <p>When the procedure is stable, copy the folder to <code>skills/&lt;name&gt;</code> in the pack and open a pull request. Do not move learned rules into the pack; they stay in the gist.</p>
@@ -273,7 +273,7 @@ result     install looks correct</code></pre>
 <h2>What it shows</h2>
 <ul>
 <li><strong>The revision</strong> and when it was written.</li>
-<li><strong>The file</strong> that changed: one <code>&lt;skill&gt;.yml</code> per write.</li>
+<li><strong>The file</strong> that changed: one <code>rules-&lt;skill&gt;.yml</code> per write.</li>
 <li><strong>The rule ids</strong> that moved: added <code>+</code>, refined or confirmed <code>~</code>, retired <code>-</code>, with confidence before and after.</li>
 <li><strong>The evidence item</strong> that justified it. This is the "why".</li>
 </ul>
@@ -290,7 +290,7 @@ result     install looks correct</code></pre>
 cache ~/.cache/molt/2c8aae63…
 
 a3a3b1f  2026-12-06 14:05  debugging: seed from SKILL.md
-    debugging.yml
+    rules-debugging.yml
     +  - id: D1
     +    status: probation
     +    confidence: 0.5
@@ -317,10 +317,10 @@ a3a3b1f  2026-12-06 14:05  debugging: seed from SKILL.md
 
 <h2>Scopes</h2>
 <ul>
-<li><code>skill &lt;name&gt;</code> — remove <code>&lt;name&gt;.yml</code> only.</li>
+<li><code>skill &lt;name&gt;</code> — remove <code>rules-&lt;name&gt;.yml</code> only.</li>
 <li><code>topic &lt;slug&gt;</code> — remove <code>topic-&lt;slug&gt;.md</code> and its entry in <code>topics.yml</code>, when the index exists.</li>
 <li><code>seeds</code> — remove files that still contain nothing but seed evidence. This is the one to reach for after an install that seeded everything and you do not want the hypotheses.</li>
-<li><code>all</code> — remove every skill and topic file, then <code>topics.yml</code>. Keep <code>_molt.yml</code>. It returns with the first new topic. The gist survives.</li>
+<li><code>all</code> — remove every skill and topic file, then <code>topics.yml</code>. Keep <code>molt.md</code>. It returns with the first new topic. The gist survives.</li>
 </ul>
 
 <h2>Usage</h2>
@@ -338,7 +338,7 @@ a3a3b1f  2026-12-06 14:05  debugging: seed from SKILL.md
 </ol>
 
 <h2>Nothing is lost</h2>
-<p>The gist keeps a revision per write, so a cleared rule is still in history. Clone the gist and <code>git revert</code> the revision, or <code>git show &lt;rev&gt;:&lt;skill&gt;.yml</code> to recover a file. Use <code>/molt/history</code> to find the revision first.</p>
+<p>The gist keeps a revision per write, so a cleared rule is still in history. Clone the gist and <code>git revert</code> the revision, or <code>git show &lt;rev&gt;:rules-&lt;skill&gt;.yml</code> to recover a file. Use <code>/molt/history</code> to find the revision first.</p>
 
 <h2>Reseeding</h2>
 <p>After a clear, <code>bash ~/.molt/scripts/seed-store.sh</code> writes the missing files again from each <code>SKILL.md</code>, as `probation` with seed evidence. The installer does this on a fresh install unless you pass <code>--no-seed</code>.</p>
