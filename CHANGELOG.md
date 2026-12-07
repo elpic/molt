@@ -8,6 +8,10 @@ All notable changes are documented here. The format follows
 
 ### Fixed
 
+- The behavior HTTP transport retries an empty or failed response twice with
+  backoff and reports the finish reason. The first real run had one or two
+  transient empty responses per suite, in different cases each time.
+
 - The Behavior Evals gate fails when the current run has transport errors, even
   when the baseline failed the same way. The first nightly run had 12/12
   transport errors on both sides and passed as "no regression".
