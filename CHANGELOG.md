@@ -10,6 +10,8 @@ All notable changes are documented here. The format follows
 
 ### Changed
 
+- `code-review` now covers repository audits as well as diffs. Its seeds add an
+  upgrade-path check and a release-deploy check.
 - The store has a `molt.md` README and `rules-<skill>.yml` rule files. GitHub
   uses the first file name in the gist header, so the header reads `molt.md`
   instead of a skill file.

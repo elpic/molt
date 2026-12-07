@@ -177,7 +177,7 @@ is_pure_seed() {
   if printf '%s\n' "$body" | grep -q '^rules: \[\]'; then
     return 0
   fi
-  printf '%s\n' "$body" | grep -q '^  - id:' || return 1
+  printf '%s\n' "$body" | grep -Eq '^[[:space:]]*- id:' || return 1
   printf '%s\n' "$body" | grep -q 'seed:' || return 1
   if printf '%s\n' "$body" | grep -q 'status: active'; then
     return 1
@@ -256,7 +256,7 @@ main() {
       file="rules-$skill.yml"
       out="$WORK/$file"
       seed_rules "$dir/SKILL.md" "$out" "$skill" "$(prefix_for "$dir/SKILL.md" "$skill")"
-      count=$(grep -c '^  - id:' "$out" || true)
+      count=$(grep -Ec '^[[:space:]]*- id:' "$out" || true)
       if [ "$count" = 0 ]; then
         say "  skipped $file (no seeds)"
         continue
