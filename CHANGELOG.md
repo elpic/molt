@@ -8,6 +8,9 @@ All notable changes are documented here. The format follows
 
 ### Fixed
 
+- A revert is a patch release. `revert:` and GitHub's `Revert "feat: ..."` title
+  both changed the code but produced no release, so undoing a shipped feature
+  never reached a tag.
 - The site no longer publishes `docs/commands-index-template.html`. It is a
   build input for the command pages, not a page. Integration now fails if either
   docs template is missing from the Jekyll `exclude` list.

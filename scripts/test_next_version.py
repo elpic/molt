@@ -25,6 +25,11 @@ def main() -> int:
         == "major",
         "breaking body",
     )
+    check(bump_for([Commit("revert: feat: add commands", "")]) == "patch", "revert")
+    check(
+        bump_for([Commit('Revert "feat: add commands" (#61)', "")]) == "patch",
+        "github revert title",
+    )
     check(bump_for([Commit("chore: tidy docs", "")]) == "none", "chore")
     check(
         bump_for([Commit("fix: one", ""), Commit("feat: two", "")]) == "minor",

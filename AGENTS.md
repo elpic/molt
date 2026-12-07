@@ -85,8 +85,8 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
 ## Delivery
 
 - `.github/workflows/delivery.yml` deploys on every push to `main`, and releases
-  when Conventional Commits call for it: `fix`/`perf` patch, `feat` minor,
-  `feat!` or `BREAKING CHANGE` major, other types no release.
+  when Conventional Commits call for it: `fix`/`perf`/revert patch, `feat`
+  minor, `feat!` or `BREAKING CHANGE` major, other types no release.
 - On a release it tags the merge commit and creates the release; the Pages build
   always deploys, and injects the newest version the page should show.
 - Do not hand-edit the version badge for a release; the deploy replaces it.
