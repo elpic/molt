@@ -21,6 +21,10 @@ All notable changes are documented here. The format follows
 
 ### Changed
 
+- Integration runs on pull requests only. Branch protection requires both checks
+  and an up-to-date branch, so the tested head matches `main` at merge and a
+  push to `main` no longer re-runs the suite.
+
 - The `index.html` version badge is a `v0.0.0-dev` placeholder. Delivery replaces
   it at deploy time, so checking out a tag no longer shows the old `v0.2.0`
   source badge next to the release.

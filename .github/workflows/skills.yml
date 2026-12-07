@@ -1,8 +1,9 @@
 name: Integration
 
+# Pull requests only. Branch protection requires both jobs and requires the
+# branch to be up to date with main, so a merge is tested against the current
+# base instead of re-running on every push to main.
 on:
-  push:
-    branches: [main]
   pull_request:
 
 permissions:
