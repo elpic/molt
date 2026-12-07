@@ -103,8 +103,17 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
 
 - `scripts/eval_store.py` scores evolution and rule health from the store and its
   history. It reads through `store.sh`, so every backend works.
-- `commands/molt/eval.md` is the prompt wrapper. Do not make eval write; a stuck
-  skill gets a proposal through `review` or `add`.
+- `evals/suites/<skill>.yaml` holds behavior cases: `vars.input` plus promptfoo
+  `assert` expectations. `evals/promptfooconfig.yaml` wires them to
+  `evals/provider.js`, which runs the skill through OpenCode with tools off.
+- `bash scripts/run-evals.sh` runs the cases and appends a pass-rate summary to
+  `evals/history.jsonl`. Use `MOLT_PROMPT_REF` for a released baseline and
+  `MOLT_EVAL_WITH_STORE=1` to include live rules. It needs Node and a signed-in
+  model, so it is not a CI check.
+- `scripts/test_eval_suites.py` validates the suites without a model and runs in
+  CI. Every skill needs a suite; do not loosen an assertion to make a run pass.
+- `commands/molt/eval.md` and `commands/molt/evals.md` are the prompt wrappers.
+  Neither writes. A stuck skill gets a proposal through `review` or `add`.
 - Test with
   `uv run --no-project --with pyyaml python scripts/test_eval_store.py`.
 

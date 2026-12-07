@@ -1,0 +1,38 @@
+---
+description: Run the YAML behavior evals through promptfoo and compare pass rates
+disable-model-invocation: true
+---
+
+Run the molt behavior evals: $ARGUMENTS
+
+```bash
+bash <pack>/scripts/run-evals.sh $ARGUMENTS
+```
+
+The cases live in `evals/suites/<skill>.yaml`. Each case provides an input and
+the expected output as assertions:
+
+```yaml
+- description: 'reproduces before proposing a fix'
+  vars:
+    skill: debugging
+    input: |
+      The checkout test fails once in twenty runs...
+  assert:
+    - type: icontains
+      value: reproduc
+```
+
+1. Run the suite. It needs Node (`npx`) and a signed-in OpenCode model.
+2. Read the result table and the history line it appends to
+   `evals/history.jsonl`. The history is how evolution becomes visible: the same
+   cases run against different prompts produce comparable pass rates.
+3. To compare against a released prompt, set the ref:
+   `MOLT_PROMPT_REF=v0.7.0 bash <pack>/scripts/run-evals.sh`.
+4. To run against the live store rules, set `MOLT_EVAL_WITH_STORE=1`.
+5. A failing case is a finding, not a reason to loosen the assertion. Name the
+   prompt or rule that should change; do not edit the case to make it pass
+   unless the expectation itself was wrong.
+
+`python3 <pack>/scripts/test_eval_suites.py` validates the YAML without calling
+a model. Adding a case is one YAML entry; no script change.

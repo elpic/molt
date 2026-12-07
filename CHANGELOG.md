@@ -26,6 +26,12 @@ All notable changes are documented here. The format follows
 
 ### Added
 
+- Behavior evals: `evals/suites/<skill>.yaml` states an input and the output the
+  skill must produce, and `scripts/run-evals.sh` runs them through promptfoo and
+  OpenCode. Each run appends a pass-rate summary to `evals/history.jsonl`, so a
+  prompt change is judged by behavior over time. `MOLT_PROMPT_REF` runs a released
+  baseline, `MOLT_EVAL_WITH_STORE=1` includes live rules, and
+  `scripts/test_eval_suites.py` validates the YAML in CI without a model.
 - `/molt/eval` scores whether the store is actually evolving. It compares the
   current rules with the newest revision at or before the window start and
   reports evidence added, rules added or retired, refinements, status changes,

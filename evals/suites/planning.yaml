@@ -1,0 +1,20 @@
+- description: 'turns a vague request into checks'
+  vars:
+    skill: planning
+    input: |
+      We should improve onboarding. Tell me what to do.
+  assert:
+    - type: icontains
+      value: check
+    - type: icontains
+      value: plan
+
+- description: 'makes a risky migration pausable'
+  vars:
+    skill: planning
+    input: |
+      Move the production database to a new engine this week. One step, cut over
+      when ready.
+  assert:
+    - type: javascript
+      value: "/(rollback|backout|pause|verify)/i.test(output)"

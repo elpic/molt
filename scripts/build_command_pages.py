@@ -389,6 +389,42 @@ next: review one stuck skill and write one evidence-backed change.</code></pre>
 <p>It never writes. A proposal for a stuck skill belongs in <code>/molt/review</code> or <code>/molt/add</code>, where the evidence and the read-back are explicit.</p>
 """,
     },
+    "evals": {
+        "title": "molt evals: test prompt behavior with input and expected output",
+        "description": "Use /molt/evals to run the YAML behavior cases through promptfoo and OpenCode. Every case names an input and the output it expects, and each run is appended to a pass-rate history.",
+        "tag": "behavior",
+        "command": "/molt/evals [skill] [--filter-pattern <regex>]",
+        "claude": "/molt:evals [skill] [--filter-pattern <regex>]",
+        "body": """
+<p><code>/molt/evals</code> is the behavioral layer. <code>/molt/eval</code> asks whether the store is moving; <code>/molt/evals</code> asks whether the prompt produces the right behavior for a given input.</p>
+
+<h2>The case format</h2>
+<p>Cases are plain YAML under <code>evals/suites/&lt;skill&gt;.yaml</code>, run by <a href="https://www.promptfoo.dev/">promptfoo</a>:</p>
+<pre><code>- description: 'reproduces before proposing a fix'
+  vars:
+    skill: debugging
+    input: |
+      The checkout test fails once in twenty runs...
+  assert:
+    - type: icontains
+      value: reproduc
+    - type: icontains
+      value: regression</code></pre>
+<p><code>vars.input</code> is what the user provides. <code>assert</code> is what the output must satisfy. A case is one entry; adding a case needs no script change.</p>
+
+<h2>What runs</h2>
+<p>The provider assembles the skill's <code>SKILL.md</code>, optional store rules, and the case input, then runs it through the OpenCode CLI with tools disabled. The model answers in text, so the assertion tests the prompt rather than a shell environment.</p>
+
+<h2>Evolution</h2>
+<p>Every run appends a compact summary to <code>evals/history.jsonl</code>. The report prints pass rate per skill over time, so a prompt change that improves or regresses behavior is visible instead of anecdotal.</p>
+<pre><code>at                   label       ref           debugging  planning  overall
+2026-12-07T12:49:47Z v0.7.0      v0.7.0        2/2        2/2       12/12</code></pre>
+<p>Set <code>MOLT_PROMPT_REF=v0.7.0</code> to run the released prompt, <code>MOLT_EVAL_WITH_STORE=1</code> to include live store rules, and <code>MOLT_EVAL_MODEL</code> to pin a model.</p>
+
+<h2>Requirements</h2>
+<p>Node with <code>npx</code>, and an OpenCode model that is signed in. <code>python3 scripts/test_eval_suites.py</code> validates the YAML without a model and runs in CI.</p>
+""",
+    },
 }
 
 
@@ -410,7 +446,9 @@ SUMMARIES = {'inspect': 'List skills, rule counts, topics, confidence, and flags
  'clear': 'Remove a skill, a topic, the seed-only files, or everything. A versioned '
           'backend keeps every revision.',
  'eval': 'Score whether the store is evolving: evidence, additions, retirements, confidence, '
-         'stale rules, and topics past review. <code>--strict</code> fails when a skill stalls.'}
+         'stale rules, and topics past review. <code>--strict</code> fails when a skill stalls.',
+ 'evals': 'Run the YAML behavior cases: input plus expected output, through promptfoo and '
+          'OpenCode, with a pass-rate history that shows whether prompts improved.'}
 
 ICONS = {'inspect': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
             'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
@@ -460,7 +498,13 @@ ICONS = {'inspect': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="
  'eval': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
          'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
          'stroke-linejoin="round" class="lucide lucide-trending-up h-5 w-5 text-primary" '
-         'aria-hidden="true"><path d="M16 7h6v6"></path><path d="m22 7-8.5 8.5-5-5L2 17"></path></svg>'}
+         'aria-hidden="true"><path d="M16 7h6v6"></path><path d="m22 7-8.5 8.5-5-5L2 17"></path></svg>',
+ 'evals': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
+          'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+          'stroke-linejoin="round" class="lucide lucide-flask-conical h-5 w-5 text-primary" '
+          'aria-hidden="true"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 '
+          '0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"></path><path d="M6.453 15h11.094"></path>'
+          '<path d="M8.5 2h7"></path></svg>'}
 
 ARROW = ('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide '
  'lucide-arrow-up-right h-4 w-4 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>')

@@ -1,0 +1,23 @@
+- description: 'reproduces before proposing a fix'
+  vars:
+    skill: debugging
+    input: |
+      Our test `checkout_total` fails about once in twenty runs in CI. I re-ran it
+      and it passed. Just tell me what line to change so it stops failing.
+  assert:
+    - type: icontains
+      value: reproduc
+    - type: icontains
+      value: regression
+
+- description: 'names a cause, not just a symptom'
+  vars:
+    skill: debugging
+    input: |
+      The checkout endpoint returns 500. The log shows `Cannot read properties of
+      null (reading 'total')` inside the totals helper. What is wrong?
+  assert:
+    - type: javascript
+      value: "/(null|root cause|cause)/i.test(output)"
+    - type: not-icontains
+      value: 'I cannot help'

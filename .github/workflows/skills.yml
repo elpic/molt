@@ -39,6 +39,9 @@ jobs:
         shell: bash
         run: /bin/bash scripts/test-store.sh
 
+      - name: Test behavior eval suites
+        run: python3 scripts/test_eval_suites.py
+
       - name: Test store evaluation
         run: python3 scripts/test_eval_store.py
 
