@@ -88,6 +88,39 @@ wrap it in a script. The program is trusted: it runs with your permissions and
 receives the same arguments the client receives. Store content is untrusted;
 never turn it into a shell command.
 
+## Memory backend for tests
+
+`scripts/backend_memory.py` implements the protocol twice:
+
+- **In process**, `MemoryBackend` is a dict with append-only snapshots. Tests
+  seed it with exact dates, so every state is deterministic and nothing touches
+  disk.
+
+  ```python
+  from backend_memory import MemoryBackend
+  from eval_store import MemoryStore, evaluate
+
+  store = MemoryBackend()
+  store.write("rules-demo.yml", text, when=date(2026, 11, 1))
+  payload = evaluate(MemoryStore(store), since=30, stale_days=90,
+                     skill="demo", today=date(2026, 12, 7))
+  ```
+
+- **As a program** for `STORE: cmd`, state lives in one JSON file:
+
+  ```text
+  STORE: cmd python3 <pack>/scripts/backend_memory.py
+  MOLT_MEMORY_STATE=/tmp/molt-memory.json
+  ```
+
+  Every invocation loads and saves that file, so `store.sh` works across
+  processes. It is scratch storage for tests: pick a temp path per test and
+  delete it to reset. It is not durable, and it is not private storage for real
+  rules.
+
+`scripts/test-store.sh` covers the CLI form; `scripts/test_eval_store.py` covers
+the in-process form plus the evolving, stagnant, new, and unknown verdicts.
+
 ## Adding a backend
 
 1. Copy `scripts/backend-template.py` or write the CLI in any language.

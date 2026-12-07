@@ -125,6 +125,7 @@ The installer links every prompt file in `~/.molt/commands/molt/`:
 | new | `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill without touching the shared pack. |
 | history | `/molt:history [skill] [--limit N] [--diff]` | `/molt/history [skill] [--limit N] [--diff]` | Read the store's revisions and the evidence item behind each rule change. |
 | clear | `/molt:clear <skill\|topic\|seeds\|all>` | `/molt/clear <skill\|topic\|seeds\|all>` | Remove a skill, a topic, the seed-only files, or everything. A versioned backend keeps every revision. |
+| eval | `/molt:eval [--since N] [--strict] [--json]` | `/molt/eval [--since N] [--strict] [--json]` | Score whether the store is evolving: evidence, additions, retirements, confidence, stale rules, and topics past review. `--strict` fails when a skill stalls. |
 <!-- molt:commands:end -->
 
 Commands are prompts, not a runtime. They use the tools the agent already has.

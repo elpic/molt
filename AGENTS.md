@@ -82,7 +82,11 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
 - A backend implements `list`, `read`, `write`, `delete`, and optionally
   `history` and `read --rev` for a revision. Unsupported operations exit 2.
 - `scripts/backend-template.py` is the reference implementation to copy.
-- Test with `/bin/bash scripts/test-store.sh`; it uses a fake `gh` and no network.
+  `scripts/backend_memory.py` is the in-memory backend for tests: import
+  `MemoryBackend` in process, or set `STORE: cmd` plus `MOLT_MEMORY_STATE` for a
+  cross-process scratch store.
+- Test with `/bin/bash scripts/test-store.sh`; it uses a fake `gh`, a memory
+  backend, and no network.
 
 ## YAML rule store
 
@@ -94,6 +98,15 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
   read-only and never edits the gist.
 - Test with
   `uv run --no-project --with pyyaml python scripts/test_migrate_rule_store.py`.
+
+## Eval
+
+- `scripts/eval_store.py` scores evolution and rule health from the store and its
+  history. It reads through `store.sh`, so every backend works.
+- `commands/molt/eval.md` is the prompt wrapper. Do not make eval write; a stuck
+  skill gets a proposal through `review` or `add`.
+- Test with
+  `uv run --no-project --with pyyaml python scripts/test_eval_store.py`.
 
 ## Delivery
 

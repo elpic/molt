@@ -193,6 +193,7 @@ The prompt files in `commands/molt/` are linked into both harnesses:
 | `/molt:new <name>` | `/molt/new <name>` | Scaffold a local skill without touching the shared pack. |
 | `/molt:history [skill] [--limit N] [--diff]` | `/molt/history [skill] [--limit N] [--diff]` | Read the store's revisions and the evidence item behind each rule change. |
 | `/molt:clear <skill\|topic\|seeds\|all>` | `/molt/clear <skill\|topic\|seeds\|all>` | Remove a skill, a topic, the seed-only files, or everything. A versioned backend keeps every revision. |
+| `/molt:eval [--since N] [--strict] [--json]` | `/molt/eval [--since N] [--strict] [--json]` | Score whether the store is evolving: evidence, additions, retirements, confidence, stale rules, and topics past review. `--strict` fails when a skill stalls. |
 <!-- molt:commands:end -->
 
 They are prompts, not a runtime. The agent uses the same `gh` and file tools it

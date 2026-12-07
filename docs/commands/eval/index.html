@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>molt eval: prove the store is actually evolving</title>
+<meta name="description" content="Use /molt/eval to compare the store with its history: evidence added, rules added or retired, confidence moved, stale rules, and topics past review. --strict fails when a skill stalls.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="canonical" href="https://elpic.github.io/molt/docs/commands/eval/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="molt eval: prove the store is actually evolving">
+<meta property="og:description" content="Use /molt/eval to compare the store with its history: evidence added, rules added or retired, confidence moved, stale rules, and topics past review. --strict fails when a skill stalls.">
+<meta property="og:url" content="https://elpic.github.io/molt/docs/commands/eval/">
+<meta property="og:image" content="https://elpic.github.io/molt/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="molt eval: prove the store is actually evolving">
+<meta name="twitter:description" content="Use /molt/eval to compare the store with its history: evidence added, rules added or retired, confidence moved, stale rules, and topics past review. --strict fails when a skill stalls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{--bg:#0a0a0a;--panel:#12161b;--text:#f5f5f5;--muted:#9aa4b2;--line:#232a33;--accent:#7dd3a0;--sans:Inter,-apple-system,system-ui,sans-serif;--mono:ui-monospace,"JetBrains Mono",Menlo,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:820px;margin:0 auto;padding:0 24px}
+  header.site{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,10,10,.9);backdrop-filter:blur(8px);z-index:10}
+  header.site .wrap{display:flex;align-items:center;gap:10px;height:56px;font:13px var(--mono);color:var(--muted)}
+  header.site a{color:var(--muted)}
+  header.site a:hover{color:var(--text)}
+  header.site nav{margin-left:auto;display:flex;gap:18px}
+  main{padding:56px 0 40px}
+  .kicker{font:12px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin:0}
+  h1{font-size:clamp(34px,5vw,48px);line-height:1.1;letter-spacing:-1px;margin:12px 0 8px}
+  .usage{font:14px var(--mono);color:var(--muted);margin:0 0 12px}
+  .meta{color:var(--muted);font:13px var(--mono);margin:0 0 36px}
+  article h2{font-size:24px;letter-spacing:-.4px;margin:38px 0 10px}
+  article h3{font-size:19px;margin:26px 0 8px}
+  article p{margin:0 0 16px;color:#d7dbe3}
+  article ul,article ol{margin:0 0 18px;padding-left:22px;color:#d7dbe3}
+  article li{margin:6px 0}
+  article a{text-decoration:underline;text-decoration-color:#2f6b4a}
+  code{font:13px var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+  pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto}
+  pre code{background:none;border:0;padding:0}
+  blockquote{border-left:2px solid var(--accent);margin:20px 0;padding:2px 0 2px 16px;color:var(--muted)}
+  .callout{margin:40px 0 0;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);font-size:14px}
+  .more{margin:22px 0 0;font:13px var(--mono);color:var(--muted)}
+  footer.site{border-top:1px solid var(--line);margin-top:64px;padding:22px 0 40px;color:var(--muted);font:12px var(--mono)}
+  footer.site .wrap{display:flex;gap:12px;flex-wrap:wrap}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"molt eval: prove the store is actually evolving","description":"Use /molt/eval to compare the store with its history: evidence added, rules added or retired, confidence moved, stale rules, and topics past review. --strict fails when a skill stalls.","datePublished":"2026-12-06","dateModified":"2026-12-06","author":{"@type":"Person","name":"elpic"},"publisher":{"@type":"Organization","name":"molt"},"mainEntityOfPage":"https://elpic.github.io/molt/docs/commands/eval/"}</script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="/molt/">elpic</a><span>/</span><a href="/molt/">molt</a><span>/</span><a href="/molt/docs/commands/">commands</a>
+  <nav><a href="/molt/">Home</a><a href="/molt/docs/">Guides</a><a href="https://github.com/elpic/molt/tree/main/protocol">Protocol</a><a href="https://github.com/elpic/molt">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <p class="kicker">command</p>
+  <h1>eval</h1>
+  <p class="usage">/molt/eval [--since N] [--strict] [--json]</p>
+  <p class="meta">Updated 2026-12-06 · read-only</p>
+  <article><p><code>/molt/eval</code> answers one question: are these prompts actually learning, or just sitting there? It reads the store and, when the backend has history, compares the current rules with the newest revision at or before the window start.</p>
+
+<h2>What it measures</h2>
+<ul>
+<li><strong>Movement.</strong> Rules added, rules retired, rules refined, status changes, evidence items added, and the confidence delta inside the window.</li>
+<li><strong>State per skill.</strong> <code>evolving</code>, <code>stagnant</code>, <code>decaying</code>, <code>new</code> (all history is inside the window), <code>unknown</code> (the backend has no history), or <code>unseeded</code>.</li>
+<li><strong>Rule health.</strong> Missing evidence, an active rule below 0.30 confidence, a seed with no dated observation, a retirement without a reason, stale evidence, and an active block over the soft budget.</li>
+<li><strong>Topic health.</strong> Overdue reviews, index entries with no file, and topic files missing from the index.</li>
+</ul>
+
+<h2>Usage</h2>
+<pre><code>/molt/eval
+/molt/eval --since 90
+/molt/eval --strict
+/molt/eval --json</code></pre>
+<p><code>--strict</code> exits non-zero when a skill is stagnant or decaying, or when health fails. Use it in a periodic check, not on every session.</p>
+
+<h2>Output</h2>
+<pre><code>store gist 2c8aae63 · window 30d · 12 revision(s)
+
+skill          rules  active  prob   ret  +add  ret  evid    conf  last         state
+debugging         12       9     2     1     1    0     4   +0.15  2026-12-05   evolving
+planning           4       2     2     0     0    0     0   +0.00  2026-11-02   stagnant
+
+topics              confidence  updated     review after  state
+hexagonal           high        2026-11-22  2027-02-22    ok
+
+verdict: mixed
+stuck: planning
+next: review one stuck skill and write one evidence-backed change.</code></pre>
+
+<h2>Backends</h2>
+<p>It calls <code>store.sh</code>, so the same check works for a gist, a directory, or a custom backend. A backend without history reports <code>unknown</code> instead of pretending the rules are still. Gist history comes from a cached clone; a git-backed directory uses its own log.</p>
+
+<h2>What it does not do</h2>
+<p>It never writes. A proposal for a stuck skill belongs in <code>/molt/review</code> or <code>/molt/add</code>, where the evidence and the read-back are explicit.</p></article>
+  <aside class="callout"><strong>Run it.</strong> OpenCode: <code>/molt/eval [--since N] [--strict] [--json]</code>. Claude Code: <code>/molt:eval [--since N] [--strict] [--json]</code>. Install with <code>curl -fsSL https://elpic.github.io/molt/install.sh | bash</code>.</aside>
+  <p class="more"><a href="/molt/docs/commands/">All commands</a> · <a href="/molt/docs/">Guides</a> · <a href="/molt/">Home</a></p>
+</main>
+<footer class="site"><div class="wrap"><a href="/molt/">molt</a><span>·</span><a href="/molt/docs/">guides</a><span>·</span><a href="https://github.com/elpic/molt">GitHub</a><span>·</span><span>MIT</span></div></footer>
+</body>
+</html>
