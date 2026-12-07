@@ -160,7 +160,7 @@ flags: debugging D11 has no evidence; 1 unsynced block in ~/.claude/CLAUDE.md</c
 
 <h2>What it does</h2>
 <ol>
-<li>Prunes files the store does not need: anything that is not <code>&lt;skill&gt;.yml</code>, <code>topic-*.md</code>, or <code>topics.yml</code> with topics behind it.</li>
+<li>Prunes files the store does not need: anything that is not <code>_molt.yml</code>, <code>&lt;skill&gt;.yml</code>, <code>topic-*.md</code>, or <code>topics.yml</code> with topics behind it.</li>
 <li>Finds every <code>molt:&lt;skill&gt;</code> block marked <code>unsynced: true</code>.</li>
 <li>Reads the matching gist file.</li>
 <li>Merges by rule id, keeping every evidence item.</li>
@@ -201,7 +201,7 @@ flags: debugging D11 has no evidence; 1 unsynced block in ~/.claude/CLAUDE.md</c
 <li><strong>Commands.</strong> The <code>molt/</code> command files are linked into both harnesses.</li>
 <li><strong>Store.</strong> The <code>STORE:</code> ids in both memory files match.</li>
 <li><strong>Gist.</strong> <code>gh gist view &lt;id&gt; --files</code> works and the skill and topic files are listed.</li>
-<li><strong>File set.</strong> Nothing else is in the store — no <code>README.md</code>, no <code>topics.yml</code> without topics, no stray exports.</li>
+<li><strong>File set.</strong> It holds <code>_molt.yml</code>, <code>&lt;skill&gt;.yml</code>, <code>topic-*.md</code>, and <code>topics.yml</code> when topics exist. Nothing else: no <code>README.md</code>, no <code>topics.yml</code> without topics, no stray exports.</li>
 <li><strong>Fallback.</strong> Any <code>unsynced: true</code> blocks are reported.</li>
 </ul>
 
@@ -320,7 +320,7 @@ a3a3b1f  2026-12-06 14:05  debugging: seed from SKILL.md
 <li><code>skill &lt;name&gt;</code> — remove <code>&lt;name&gt;.yml</code> only.</li>
 <li><code>topic &lt;slug&gt;</code> — remove <code>topic-&lt;slug&gt;.md</code> and its entry in <code>topics.yml</code>, when the index exists.</li>
 <li><code>seeds</code> — remove files that still contain nothing but seed evidence. This is the one to reach for after an install that seeded everything and you do not want the hypotheses.</li>
-<li><code>all</code> — remove every skill and topic file, then <code>topics.yml</code>. It returns with the first new topic. The gist survives.</li>
+<li><code>all</code> — remove every skill and topic file, then <code>topics.yml</code>. Keep <code>_molt.yml</code>. It returns with the first new topic. The gist survives.</li>
 </ul>
 
 <h2>Usage</h2>

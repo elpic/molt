@@ -3,6 +3,7 @@
 #
 # The expected set is closed:
 #
+#   _molt.yml         the store manifest
 #   <skill>.yml       one per skill in the pack, plus .molt-local
 #   topic-*.md        domain knowledge, kept as found
 #   topics.yml        only while at least one topic file exists
@@ -66,6 +67,7 @@ discover_store() {
 is_expected() {
   local name="$1" skill
   case "$name" in
+    _molt.yml) return 0 ;;
     topic-*.md) return 0 ;;
     *.yml) ;;
     *) return 1 ;;

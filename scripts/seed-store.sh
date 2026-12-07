@@ -179,6 +179,9 @@ is_pure_seed() {
 render_all() {
   local out_dir="$1" root dir skill out rendered=0
   mkdir -p "$out_dir"
+  if [ -z "$ONLY" ]; then
+    printf '# molt, the shared rule store\nversion: 1\n' > "$out_dir/_molt.yml"
+  fi
   for root in "$PACK/skills" "$LOCAL/skills"; do
     [ -d "$root" ] || continue
     for dir in "$root"/*/; do
@@ -220,6 +223,13 @@ main() {
   trap 'rm -rf "${WORK:-}"' EXIT
 
   local added=0 kept=0 replaced=0
+
+  if [ -z "$ONLY" ] && ! has_file "$files" "_molt.yml"; then
+    printf '# molt, the shared rule store\nversion: 1\n' > "$WORK/_molt.yml"
+    write_file "_molt.yml" "$WORK/_molt.yml" add
+    report "add _molt.yml" "added _molt.yml"
+    added=$((added + 1))
+  fi
 
   local root dir skill file out count current_skill
   for root in "$PACK/skills" "$LOCAL/skills"; do

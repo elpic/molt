@@ -6,6 +6,7 @@ state branch, no file next to the skill.
 
 ```text
 gist <id>/
+├── _molt.yml                       # store manifest
 ├── planning.yml                     # skill rules
 ├── debugging.yml
 ├── code-review.yml
@@ -17,7 +18,8 @@ gist <id>/
 └── topics.yml                        # topic index, created with the first topic
 ```
 
-The store holds nothing else. No `README.md`: a gist description already says
+The store holds nothing else. The manifest is a two-line marker, not a rule file. No
+`README.md`: a gist description already says
 what it is, and a file that no run reads is a file that drifts. No `topics.yml`
 until a topic exists, and `scripts/prune-store.sh` removes either one if an
 older install left it behind.
@@ -32,6 +34,7 @@ Two kinds of files, one namespace:
 
 | File | Holds | Indexed |
 |---|---|---|
+| `_molt.yml` | store manifest and schema version | no |
 | `<skill>.yml` | procedural rules for a skill | no |
 | `topic-<slug>.md` | sourced domain knowledge | yes, in `topics.yml` |
 | `topics.yml` | topic index: slug, file, confidence, dates | — |
