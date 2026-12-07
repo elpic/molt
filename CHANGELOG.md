@@ -8,6 +8,11 @@ All notable changes are documented here. The format follows
 
 ### Fixed
 
+- Delivery waits until the Pages artifact is visible before deploying, and
+  retries a failed deploy once. Pages occasionally reported `Found 0 artifacts`
+  right after a successful upload, or failed transiently after creating the
+  deployment.
+
 - Seed rendering joins a wrapped `- ` bullet instead of truncating the rule at
   the first line, normalises tabs and carriage returns, and skips a seed that
   still contains a control character. `scripts/test-seed-store.sh` parses the
