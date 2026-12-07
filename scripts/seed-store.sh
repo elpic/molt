@@ -6,7 +6,7 @@
 # file still contains only seed evidence. Seeds enter as Probation with
 # `seed:` evidence, per protocol/artifact.md.
 #
-#   scripts/seed-store.sh [--store <gist-id>] [--only <skill>] [--reseed]
+#   scripts/seed-store.sh [--store <spec>] [--only <skill>] [--reseed]
 #                          [--dir <path>] [--skeleton] [--dry-run]
 #
 # --dir renders the files into a local directory instead of the gist. The
@@ -22,11 +22,9 @@ shopt -s nullglob
 
 PACK="${MOLT_DIR:-$HOME/.molt}"
 LOCAL="${MOLT_LOCAL_DIR:-$HOME/.molt-local}"
-CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-OPENCODE_DIR="${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}"
 TODAY=$(date +%Y-%m-%d)
 
-STORE_ID="${MOLT_STORE:-}"
+STORE_SPEC="${MOLT_STORE:-}"
 ONLY=""
 RESEED=0
 OUT_DIR=""
@@ -36,11 +34,15 @@ WORK=""
 
 say() { printf '%s\n' "$*"; }
 
+store() {
+  MOLT_STORE="$STORE_SPEC" bash "$PACK/scripts/store.sh" "$@"
+}
+
 usage() {
   cat <<'EOF'
 Seed missing skill files and the store metadata from the pack.
 
-  scripts/seed-store.sh [--store <gist-id>] [--only <skill>] [--reseed]
+  scripts/seed-store.sh [--store <spec>] [--only <skill>] [--reseed]
                         [--dir <path>] [--skeleton] [--dry-run]
 
 Existing rules-<skill>.yml files are never overwritten. --reseed replaces a file only
@@ -51,7 +53,7 @@ EOF
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --store) STORE_ID="${2:?--store needs a gist id}"; shift 2 ;;
+    --store) STORE_SPEC="${2:?--store needs a backend specification}"; shift 2 ;;
     --only) ONLY="${2:?--only needs a skill name}"; shift 2 ;;
     --reseed) RESEED=1; shift ;;
     --dir) OUT_DIR="${2:?--dir needs a path}"; shift 2 ;;
@@ -61,21 +63,6 @@ while [ $# -gt 0 ]; do
     *) echo "seed-store: unknown option: $1" >&2; usage >&2; exit 1 ;;
   esac
 done
-
-STORE_ID="${STORE_ID##*/}"
-
-discover_store() {
-  [ -n "$STORE_ID" ] && return 0
-  local file id
-  for file in "$CLAUDE_DIR/CLAUDE.md" "$OPENCODE_DIR/AGENTS.md"; do
-    [ -f "$file" ] || continue
-    id=$(sed -n 's/^STORE: gist \([A-Za-z0-9]*\).*/\1/p' "$file" | head -n 1)
-    if [ -n "$id" ]; then
-      STORE_ID="$id"
-      return 0
-    fi
-  done
-}
 
 prefix_for() {
   local skill_md="$1" name="$2" p=""
@@ -162,11 +149,11 @@ seed_rules() {
 }
 
 list_files() {
-  gh gist view "$STORE_ID" --files 2>/dev/null || true
+  store list 2>/dev/null || true
 }
 
 read_file() {
-  gh gist view "$STORE_ID" --filename "$1" --raw 2>/dev/null || true
+  store read "$1" 2>/dev/null || true
 }
 
 has_file() {
@@ -174,15 +161,11 @@ has_file() {
 }
 
 write_file() {
-  local name="$1" src="$2" mode="$3"
+  local name="$1" src="$2"
   if [ "$DRY_RUN" = 1 ]; then
     return 0
   fi
-  if [ "$mode" = "add" ]; then
-    gh gist edit "$STORE_ID" --add "$src" >/dev/null
-  else
-    gh gist edit "$STORE_ID" --filename "$name" "$src" >/dev/null
-  fi
+  store write "$name" "$src" >/dev/null
 }
 
 report() {
@@ -238,22 +221,15 @@ main() {
     return 0
   fi
 
-  discover_store
-  if [ -z "$STORE_ID" ]; then
+  if ! store backend >/dev/null 2>&1; then
     say "seed-store: no store configured; nothing to seed"
     return 0
   fi
-  if ! command -v gh >/dev/null 2>&1; then
-    say "seed-store: gh not found; skipping seeding"
-    return 0
-  fi
-  if ! gh auth status >/dev/null 2>&1; then
-    say "seed-store: gh is not authenticated; skipping seeding"
-    return 0
-  fi
-
   local files
-  files=$(list_files)
+  if ! files=$(store list); then
+    say "seed-store: store unreachable; nothing seeded"
+    return 1
+  fi
 
   WORK=$(mktemp -d)
   trap 'rm -rf "${WORK:-}"' EXIT
@@ -262,7 +238,7 @@ main() {
 
   if [ -z "$ONLY" ] && ! has_file "$files" "molt.md"; then
     readme_body > "$WORK/molt.md"
-    write_file "molt.md" "$WORK/molt.md" add
+    write_file "molt.md" "$WORK/molt.md"
     report "add molt.md" "added molt.md"
     added=$((added + 1))
   fi
@@ -288,7 +264,7 @@ main() {
         if [ "$RESEED" = 1 ]; then
           current_skill=$(read_file "$file")
           if is_pure_seed "$current_skill"; then
-            write_file "$file" "$out" replace
+            write_file "$file" "$out"
             report "reseed $file ($count rules)" "reseeded $file ($count rules, probation)"
             replaced=$((replaced + 1))
             continue
@@ -298,7 +274,7 @@ main() {
         continue
       fi
 
-      write_file "$file" "$out" add
+      write_file "$file" "$out"
       report "seed $file ($count rules)" "seeded $file ($count rules, probation)"
       added=$((added + 1))
     done

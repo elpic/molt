@@ -13,20 +13,22 @@ shopt -s nullglob
 
 PACK="${MOLT_DIR:-$HOME/.molt}"
 LOCAL="${MOLT_LOCAL_DIR:-$HOME/.molt-local}"
-CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-OPENCODE_DIR="${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}"
 
-STORE_ID="${MOLT_STORE:-}"
+STORE_SPEC="${MOLT_STORE:-}"
 DRY_RUN=0
 WORK=""
 
 say() { printf '%s\n' "$*"; }
 
+store() {
+  MOLT_STORE="$STORE_SPEC" bash "$PACK/scripts/store.sh" "$@"
+}
+
 usage() {
   cat <<'EOF'
 Migrate legacy store file names before the installer seeds and prunes.
 
-  scripts/migrate-store.sh [--store <gist-id>] [--dry-run]
+  scripts/migrate-store.sh [--store <spec>] [--dry-run]
 
 <skill>.yml becomes rules-<skill>.yml. A legacy <skill>.md is reported and
 left in place; convert it with scripts/migrate_rule_store.py.
@@ -35,34 +37,19 @@ EOF
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --store) STORE_ID="${2:?--store needs a gist id}"; shift 2 ;;
+    --store) STORE_SPEC="${2:?--store needs a backend specification}"; shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "migrate-store: unknown option: $1" >&2; usage >&2; exit 1 ;;
   esac
 done
 
-STORE_ID="${STORE_ID##*/}"
-
-discover_store() {
-  [ -n "$STORE_ID" ] && return 0
-  local file id
-  for file in "$CLAUDE_DIR/CLAUDE.md" "$OPENCODE_DIR/AGENTS.md"; do
-    [ -f "$file" ] || continue
-    id=$(sed -n 's/^STORE: gist \([A-Za-z0-9]*\).*/\1/p' "$file" | head -n 1)
-    if [ -n "$id" ]; then
-      STORE_ID="$id"
-      return 0
-    fi
-  done
-}
-
 list_files() {
-  gh gist view "$STORE_ID" --files 2>/dev/null || true
+  store list 2>/dev/null || true
 }
 
 read_file() {
-  gh gist view "$STORE_ID" --filename "$1" --raw 2>/dev/null || true
+  store read "$1" 2>/dev/null || true
 }
 
 has_file() {
@@ -70,17 +57,8 @@ has_file() {
 }
 
 main() {
-  discover_store
-  if [ -z "$STORE_ID" ]; then
+  if ! store backend >/dev/null 2>&1; then
     say "migrate-store: no store configured; nothing to migrate"
-    return 0
-  fi
-  if ! command -v gh >/dev/null 2>&1; then
-    say "migrate-store: gh not found; skipping"
-    return 0
-  fi
-  if ! gh auth status >/dev/null 2>&1; then
-    say "migrate-store: gh is not authenticated; skipping"
     return 0
   fi
 
@@ -117,21 +95,21 @@ main() {
           migrated=$((migrated + 1))
           continue
         fi
-        gh gist edit "$STORE_ID" --add "$WORK/$new" >/dev/null
+        store write "$new" "$WORK/$new" >/dev/null
         readback=$(read_file "$new")
         if ! printf '%s\n' "$readback" | grep -q '^version: 1' ||
           ! printf '%s\n' "$readback" | grep -Eq '^[[:space:]]*- id:'; then
           say "  read-back failed for $new; keeping $old"
           continue
         fi
-        gh gist edit "$STORE_ID" --remove "$old" >/dev/null
+        store delete "$old" >/dev/null
         say "  migrated $old -> $new"
         migrated=$((migrated + 1))
         continue
       fi
 
       if has_file "$files" "$md"; then
-        say "  legacy $md found; run scripts/migrate_rule_store.py --store $STORE_ID --skill $skill, then rerun"
+        say "  legacy $md found; run scripts/migrate_rule_store.py --store $STORE_SPEC --skill $skill, then rerun"
         legacy=$((legacy + 1))
       fi
     done

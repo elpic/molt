@@ -16,6 +16,10 @@ seed rules as Probation, and writes the `STORE:` pointer into
 ```bash
 # reuse an existing gist (id or URL)
 curl -fsSL .../install.sh | bash -s -- --store <gist-id>
+# or keep the store in a local directory
+curl -fsSL .../install.sh | bash -s -- --store file:~/molt-store
+# or use any program that implements protocol/backend.md
+curl -fsSL .../install.sh | bash -s -- --store "cmd python3 ~/molt-backend.py"
 # skills only, configure the store later
 curl -fsSL .../install.sh | bash -s -- --no-store
 # start from empty skill files; the first run of each skill seeds them
@@ -167,6 +171,18 @@ or internal incidents in it.
 
 The first run of each skill adds `rules-<skill>.yml` to the gist from its seed rules.
 Topic files are added when a task needs knowledge that is not there yet.
+
+### Other backends
+
+A gist is the default, not a requirement. `--store file:<path>` keeps the same
+file set in a local directory, which suits a private store on one machine.
+`--store "cmd <program>"` uses any program that implements the CLI in
+[`protocol/backend.md`](protocol/backend.md): SQLite, S3, a private API, or a
+Python file. The rule format and the file set do not change.
+
+Every skill and command calls `scripts/store.sh`, never `gh` directly, so
+switching the backend needs no change above it. `scripts/backend-template.py`
+is the reference implementation to copy.
 
 ## 2b. Topic knowledge
 

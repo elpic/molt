@@ -130,6 +130,10 @@ re-run reuses the store already recorded in memory.
 ```bash
 # reuse an existing gist
 curl -fsSL .../install.sh | bash -s -- --store <gist-id>
+# or a local directory
+curl -fsSL .../install.sh | bash -s -- --store file:~/molt-store
+# or any program that implements protocol/backend.md
+curl -fsSL .../install.sh | bash -s -- --store "cmd python3 ~/stores/molt-backend.py"
 # skills only, no store yet
 curl -fsSL .../install.sh | bash -s -- --no-store
 # keep extra gist files instead of pruning them

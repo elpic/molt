@@ -24,6 +24,16 @@ All notable changes are documented here. The format follows
   build input for the command pages, not a page. Integration now fails if either
   docs template is missing from the Jekyll `exclude` list.
 
+### Added
+
+- A store backend protocol. `scripts/store.sh` is the only transport for
+  `list`, `read`, `write`, `delete`, and `history`, so the store can be a gist
+  (default), a directory, or `cmd`: any program that implements the CLI. The
+  reference implementation is `scripts/backend-template.py`.
+- `STORE: file <path>`, `STORE: cmd <program>`, `gist:<id>`, and `file:<path>`
+  are accepted by the installer and by the client. `scripts/test-store.sh`
+  covers all three backends, revisions, discovery, and the gist adapter.
+
 ### Changed
 
 - Integration runs on pull requests only. Branch protection requires both checks
