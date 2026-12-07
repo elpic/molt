@@ -21,6 +21,10 @@ All notable changes are documented here. The format follows
 
 ### Changed
 
+- Workflow actions are pinned to commit SHAs with a `# vX` comment, so a moved
+  tag cannot change what runs. Dependabot still updates them weekly, and
+  Integration fails on a floating tag.
+
 - Manual setup includes `molt.md` in `gh gist create`, so the gist header reads
   `molt` on the first write instead of a skill name. The landing page tree and
   the protocol setup text match.
