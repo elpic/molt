@@ -8,6 +8,11 @@ All notable changes are documented here. The format follows
 
 ### Fixed
 
+- Delivery deploys the site on every push to `main`. Releases stay tied to
+  Conventional Commits, so a `chore`, `docs`, or `ci` merge no longer leaves the
+  deployed page stale until the next `fix` or `feat`.
+- A tag whose GitHub release is missing gets the release created on the next run
+  instead of being treated as deploy-only.
 - The installer migrates a legacy `<skill>.yml` to `rules-<skill>.yml` before
   seeding and pruning. It reads the new file back before removing the old one,
   and the pruner keeps a legacy file while its replacement is missing.

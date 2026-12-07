@@ -64,21 +64,23 @@ The findability act job opens model-written pages. Treat them as drafts:
 
 ## Delivery
 
-`.github/workflows/delivery.yml` releases and deploys on every push to `main`.
-It reads the commits since the last tag and applies Conventional Commits:
+`.github/workflows/delivery.yml` deploys on every push to `main`. It reads the
+commits since the last tag and applies Conventional Commits to decide whether the
+push also earns a release:
 
 - `fix:` or `perf:` bumps the patch;
 - `feat:` bumps the minor;
 - `feat!:` or a `BREAKING CHANGE:` footer bumps the major;
 - anything else (`chore`, `docs`, `test`, `ci`, `style`) does not release.
 
-For a release it tags the merge commit, creates the GitHub release with generated
-notes, builds the Pages site, injects the version into the page, and deploys it.
-The version badge in `index.html` is only a fallback; the deployed page is what
-visitors see.
+Every push builds and deploys the Pages site. On a release it also tags the merge
+commit and creates the GitHub release with generated notes. The page shows the
+new version on a release, and the latest released version otherwise. The version
+badge in `index.html` is only a fallback; the deployed page is what visitors see.
 
 A manual run (**Actions -> Delivery -> Run workflow**) can force a version or
-redeploy an existing one. Leave the input empty to compute from commits.
+redeploy an existing one. Leave the input empty to compute from commits. A tag
+whose release is missing gets the release created on the next run.
 
 No `AUTOMATION_TOKEN` is needed for this path.
 
