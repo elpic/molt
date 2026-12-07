@@ -13,11 +13,21 @@ jobs:
     name: Validate skills
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
+
+      - name: Check actions are pinned
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -hE 'uses: [^#]*@' .github/workflows/*.yml |
+            grep -vE '@[0-9a-f]{40}( |$)'; then
+            echo "::error::pin actions to a full commit SHA with a '# vX' comment"
+            exit 1
+          fi
 
       - name: Test the YAML rule prototype
         run: |
@@ -134,7 +144,7 @@ jobs:
     name: Installer smoke test
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Test installer under system bash 3.2
         run: /bin/bash scripts/test-install.sh
