@@ -81,6 +81,8 @@ def validate_suite(path: Path, skill: str) -> int:
     cases = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(cases, list) or not cases:
         fail(f"{path.name} must be a non-empty list of cases")
+    if len(cases) < 2:
+        fail(f"{path.name} needs at least two cases; one is a smoke test, not a suite")
     descriptions: set[str] = set()
     for index, case in enumerate(cases, start=1):
         if not isinstance(case, dict):
@@ -118,10 +120,12 @@ def validate_suite(path: Path, skill: str) -> int:
 
 
 def main() -> int:
+    if not (SUITES / "_template.yaml").is_file():
+        fail("evals/suites/_template.yaml is missing; it is the copyable case template")
     refs = validate_config()
     skills = skill_names()
     referenced = {path.stem for path in refs}
-    suite_names = {path.stem for path in SUITES.glob("*.yaml")}
+    suite_names = {path.stem for path in SUITES.glob("*.yaml") if path.stem != "_template"}
     if referenced != suite_names:
         missing = sorted(suite_names - referenced)
         extra = sorted(referenced - suite_names)

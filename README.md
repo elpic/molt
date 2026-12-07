@@ -278,9 +278,14 @@ and the output the skill should produce, run through promptfoo against OpenCode:
 
 `bash scripts/run-evals.sh` runs them and appends pass rates to
 `evals/history.jsonl`, so a prompt change is judged by behavior over time.
-`MOLT_PROMPT_REF=v0.7.0` runs the released prompt as a baseline. The run needs
-Node and a signed-in OpenCode model; `scripts/test_eval_suites.py` validates the
-YAML in CI without a model.
+`MOLT_PROMPT_REF=v0.7.0` runs the released prompt as a baseline. Every skill
+needs at least two cases, and a new behavioral rule needs a case that fails
+without it.
+
+The nightly **Behavior Evals** workflow runs the latest tag and the working tree,
+fails only on a regression, and publishes the comparison as an artifact. The
+local run needs Node and a signed-in OpenCode model; CI uses the Zen API through
+OIDC. `scripts/test_eval_suites.py` validates the YAML in CI without a model.
 
 ## Limits, stated plainly
 

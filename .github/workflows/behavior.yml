@@ -1,0 +1,129 @@
+name: Behavior Evals
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "OpenCode Zen model id, for example deepseek-v4-flash"
+        required: false
+        type: string
+      tolerance:
+        description: "Allowed overall drop in passed cases"
+        required: false
+        default: "0"
+        type: string
+
+concurrency:
+  group: behavior-evals
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PROMPTFOO_VERSION: "0.127.0"
+  MOLT_EVAL_TRANSPORT: http
+  MOLT_EVAL_MODEL: ${{ inputs.model || vars.MOLT_EVAL_MODEL || 'deepseek-v4-flash' }}
+  MOLT_EVAL_SKIP_HISTORY: "1"
+  MOLT_EVAL_CONCURRENCY: "2"
+
+jobs:
+  behavior:
+    name: Behavior suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+
+      - name: Install PyYAML
+        run: python -m pip install --quiet pyyaml
+
+      - name: Validate the suites
+        run: python3 scripts/test_eval_suites.py
+
+      - name: Sign in to OpenCode
+        env:
+          AUDIENCE: https://opencode.ai/console
+          CLIENT_ID: ${{ secrets.OPENCODE_CLIENT_ID }}
+        run: |
+          set -euo pipefail
+          oidc=$(curl -sSf --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" | jq -r .value)
+          token=$(curl -sSf https://opencode.ai/console/auth/oauth/token \
+            -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+            -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
+            -d client_id="$CLIENT_ID" \
+            -d subject_token="$oidc" | jq -r .access_token)
+          echo "::add-mask::$token"
+          echo "OPENCODE_API_KEY=$token" >> "$GITHUB_ENV"
+
+      - name: Run the released baseline
+        id: baseline
+        run: |
+          set -euo pipefail
+          tag=$(git describe --tags --abbrev=0 2>/dev/null || echo HEAD)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          MOLT_PROMPT_REF="$tag" MOLT_EVAL_LABEL="baseline-$tag" \
+            bash scripts/run-evals.sh > baseline.log 2>&1 || true
+          cat baseline.log
+          sed -n 's/^results_file=//p' baseline.log > baseline.path
+          test -s baseline.path
+
+      - name: Run the working tree
+        id: current
+        run: |
+          set -euo pipefail
+          MOLT_EVAL_LABEL=current \
+            bash scripts/run-evals.sh > current.log 2>&1 || true
+          cat current.log
+          sed -n 's/^results_file=//p' current.log > current.path
+          test -s current.path
+
+      - name: Compare against the baseline
+        id: compare
+        run: |
+          set -euo pipefail
+          status=0
+          python3 scripts/eval_compare.py "$(cat baseline.path)" "$(cat current.path)" \
+            --tolerance "${{ inputs.tolerance || '0' }}" > compare.md || status=$?
+          cat compare.md
+          exit "$status"
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: behavior-results
+          path: |
+            evals/results/
+            baseline.log
+            current.log
+            compare.md
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Summarize
+        if: always()
+        run: |
+          {
+            echo "## Behavior evals"
+            echo ""
+            echo "- baseline: ${{ steps.baseline.outputs.tag }}"
+            echo "- model: $MOLT_EVAL_MODEL"
+            echo "- transport: $MOLT_EVAL_TRANSPORT"
+            echo ""
+            cat compare.md 2>/dev/null || echo "comparison did not run"
+          } >> "$GITHUB_STEP_SUMMARY"

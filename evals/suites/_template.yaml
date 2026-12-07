@@ -1,0 +1,22 @@
+# Copy this file to evals/suites/<skill>.yaml and replace every placeholder.
+# Two cases is the minimum: one proves the skill's main behavior, one proves a
+# behavior a recent rule changed. Assertions state what the output must contain.
+- description: '<the behavior this case proves>'
+  vars:
+    skill: <skill-name>
+    input: |
+      <the user message, with enough context to force the behavior>
+  assert:
+    - type: icontains
+      value: '<a phrase the correct answer must contain>'
+    - type: not-icontains
+      value: '<a phrase a wrong answer would contain>'
+
+- description: '<a second behavior, ideally one a recent rule changed>'
+  vars:
+    skill: <skill-name>
+    input: |
+      <the user message>
+  assert:
+    - type: icontains
+      value: '<expected phrase>'

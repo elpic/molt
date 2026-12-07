@@ -111,7 +111,14 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
   `MOLT_EVAL_WITH_STORE=1` to include live rules. It needs Node and a signed-in
   model, so it is not a CI check.
 - `scripts/test_eval_suites.py` validates the suites without a model and runs in
-  CI. Every skill needs a suite; do not loosen an assertion to make a run pass.
+  CI. Every skill needs at least two cases; do not loosen an assertion to make a
+  run pass.
+- A behavioral rule needs a case that fails without it. `add` and `review` ask
+  for it; if it cannot be tested, keep the rule on probation and say why.
+- `.github/workflows/behavior.yml` runs nightly and on demand: latest tag as the
+  baseline, working tree as current, fail only on a regression or transport
+  error. It uses the OpenCode OIDC exchange and the Zen HTTP API; the model is
+  the `MOLT_EVAL_MODEL` variable or the workflow input.
 - `commands/molt/eval.md` and `commands/molt/evals.md` are the prompt wrappers.
   Neither writes. A stuck skill gets a proposal through `review` or `add`.
 - Test with

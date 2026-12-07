@@ -13,9 +13,12 @@ learning belongs in your gist, not in this repository.
    learning loop and should stay the same across the pack.
 5. Do **not** add a `RULES.md`, a store id, or a config file. The gist holds the
    variable rules as `rules-<skill>.yml`.
-6. Test it in at least one real harness with a real gist: seed the file, write
+6. Add at least two cases in `evals/suites/<name>.yaml` using
+   `_template.yaml`. One proves the main behavior, one proves a behavior a seed
+   changed. A skill without behavior cases is an untested prompt.
+7. Test it in at least one real harness with a real store: seed the file, write
    one change, then start a new session and confirm it is retrieved.
-7. Open a PR. Say which harness, which task, and which gist command you used.
+8. Open a PR. Say which harness, which task, and which store command you used.
 
 ## Checks
 

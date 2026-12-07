@@ -47,7 +47,10 @@ custom program; never call `gh` or the filesystem directly.
 3. If the task taught or corrected something durable about the subject, make one
    change to one topic file, with a source and access date, and update
    `topics.yml`.
-4. Re-read the file, merge by rule id, write it, and read it back. A write is not
+4. If you added or refined a behavioral rule, add a case to
+   `evals/suites/<skill>.yaml` that fails without it, or say why it cannot be
+   tested. The case is the rule's regression test.
+5. Re-read the file, merge by rule id, write it, and read it back. A write is not
    persisted until the read proves it:
 
    ```bash
@@ -55,10 +58,10 @@ custom program; never call `gh` or the filesystem directly.
    bash <pack>/scripts/store.sh write rules-<skill>.yml /tmp/molt/rules-<skill>.yml
    bash <pack>/scripts/store.sh read rules-<skill>.yml
    ```
-5. If the store is unreachable, write the `molt:<skill>` fallback block with
+6. If the store is unreachable, write the `molt:<skill>` fallback block with
    `unsynced: true` and say the change is local. The next reachable run
    reconciles it before using the rules.
-6. Keep the active block around 2,000 tokens. Prune by evidence, not count.
+7. Keep the active block around 2,000 tokens. Prune by evidence, not count.
 
 ## Evidence
 

@@ -35,4 +35,11 @@ the expected output as assertions:
    unless the expectation itself was wrong.
 
 `python3 <pack>/scripts/test_eval_suites.py` validates the YAML without calling
-a model. Adding a case is one YAML entry; no script change.
+a model. Every skill needs at least two cases; start from `_template.yaml`.
+
+When a run adds or refines a behavioral rule, add a case that fails without it.
+The nightly Behavior Evals workflow runs the latest tag as a baseline and the
+working tree as the current prompt, then fails only on a regression. It needs
+the `OPENCODE_CLIENT_ID` secret; the model comes from `MOLT_EVAL_MODEL`.
+
+Adding a case is one YAML entry; no script change.
