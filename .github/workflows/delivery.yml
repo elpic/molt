@@ -58,28 +58,33 @@ jobs:
           echo "resolved:"
           grep -E '^(value|bump|previous)=' "$GITHUB_OUTPUT" || true
 
-      - name: Skip when there is no release
+      # A release is optional; a deploy is not. Every push to main publishes
+      # the site, even when the commit is docs, chore, or ci and has no bump.
+      # Without a release the page keeps the latest released version.
+      - name: Plan release and deploy
         id: guard
         env:
           BUMP: ${{ steps.version.outputs.bump }}
           VERSION: ${{ steps.version.outputs.value }}
         run: |
           set -euo pipefail
-          if [ -z "$BUMP" ] || [ "$BUMP" = "none" ] || [ -z "$VERSION" ]; then
-            echo "no release-worthy commit; nothing to publish"
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if git rev-parse "refs/tags/$VERSION" >/dev/null 2>&1; then
-            echo "tag $VERSION already exists; deploy only"
-            echo "tagged=true" >> "$GITHUB_OUTPUT"
+          if [ -n "$BUMP" ] && [ "$BUMP" != "none" ] && [ -n "$VERSION" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "deploy_version=$VERSION" >> "$GITHUB_OUTPUT"
+            echo "a $BUMP commit will release $VERSION"
           else
-            echo "tagged=false" >> "$GITHUB_OUTPUT"
+            latest=$(git describe --tags --abbrev=0 2>/dev/null || true)
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "deploy_version=$latest" >> "$GITHUB_OUTPUT"
+            if [ -n "$latest" ]; then
+              echo "no release-worthy commit; deploying the site at $latest"
+            else
+              echo "no release-worthy commit and no tag; deploying the site as found"
+            fi
           fi
-          echo "skip=false" >> "$GITHUB_OUTPUT"
 
       - name: Tag and release
-        if: steps.guard.outputs.skip != 'true' && steps.guard.outputs.tagged != 'true'
+        if: steps.guard.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.value }}
@@ -87,14 +92,22 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag "$VERSION"
-          git push origin "$VERSION"
-          gh release create "$VERSION" --generate-notes --title "$VERSION"
+          if git rev-parse "refs/tags/$VERSION" >/dev/null 2>&1; then
+            echo "tag $VERSION already exists; reusing it"
+          else
+            git tag "$VERSION"
+            git push origin "$VERSION"
+          fi
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "release $VERSION already exists"
+          else
+            gh release create "$VERSION" --generate-notes --title "$VERSION"
+          fi
 
       - name: Inject the release version
-        if: steps.guard.outputs.skip != 'true'
+        if: steps.guard.outputs.deploy_version != ''
         env:
-          VERSION: ${{ steps.version.outputs.value }}
+          VERSION: ${{ steps.guard.outputs.deploy_version }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -113,52 +126,54 @@ jobs:
           PY
 
       - uses: actions/configure-pages@v6
-        if: steps.guard.outputs.skip != 'true'
 
       - uses: actions/jekyll-build-pages@v1
-        if: steps.guard.outputs.skip != 'true'
         with:
           source: ./
           destination: ./_site
 
       - uses: actions/upload-pages-artifact@v5
-        if: steps.guard.outputs.skip != 'true'
         with:
           path: ./_site
 
       - id: deployment
         uses: actions/deploy-pages@v5
-        if: steps.guard.outputs.skip != 'true'
 
       - name: Verify the live page
-        if: steps.guard.outputs.skip != 'true'
         env:
-          VERSION: ${{ steps.version.outputs.value }}
+          VERSION: ${{ steps.guard.outputs.deploy_version }}
         run: |
           set -euo pipefail
           page="$RUNNER_TEMP/molt-page.html"
           for _ in $(seq 1 120); do
-            if curl -fsSL "https://elpic.github.io/molt/?delivery=$GITHUB_RUN_ID" -o "$page" &&
-              grep -q "$VERSION" "$page"; then
-              {
-                echo "### Delivered"
-                echo "https://elpic.github.io/molt/ shows $VERSION"
-              } >> "$GITHUB_STEP_SUMMARY"
-              exit 0
+            if curl -fsSL "https://elpic.github.io/molt/?delivery=$GITHUB_RUN_ID" -o "$page"; then
+              if [ -z "$VERSION" ] || grep -q "$VERSION" "$page"; then
+                {
+                  echo "### Delivered"
+                  if [ -n "$VERSION" ]; then
+                    echo "https://elpic.github.io/molt/ shows $VERSION"
+                  else
+                    echo "https://elpic.github.io/molt/ is live"
+                  fi
+                } >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
             fi
             sleep 5
           done
-          echo "::error::live page did not show $VERSION after 10 minutes"
+          echo "::error::live page did not finish deploying after 10 minutes"
           exit 1
 
       - name: Summary
         if: always()
         env:
           VERSION: ${{ steps.version.outputs.value }}
+          DEPLOY_VERSION: ${{ steps.guard.outputs.deploy_version }}
           BUMP: ${{ steps.version.outputs.bump }}
+          RELEASE: ${{ steps.guard.outputs.release }}
         run: |
           {
             echo "### Delivery"
-            echo "- Version: ${VERSION:-none}"
-            echo "- Bump: ${BUMP:-none}"
+            echo "- Release: ${RELEASE:-false} (${VERSION:-none}, bump ${BUMP:-none})"
+            echo "- Deployed version: ${DEPLOY_VERSION:-as found}"
           } >> "$GITHUB_STEP_SUMMARY"
