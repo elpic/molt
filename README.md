@@ -229,7 +229,7 @@ Format and guardrails: [`protocol/topics.md`](protocol/topics.md).
 |---|---|
 | [`planning`](skills/planning/) | a request is vague, large, or ambiguous |
 | [`debugging`](skills/debugging/) | something fails and the cause is not obvious |
-| [`code-review`](skills/code-review/) | reviewing a diff or pull request |
+| [`code-review`](skills/code-review/) | reviewing a diff, pull request, or repository audit |
 | [`writing-edit`](skills/writing-edit/) | tightening or rewriting prose |
 | [`research-brief`](skills/research-brief/) | research, comparison, or a briefing |
 | [`commit-hygiene`](skills/commit-hygiene/) | staging or writing a commit message |
