@@ -161,7 +161,9 @@ jobs:
 
   installer:
     name: Installer smoke test
-    runs-on: macos-latest
+    # Intel macOS 15 still ships bash 3.2, and the arm64 pool has repeatedly
+    # failed to acquire a runner. Keep the test on the oldest bash we support.
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
