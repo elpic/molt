@@ -225,6 +225,32 @@ create_store() {
   trap - EXIT
 }
 
+# A store written by an older installer names rule files <skill>.yml or
+# <skill>.md. Rename them before seeding and pruning, or the seed file replaces
+# the learned rules and the pruner deletes the old one.
+migrate_store() {
+  [ "$SEED_STORE" = 1 ] || [ "$PRUNE_STORE" = 1 ] || return 0
+  [ -n "$STORE_ID" ] || return 0
+  [ -f "$MOLT_DIR/scripts/migrate-store.sh" ] || return 0
+
+  local args=(--store "$STORE_ID")
+  if [ "$DRY_RUN" = 1 ]; then
+    args+=(--dry-run)
+  fi
+  local status=0
+  bash "$MOLT_DIR/scripts/migrate-store.sh" "${args[@]}" || status=$?
+  if [ "$status" = 3 ]; then
+    # A legacy <skill>.md holds learned rules. Seeding would create a fresh
+    # rules-<skill>.yml beside it and pruning would remove the original.
+    say "==> legacy Markdown rule files need conversion; seeding and pruning skipped"
+    say "    run scripts/migrate_rule_store.py, then rerun the installer"
+    SEED_STORE=0
+    PRUNE_STORE=0
+  elif [ "$status" != 0 ]; then
+    say "==> migration did not finish; legacy rule files are kept"
+  fi
+}
+
 seed_store() {
   [ "$SEED_STORE" = 1 ] || return 0
   [ -n "$STORE_ID" ] || return 0
@@ -309,6 +335,7 @@ main() {
 
   discover_store
   create_store
+  migrate_store
   seed_store
   prune_store
 

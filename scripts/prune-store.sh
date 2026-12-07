@@ -79,6 +79,10 @@ is_expected() {
   return 1
 }
 
+contains() {
+  printf '%s\n' "$1" | grep -qx "$2"
+}
+
 main() {
   discover_store
   if [ -z "$STORE_ID" ]; then
@@ -133,6 +137,30 @@ main() {
       remove+=("$file")
     fi
   done
+
+  # A legacy name is only safe to remove once its replacement is present.
+  # migrate-store.sh does the rename; when it could not run, keep the data.
+  if [ "${#remove[@]}" -gt 0 ]; then
+    local guarded=() name candidate skill_id
+    for file in "${remove[@]}"; do
+      skill_id=""
+      case "$file" in
+        *.yml|*.md)
+          candidate="${file%.*}"
+          for skill in "${SKILLS[@]+"${SKILLS[@]}"}"; do
+            [ "$candidate" = "$skill" ] && skill_id="$skill"
+          done
+          ;;
+      esac
+      if [ -n "$skill_id" ] && ! contains "$existing" "rules-$skill_id.yml"; then
+        say "  kept $file: rules-$skill_id.yml is missing, run scripts/migrate-store.sh"
+        keep+=("$file")
+      else
+        guarded+=("$file")
+      fi
+    done
+    remove=("${guarded[@]+"${guarded[@]}"}")
+  fi
 
   if [ "${#remove[@]}" = 0 ]; then
     say "prune-store: store already holds only skill and topic files"
