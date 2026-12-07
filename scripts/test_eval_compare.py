@@ -80,6 +80,18 @@ def main() -> int:
         rows, ok = compare(summarize(baseline), summarize(current), tolerance=0)
         check(not ok, "a transport error must fail")
 
+        # Both runs erroring is still a failure: it proves nothing.
+        write_results(
+            baseline,
+            [("debugging", False, True), ("planning", False, True)],
+        )
+        write_results(
+            current,
+            [("debugging", False, True), ("planning", False, True)],
+        )
+        rows, ok = compare(summarize(baseline), summarize(current), tolerance=0)
+        check(not ok, "two errored runs must not pass as no regression")
+
         text = markdown(rows, summarize(baseline), summarize(current), ok)
         check("transport errors" in text, "markdown should report transport errors")
 

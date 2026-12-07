@@ -8,6 +8,11 @@ All notable changes are documented here. The format follows
 
 ### Fixed
 
+- The Behavior Evals gate fails when the current run has transport errors, even
+  when the baseline failed the same way. The first nightly run had 12/12
+  transport errors on both sides and passed as "no regression".
+- The Behavior Evals default model is `minimax-m2.7`, which the OpenCode Zen
+  account serves. `deepseek-v4-flash` is not in that catalog.
 - Delivery waits until the Pages artifact is visible before deploying, and
   retries a failed deploy once. Pages occasionally reported `Found 0 artifacts`
   right after a successful upload, or failed transiently after creating the

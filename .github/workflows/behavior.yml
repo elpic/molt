@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       model:
-        description: "OpenCode Zen model id, for example deepseek-v4-flash"
+        description: "OpenCode Zen model id, for example minimax-m2.7"
         required: false
         type: string
       tolerance:
@@ -26,7 +26,7 @@ permissions:
 env:
   PROMPTFOO_VERSION: "0.127.0"
   MOLT_EVAL_TRANSPORT: http
-  MOLT_EVAL_MODEL: ${{ inputs.model || vars.MOLT_EVAL_MODEL || 'deepseek-v4-flash' }}
+  MOLT_EVAL_MODEL: ${{ inputs.model || vars.MOLT_EVAL_MODEL || 'minimax-m2.7' }}
   MOLT_EVAL_SKIP_HISTORY: "1"
   MOLT_EVAL_CONCURRENCY: "2"
 
