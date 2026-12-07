@@ -6,6 +6,12 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The site no longer publishes `docs/commands-index-template.html`. It is a
+  build input for the command pages, not a page. Integration now fails if either
+  docs template is missing from the Jekyll `exclude` list.
+
 ### Changed
 
 - Manual setup includes `molt.md` in `gh gist create`, so the gist header reads
