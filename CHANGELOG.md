@@ -8,6 +8,10 @@ All notable changes are documented here. The format follows
 
 ### Fixed
 
+- Seed rendering joins a wrapped `- ` bullet instead of truncating the rule at
+  the first line, normalises tabs and carriage returns, and skips a seed that
+  still contains a control character. `scripts/test-seed-store.sh` parses the
+  rendered YAML and covers wrapped, quoted, and tabbed seeds.
 - A revert is a patch release. `revert:` and GitHub's `Revert "feat: ..."` title
   both changed the code but produced no release, so undoing a shipped feature
   never reached a tag.
