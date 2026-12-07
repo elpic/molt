@@ -344,6 +344,51 @@ a3a3b1f  2026-12-06 14:05  debugging: seed from SKILL.md
 <p>After a clear, <code>bash ~/.molt/scripts/seed-store.sh</code> writes the missing files again from each <code>SKILL.md</code>, as `probation` with seed evidence. The installer does this on a fresh install unless you pass <code>--no-seed</code>.</p>
 """,
     },
+    "eval": {
+        "title": "molt eval: prove the store is actually evolving",
+        "description": "Use /molt/eval to compare the store with its history: evidence added, rules added or retired, confidence moved, stale rules, and topics past review. --strict fails when a skill stalls.",
+        "tag": "read-only",
+        "command": "/molt/eval [--since N] [--strict] [--json]",
+        "claude": "/molt:eval [--since N] [--strict] [--json]",
+        "body": """
+<p><code>/molt/eval</code> answers one question: are these prompts actually learning, or just sitting there? It reads the store and, when the backend has history, compares the current rules with the newest revision at or before the window start.</p>
+
+<h2>What it measures</h2>
+<ul>
+<li><strong>Movement.</strong> Rules added, rules retired, rules refined, status changes, evidence items added, and the confidence delta inside the window.</li>
+<li><strong>State per skill.</strong> <code>evolving</code>, <code>stagnant</code>, <code>decaying</code>, <code>new</code> (all history is inside the window), <code>unknown</code> (the backend has no history), or <code>unseeded</code>.</li>
+<li><strong>Rule health.</strong> Missing evidence, an active rule below 0.30 confidence, a seed with no dated observation, a retirement without a reason, stale evidence, and an active block over the soft budget.</li>
+<li><strong>Topic health.</strong> Overdue reviews, index entries with no file, and topic files missing from the index.</li>
+</ul>
+
+<h2>Usage</h2>
+<pre><code>/molt/eval
+/molt/eval --since 90
+/molt/eval --strict
+/molt/eval --json</code></pre>
+<p><code>--strict</code> exits non-zero when a skill is stagnant or decaying, or when health fails. Use it in a periodic check, not on every session.</p>
+
+<h2>Output</h2>
+<pre><code>store gist 2c8aae63 · window 30d · 12 revision(s)
+
+skill          rules  active  prob   ret  +add  ret  evid    conf  last         state
+debugging         12       9     2     1     1    0     4   +0.15  2026-12-05   evolving
+planning           4       2     2     0     0    0     0   +0.00  2026-11-02   stagnant
+
+topics              confidence  updated     review after  state
+hexagonal           high        2026-11-22  2027-02-22    ok
+
+verdict: mixed
+stuck: planning
+next: review one stuck skill and write one evidence-backed change.</code></pre>
+
+<h2>Backends</h2>
+<p>It calls <code>store.sh</code>, so the same check works for a gist, a directory, or a custom backend. A backend without history reports <code>unknown</code> instead of pretending the rules are still. Gist history comes from a cached clone; a git-backed directory uses its own log.</p>
+
+<h2>What it does not do</h2>
+<p>It never writes. A proposal for a stuck skill belongs in <code>/molt/review</code> or <code>/molt/add</code>, where the evidence and the read-back are explicit.</p>
+""",
+    },
 }
 
 
@@ -363,7 +408,9 @@ SUMMARIES = {'inspect': 'List skills, rule counts, topics, confidence, and flags
  'new': 'Scaffold a local skill without touching the shared pack.',
  'history': "Read the store's revisions and the evidence item behind each rule change.",
  'clear': 'Remove a skill, a topic, the seed-only files, or everything. A versioned '
-          'backend keeps every revision.'}
+          'backend keeps every revision.',
+ 'eval': 'Score whether the store is evolving: evidence, additions, retirements, confidence, '
+         'stale rules, and topics past review. <code>--strict</code> fails when a skill stalls.'}
 
 ICONS = {'inspect': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
             'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
@@ -409,7 +456,11 @@ ICONS = {'inspect': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="
           'stroke-linejoin="round" class="lucide lucide-trash-2 h-5 w-5 text-primary" '
           'aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 '
           '1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" '
-          'x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>'}
+          'x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>',
+ 'eval': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
+         'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+         'stroke-linejoin="round" class="lucide lucide-trending-up h-5 w-5 text-primary" '
+         'aria-hidden="true"><path d="M16 7h6v6"></path><path d="m22 7-8.5 8.5-5-5L2 17"></path></svg>'}
 
 ARROW = ('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide '
  'lucide-arrow-up-right h-4 w-4 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>')

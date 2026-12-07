@@ -39,6 +39,9 @@ jobs:
         shell: bash
         run: /bin/bash scripts/test-store.sh
 
+      - name: Test store evaluation
+        run: python3 scripts/test_eval_store.py
+
       - name: Test seed rendering
         shell: bash
         run: /bin/bash scripts/test-seed-store.sh

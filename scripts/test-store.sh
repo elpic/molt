@@ -210,7 +210,32 @@ test_gist_backend() {
   ok "gist backend lists, reads, writes, deletes, and reads history"
 }
 
+test_memory_backend() {
+  local state="$WORK/memory-store.json"
+  local spec="cmd python3 $ROOT/scripts/backend_memory.py"
+  export MOLT_MEMORY_STATE="$state"
+
+  printf 'version: 1\nrules: []\n' > "$WORK/memory.yml"
+  MOLT_STORE="$spec" bash "$ROOT/scripts/store.sh" write rules-demo.yml "$WORK/memory.yml"
+  [ -f "$state" ] || fail "the memory backend did not persist its state file"
+  MOLT_STORE="$spec" bash "$ROOT/scripts/store.sh" list |
+    grep -qx 'rules-demo.yml' || fail "memory backend list failed"
+  MOLT_STORE="$spec" bash "$ROOT/scripts/store.sh" read rules-demo.yml |
+    grep -q 'rules: \[\]' || fail "memory backend read failed"
+  MOLT_STORE="$spec" bash "$ROOT/scripts/store.sh" history --format tsv > "$WORK/memory-history.tsv"
+  grep -q 'memory: write' "$WORK/memory-history.tsv" || fail "memory backend history failed"
+  MOLT_STORE="$spec" bash "$ROOT/scripts/store.sh" delete rules-demo.yml
+  MOLT_STORE="$spec" bash "$ROOT/scripts/store.sh" list > "$WORK/memory-list.txt"
+  if grep -qx 'rules-demo.yml' "$WORK/memory-list.txt"; then
+    fail "memory backend delete failed"
+  fi
+
+  unset MOLT_MEMORY_STATE
+  ok "memory backend persists list, read, write, delete, and history across processes"
+}
+
 test_file_backend
+test_memory_backend
 test_file_history
 test_cmd_backend
 test_discovery

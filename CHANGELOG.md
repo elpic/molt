@@ -26,6 +26,17 @@ All notable changes are documented here. The format follows
 
 ### Added
 
+- `/molt/eval` scores whether the store is actually evolving. It compares the
+  current rules with the newest revision at or before the window start and
+  reports evidence added, rules added or retired, refinements, status changes,
+  and the confidence delta per skill. It also flags missing evidence, active
+  rules below 0.30, seeds with no dated observation, retirements without a
+  reason, stale evidence, overdue topics, unindexed topic files, and an active
+  block over the soft budget. `--strict` fails on a stuck skill or a health
+  problem; `--json` emits the same data for a script.
+- `scripts/backend_memory.py`, an in-memory backend for tests. Import
+  `MemoryBackend` for deterministic, disk-free fixtures, or point `STORE: cmd` at
+  it with `MOLT_MEMORY_STATE` for a cross-process scratch store.
 - A store backend protocol. `scripts/store.sh` is the only transport for
   `list`, `read`, `write`, `delete`, and `history`, so the store can be a gist
   (default), a directory, or `cmd`: any program that implements the CLI. The
