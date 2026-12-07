@@ -17,9 +17,13 @@ memory with `unsynced: true`. That block is a queue, not a second source of trut
 Read it with:
 
 ```bash
-gh gist view <id> --filename rules-<skill>.yml --raw
-gh gist view <id> --filename topics.yml --raw
+bash <pack>/scripts/store.sh read rules-<skill>.yml
+bash <pack>/scripts/store.sh read topics.yml
 ```
+
+`<pack>` is the pack path from the molt block in harness memory. The client
+resolves the backend, so the same commands work for a gist, a directory, or a
+custom program; never call `gh` or the filesystem directly.
 
 ## Before acting
 
@@ -48,8 +52,8 @@ gh gist view <id> --filename topics.yml --raw
 
    ```bash
    mkdir -p /tmp/molt
-   gh gist edit <id> --filename rules-<skill>.yml /tmp/molt/rules-<skill>.yml
-   gh gist view <id> --filename rules-<skill>.yml --raw
+   bash <pack>/scripts/store.sh write rules-<skill>.yml /tmp/molt/rules-<skill>.yml
+   bash <pack>/scripts/store.sh read rules-<skill>.yml
    ```
 5. If the store is unreachable, write the `molt:<skill>` fallback block with
    `unsynced: true` and say the change is local. The next reachable run

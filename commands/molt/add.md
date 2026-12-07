@@ -28,7 +28,7 @@ Follow `protocol/artifact.md` and step 4 of `protocol/evolve.md`:
 
 Double any single quote inside the rule or note. Use the next free id for the prefix. New rules enter as `probation`: a seed or a hypothesis, not a conclusion.
 
-5. Write with `gh gist edit`, read the file back, and confirm the rule is present.
+5. Write with `bash <pack>/scripts/store.sh write <file> <local-path>`, read it back with `bash <pack>/scripts/store.sh read <file>`, and confirm the rule is present.
 6. Report the rule id, its status, and the read-back result.
 
 If the target starts with `topic `, write `topic-<slug>.md` with `updated`, `confidence`, `review_after`, `status`, the knowledge sections, a fit check, and sources with access dates. Then add or update its entry in `topics.yml`:

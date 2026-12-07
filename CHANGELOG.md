@@ -36,6 +36,9 @@ All notable changes are documented here. The format follows
 
 ### Changed
 
+- Commands and every `LEARNING.md` read and write through `scripts/store.sh`, so
+  a skill works unchanged against a gist, a directory, or a custom backend.
+  Integration fails when a command or learning loop calls `gh gist` directly.
 - Integration runs on pull requests only. Branch protection requires both checks
   and an up-to-date branch, so the tested head matches `main` at merge and a
   push to `main` no longer re-runs the suite.

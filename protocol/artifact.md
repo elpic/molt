@@ -108,16 +108,21 @@ Then symlink the skills and start a session. If you skipped seeding, the first
 run for a skill adds `rules-<skill>.yml` to the gist from the seed rules. Topic files are
 added when a task needs knowledge that is not there yet.
 
-If you do not have a gist id yet, the skill should offer to create one instead of
+If you do not have a store yet, the skill should offer to create one instead of
 guessing.
 
 ## Reading
 
 ```bash
-gh gist view <id> --files                        # what the store holds
-gh gist view <id> --filename rules-debugging.yml --raw
-gh gist view <id> --filename topics.yml --raw      # only when a topic exists
+bash <pack>/scripts/store.sh backend                       # which backend
+bash <pack>/scripts/store.sh list                          # what the store holds
+bash <pack>/scripts/store.sh read rules-debugging.yml
+bash <pack>/scripts/store.sh read topics.yml               # only when a topic exists
 ```
+
+`<pack>` is the pack path from the router block. The client resolves the
+backend, so these commands are identical for a gist, a directory, or a custom
+program. Never call `gh` or the filesystem directly.
 
 Load the skill file, then the `topic-*.md` files the task touches. Topic format
 and the learning protocol: [`topics.md`](topics.md).
@@ -134,43 +139,39 @@ there is no gist to read, and `rules unreachable` when the fetch fails; silence
 looks like the skill did nothing.
 
 If a skill file is missing, that is a first run: create it. If the
-command fails because GitHub is unreachable, use the fallback (below).
+command fails because the store is unreachable, use the fallback (below).
 
 ## Writing
 
-Save the document to a temporary file, then replace the gist file:
+Save the document to a temporary file, then write it through the client:
 
 ```bash
 mkdir -p /tmp/molt
 # write the document to /tmp/molt/rules-debugging.yml first
-gh gist edit <id> --filename rules-debugging.yml /tmp/molt/rules-debugging.yml
+bash <pack>/scripts/store.sh write rules-debugging.yml /tmp/molt/rules-debugging.yml
 ```
 
-First time, add it instead:
-
-```bash
-gh gist edit <id> --add /tmp/molt/rules-debugging.yml
-```
-
+`write` creates the file when it does not exist and replaces it when it does.
 Topic files are written the same way. `topics.yml` comes with the first topic, not
 before it.
 
 Then read it back:
 
 ```bash
-gh gist view <id> --filename rules-debugging.yml --raw
+bash <pack>/scripts/store.sh read rules-debugging.yml
 ```
 
 The read-back is mandatory. A write is not persisted until a read proves it.
 
 ### Name the change
 
-A gist is a git repository, so each write is a revision. Two ways to write, and
-they differ in history:
+A versioned backend records a revision per write, so history is the record of
+intent. Two ways to write, and they differ in history:
 
-- `gh gist edit` is one step, but it records a revision with an **empty commit
-  message**. The diff and the evidence items are the only record of intent.
-- clone, commit, push records a message, which is what `gist-history.sh` shows
+- `store.sh write` is one step, but on a gist it records a revision with an
+  **empty commit message**. The diff and the evidence items are the only record
+  of intent.
+- Clone, commit, push records a message, which is what `store.sh history` shows
   first:
 
 ```bash
@@ -185,17 +186,13 @@ Prefer the second when the reason for the change will matter later. Either way,
 the **evidence item on the rule is the durable why**; the message is a summary of
 it. Never write a message that disagrees with the evidence.
 
-API equivalent, if the harness has HTTP but not `gh`:
-
-```text
-PATCH /gists/<id>
-{ "files": { "rules-debugging.yml": { "content": "..." } } }
-```
+A directory backend that is a git repository has the same options. A plain
+directory has no history; the evidence items are then the only record.
 
 ## Concurrency
 
-The Gist API has no conditional write (`If-Match`/ETag). Two harnesses can
-clobber each other, so the rule is **fetch → merge → write**:
+A gist has no conditional write (`If-Match`/ETag). Two harnesses can clobber
+each other, so the rule is **fetch → merge → write**:
 
 1. read the file;
 2. merge by rule id, keeping **all** evidence items and the later
@@ -207,7 +204,8 @@ If the read-back does not contain the merged result, redo it. When in doubt,
 merge additively: never drop an evidence item.
 
 This is the price of not running a server. Rule edits are small and infrequent;
-the race window is tiny.
+the race window is tiny. A custom backend can implement stronger concurrency in
+`write`, but the merge stays the caller's job so every backend behaves the same.
 
 ## Fallback when GitHub is unreachable
 
