@@ -17,6 +17,13 @@ learning belongs in your gist, not in this repository.
    one change, then start a new session and confirm it is retrieved.
 7. Open a PR. Say which harness, which task, and which gist command you used.
 
+## Checks
+
+Integration runs on the pull request, not on `main`. Branch protection requires
+`Validate skills` and `Installer smoke test`, and requires the branch to be up to
+date with `main` before merging, so the tested head matches the base it lands on.
+Delivery still deploys every merge.
+
 Naming: lowercase, hyphenated, verb-ish (`code-review`, not `reviewer`). Rule
 prefixes: two or three letters, unique across the pack (`CR`, `D`, `RB`), declared
 as `prefix:` in `SKILL.md` frontmatter so the installer can seed the gist without

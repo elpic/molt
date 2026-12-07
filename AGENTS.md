@@ -84,6 +84,10 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
 
 ## Delivery
 
+- `.github/workflows/skills.yml` runs on pull requests only. Do not rely on a
+  post-merge run: branch protection requires both checks and an up-to-date
+  branch, so a PR is tested against the current base.
+
 - `.github/workflows/delivery.yml` deploys on every push to `main`, and releases
   when Conventional Commits call for it: `fix`/`perf`/revert patch, `feat`
   minor, `feat!` or `BREAKING CHANGE` major, other types no release.
