@@ -19,6 +19,9 @@ REF="${MOLT_PROMPT_REF:-}"
 CONCURRENCY="${MOLT_EVAL_CONCURRENCY:-2}"
 RESULTS_DIR="${MOLT_EVAL_RESULTS_DIR:-$ROOT/evals/results}"
 
+# Python assertions run through `python`; use python3 where that is the only name.
+export PROMPTFOO_PYTHON="${PROMPTFOO_PYTHON:-python3}"
+
 command -v npx >/dev/null 2>&1 || {
   echo "run-evals: npx is required (install Node.js)" >&2
   exit 1

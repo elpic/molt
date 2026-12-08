@@ -42,6 +42,9 @@ jobs:
       - name: Test behavior eval comparison
         run: python3 scripts/test_eval_compare.py
 
+      - name: Test Medium draft checks
+        run: python3 scripts/test_medium_review.py
+
       - name: Test behavior eval suites
         run: python3 scripts/test_eval_suites.py
 

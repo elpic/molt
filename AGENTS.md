@@ -113,6 +113,12 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
 - `scripts/test_eval_suites.py` validates the suites without a model and runs in
   CI. Every skill needs at least two cases; do not loosen an assertion to make a
   run pass.
+- `evals/medium_review.py` is the house Medium bar as Python assertions, shared
+  by the medium-post suite and `scripts/compare_medium.py`. Change a threshold
+  only with a reason, not to make a draft pass.
+- `scripts/compare_medium.py` runs the molt skill against the extracted current
+  writing prompt on the same briefs. It is the evidence for "better", not a
+  claim; keep the baseline snapshot honest.
 - A behavioral rule needs a case that fails without it. `add` and `review` ask
   for it; if it cannot be tested, keep the rule on probation and say why.
 - `.github/workflows/behavior.yml` runs nightly and on demand: latest tag as the

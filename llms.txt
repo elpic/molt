@@ -4,7 +4,7 @@
 
 ## Pages
 
-- [Home](/): Install molt and read about the recall-act-evaluate-persist loop, six bundled skills, harness setup, topic files, and guardrails.
+- [Home](/): Install molt and read about the recall-act-evaluate-persist loop, seven bundled skills, harness setup, topic files, and guardrails.
 
 ## Documentation
 

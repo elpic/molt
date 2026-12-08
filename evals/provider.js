@@ -16,7 +16,7 @@
 //   MOLT_EVAL_RETRY_DELAY_MS  base delay between retries (default 2000)
 //   MOLT_EVAL_TIMEOUT_MS  per-case timeout (default 180000)
 
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -67,7 +67,22 @@ function readRules(skill) {
   }
 }
 
-function buildPrompt(skill, input, extraRules) {
+function buildPrompt(skill, input, extraRules, promptFile) {
+  if (promptFile) {
+    const text = fs.readFileSync(path.resolve(__dirname, promptFile), 'utf8').trim();
+    return [
+      'Follow the instructions below exactly. Do not use tools, edit files, or ask to continue; answer in text.',
+      '',
+      text,
+      '',
+      '## Task',
+      input.trim(),
+      '',
+      '## Response',
+      'Produce the work product the instructions call for. Keep the total response under 1,600 words.',
+    ].join('\n');
+  }
+
   const rules = extraRules || readRules(skill);
   return [
     `You are executing the molt skill "${skill}". Its procedure and seed rules follow.`,
@@ -82,7 +97,7 @@ function buildPrompt(skill, input, extraRules) {
     input.trim(),
     '',
     '## Response',
-    'Produce the work product the skill calls for. Be concrete and brief.',
+    'Produce the work product the skill calls for. Be concrete, and keep the total response under 1,600 words.',
   ].join('\n');
 }
 
@@ -109,14 +124,31 @@ function runCli(task) {
     args.push('-m', process.env.MOLT_EVAL_MODEL);
   }
   args.push(task);
-  const stdout = execFileSync('opencode', args, {
+  // detached + a group kill: opencode can spawn a server child that keeps the
+  // stdout pipe open, so a timeout must kill the whole group or the call hangs.
+  const result = spawnSync('opencode', args, {
     cwd: os.tmpdir(),
     encoding: 'utf8',
     timeout: TIMEOUT,
+    killSignal: 'SIGKILL',
+    detached: true,
     maxBuffer: 16 * 1024 * 1024,
     env: process.env,
   });
-  return textFromJsonLines(stdout);
+  if (result.error) {
+    if (result.pid) {
+      try {
+        process.kill(-result.pid, 'SIGKILL');
+      } catch {
+        // already gone
+      }
+    }
+    throw result.error;
+  }
+  if (result.status !== 0) {
+    throw new Error((result.stderr || `opencode exited ${result.status}`).slice(0, 300));
+  }
+  return textFromJsonLines(result.stdout);
 }
 
 async function httpOnce(task, key, model) {
@@ -181,6 +213,10 @@ async function runHttp(task) {
 }
 
 class OpenCodeProvider {
+  constructor(options = {}) {
+    this.config = options.config || {};
+  }
+
   id() {
     return 'molt-opencode';
   }
@@ -195,7 +231,7 @@ class OpenCodeProvider {
       return { error: 'the case needs vars.input' };
     }
 
-    const task = buildPrompt(skill, String(vars.input), vars.rules);
+    const task = buildPrompt(skill, String(vars.input), vars.rules, this.config.prompt_file);
     const mode = transport();
     try {
       const output = mode === 'http' ? await runHttp(task) : runCli(task);

@@ -35,6 +35,14 @@ All notable changes are documented here. The format follows
 
 ### Added
 
+- `medium-post`, a portable Medium drafting skill: one claim, a hook with a
+  concrete turn, sourced claims, a "who should not use this" section, a "what to
+  do this week" ending, paste-ready packaging, and a self-check. It has two
+  behavior cases and the same learning loop as the other skills.
+- `evals/medium_review.py` and `scripts/compare_medium.py`: the house Medium
+  review bar as shared checks, and a bounded comparison against the writing
+  guidance from the current workflow. Over two repeats on three briefs, the molt
+  skill scored 54/54 (100%) and the current writing prompt 43/54 (80%).
 - A nightly `Behavior Evals` workflow (06:00 UTC, plus on demand) runs the latest
   tag as the baseline and the working tree as the current prompt, then fails only
   on a per-skill regression or a transport error. It compares through
