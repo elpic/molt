@@ -99,6 +99,19 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
 - Test with
   `uv run --no-project --with pyyaml python scripts/test_migrate_rule_store.py`.
 
+## Visibility and status
+
+- `plugins/opencode/molt-status/` is a TUI plugin that announces every pack skill
+  as `Using molt <skill> — N active, M probation`. It discovers skills from the
+  pack and `.molt-local`; never reintroduce a hardcoded skill list.
+- The installer links the plugin only when the destination is free. Do not
+  overwrite an existing real directory.
+- `scripts/status.py` is the offline status line: version, update state, store,
+  skills, and stale rules. `doctor` and the installer use it.
+- Hooks and toasts make state visible; they cannot make a rule evolve. Do not add
+  a hook that fabricates or forces a rule update. Use `molt eval --strict` and
+  the status stale line to detect stagnation.
+
 ## Eval
 
 - `scripts/eval_store.py` scores evolution and rule health from the store and its

@@ -183,6 +183,23 @@ link_commands() {
   done
 }
 
+link_plugin() {
+  [ "$INSTALL_OPENCODE" = 1 ] || return 0
+  local src="$MOLT_DIR/plugins/opencode/molt-status"
+  local dest="$OPENCODE_DIR/plugins/molt-status"
+  [ -d "$src" ] || return 0
+
+  say "==> linking the OpenCode status plugin ($dest)"
+  run mkdir -p "$OPENCODE_DIR/plugins"
+  if [ -L "$dest" ]; then
+    run rm -f "$dest"
+  elif [ -e "$dest" ]; then
+    say "    keeping the existing $dest; compare it with $src"
+    return 0
+  fi
+  run ln -sfn "$src" "$dest"
+}
+
 discover_store() {
   [ -n "$STORE_SPEC" ] && return 0
   local file line
@@ -395,6 +412,7 @@ main() {
     if [ "$INSTALL_COMMANDS" = 1 ]; then
       link_commands "$OPENCODE_DIR/commands" "OpenCode"
     fi
+    link_plugin
   fi
 
   if [ "$WRITE_CONFIG" = 1 ]; then
@@ -432,6 +450,7 @@ main() {
   say "Done."
   if [ -d "$MOLT_DIR" ]; then
     say "Pack:  $MOLT_DIR"
+    say "Molt:  $(git -C "$MOLT_DIR" describe --tags --abbrev=0 2>/dev/null || echo unknown)"
   fi
   if [ -n "$STORE_SPEC" ]; then
     say "Store: $STORE_SPEC"
