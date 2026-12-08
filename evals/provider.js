@@ -164,7 +164,7 @@ async function httpOnce(task, key, model) {
       body: JSON.stringify({
         model,
         messages: [{ role: 'user', content: task }],
-        max_tokens: 2000,
+        max_tokens: 6000,
       }),
       signal: controller.signal,
     });
