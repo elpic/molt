@@ -1,0 +1,20 @@
+# The nightly behavior suite. It excludes medium-post: the OpenCode Zen models
+# cap long output and return finish_reason "length" for a 1,400-word draft, so
+# that skill is validated by its suite locally and by scripts/compare_medium.py.
+# Keep this list a subset of promptfooconfig.yaml.
+description: molt behavior evals — nightly subset
+
+prompts:
+  - '{{input}}'
+
+providers:
+  - id: file://./provider.js
+    label: opencode
+
+tests:
+  - file://./suites/debugging.yaml
+  - file://./suites/planning.yaml
+  - file://./suites/code-review.yaml
+  - file://./suites/writing-edit.yaml
+  - file://./suites/research-brief.yaml
+  - file://./suites/commit-hygiene.yaml

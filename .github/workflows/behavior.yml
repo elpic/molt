@@ -29,6 +29,7 @@ env:
   MOLT_EVAL_MODEL: ${{ inputs.model || vars.MOLT_EVAL_MODEL || 'minimax-m2.7' }}
   MOLT_EVAL_SKIP_HISTORY: "1"
   MOLT_EVAL_CONCURRENCY: "2"
+  MOLT_EVAL_CONFIG: evals/nightly.yaml
 
 jobs:
   behavior:

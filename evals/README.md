@@ -108,9 +108,15 @@ PR.
 
 ## Nightly CI
 
-`.github/workflows/behavior.yml` runs at 06:00 UTC and on demand. It runs the
-latest tag as the baseline, the working tree as the current prompt, and fails
-only when a skill regresses or a transport error appears. The comparison and
+`.github/workflows/behavior.yml` runs at 06:00 UTC and on demand. It uses
+`evals/nightly.yaml`, which covers the six engineering skills. It runs the latest
+tag as the baseline, the working tree as the current prompt, and fails only when
+a skill regresses or a transport error appears.
+
+`medium-post` is not in the nightly: the OpenCode Zen models cap long output and
+return `finish_reason: length` for a 1,400-word draft. Run its suite locally with
+`run-evals.sh --filter-pattern medium` or use `scripts/compare_medium.py`, which
+has a bounded process-group timeout. The comparison and
 raw results go to the job summary and a 30-day artifact. It needs the
 `OPENCODE_CLIENT_ID` secret; the model comes from the `MOLT_EVAL_MODEL` repository
 variable, the workflow input, or `deepseek-v4-flash` by default.
