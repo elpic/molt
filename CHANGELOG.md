@@ -8,6 +8,10 @@ All notable changes are documented here. The format follows
 
 ### Fixed
 
+- The behavior HTTP transport allows 6,000 output tokens. The 2,000 cap
+  truncated long drafts with `finish_reason: length`, which surfaced as empty
+  responses for medium-post and some long answers.
+
 - The behavior HTTP transport retries an empty or failed response twice with
   backoff and reports the finish reason. The first real run had one or two
   transient empty responses per suite, in different cases each time.
