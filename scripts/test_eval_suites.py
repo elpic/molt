@@ -30,6 +30,8 @@ ALLOWED_ASSERTIONS = {
     "regex",
     "javascript",
     "is-json",
+    "python",
+    "not-python",
 }
 
 

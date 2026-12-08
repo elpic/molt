@@ -98,6 +98,14 @@ at                   label    ref      debugging  planning  overall
 Run the released prompt as a baseline, then the working tree after a change, and
 read the delta. The history is committed; raw results are not.
 
+## Comparison runs
+
+`scripts/compare_medium.py` runs the same briefs through two prompts — the molt
+skill and the writing guidance extracted from the current Medium workflow — and
+scores both with `evals/medium_review.py`. It is bounded: a timeout kills the
+process group. Use it when a skill claims to be better, and put the table in the
+PR.
+
 ## Nightly CI
 
 `.github/workflows/behavior.yml` runs at 06:00 UTC and on demand. It runs the

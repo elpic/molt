@@ -15,3 +15,4 @@ tests:
   - file://./suites/writing-edit.yaml
   - file://./suites/research-brief.yaml
   - file://./suites/commit-hygiene.yaml
+  - file://./suites/medium-post.yaml

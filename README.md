@@ -242,6 +242,7 @@ Format and guardrails: [`protocol/topics.md`](protocol/topics.md).
 | [`writing-edit`](skills/writing-edit/) | tightening or rewriting prose |
 | [`research-brief`](skills/research-brief/) | research, comparison, or a briefing |
 | [`commit-hygiene`](skills/commit-hygiene/) | staging or writing a commit message |
+| [`medium-post`](skills/medium-post/) | drafting a sourced Medium post |
 | [`_template`](skills/_template/) | starting a skill of your own |
 
 ## Guardrails

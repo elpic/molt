@@ -20,3 +20,6 @@ __pycache__/
 
 # Raw promptfoo output; the compact summary lives in evals/history.jsonl
 evals/results/
+
+# Raw comparison output; the summary lives in evals/compare/README.md
+evals/compare/results/

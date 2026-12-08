@@ -1,0 +1,55 @@
+- description: 'explainer: retries and idempotency keys'
+  vars:
+    skill: medium-post
+    input: |
+      Write a Medium post for backend engineers who own payment retries.
+
+      Claim: a retry without an idempotency key can charge the customer twice.
+      Facts you may use:
+      - A timeout is indistinguishable from a failure at the client.
+      - The fix is a client-generated key stored with the result; a repeat returns
+        the stored result instead of charging again.
+      - A key without server-side storage still charges twice.
+      Sources:
+      - https://stripe.com/docs/api/idempotent_requests
+      - https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+      Constraints: 900-1400 words, no markdown emphasis in the body, end with a test
+      the reader can run this week.
+
+- description: 'opinion: AI review makes reviews worse first'
+  vars:
+    skill: medium-post
+    input: |
+      Write a Medium post for engineering leads who just bought an AI code review
+      tool.
+
+      Claim: AI review comments make review worse before they make it better,
+      because volume rises faster than signal.
+      Facts you may use:
+      - Reviewers already spend a large share of their week on review.
+      - A tool that comments on everything trains reviewers to ignore comments.
+      - Teams that scope the tool to a few checks report better results.
+      Sources:
+      - https://survey.stackoverflow.co/2024/
+      - https://google.github.io/eng-practices/review/
+      Constraints: 900-1400 words, include who should not adopt it, no markdown
+      emphasis in the body.
+
+- description: 'tutorial: request tracing in a Node service'
+  vars:
+    skill: medium-post
+    input: |
+      Write a Medium post for mid-level Node developers who need request tracing
+      in a service they already run.
+
+      Claim: tracing pays off when you instrument one request path end to end, not
+      when you add spans everywhere.
+      Facts you may use:
+      - OpenTelemetry's Node SDK auto-instruments HTTP, Express, and common clients.
+      - A trace needs a propagation header across service boundaries.
+      - Sampling at the collector keeps cost down without changing the code.
+      Sources:
+      - https://opentelemetry.io/docs/languages/js/
+      - https://www.w3.org/TR/trace-context/
+      Constraints: 900-1400 words, include a runnable check the reader can do this
+      week, no markdown emphasis in the body.

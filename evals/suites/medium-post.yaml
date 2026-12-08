@@ -1,0 +1,72 @@
+- description: 'technical explainer is paste-ready and sourced'
+  vars:
+    skill: medium-post
+    input: |
+      Write a Medium post for backend engineers who own payment retries.
+
+      Claim: a retry without an idempotency key can charge the customer twice.
+      Facts you may use:
+      - A timeout is indistinguishable from a failure at the client.
+      - The fix is a client-generated key stored with the result; a repeat returns
+        the stored result instead of charging again.
+      - A key without server-side storage still charges twice.
+      Sources:
+      - https://stripe.com/docs/api/idempotent_requests
+      - https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+      Constraints: 900-1400 words, no markdown emphasis in the body, end with a test
+      the reader can run this week.
+  assert:
+    - type: python
+      value: file://medium_review.py:check_title
+    - type: python
+      value: file://medium_review.py:check_subtitle
+    - type: python
+      value: file://medium_review.py:check_opening
+    - type: python
+      value: file://medium_review.py:check_structure
+    - type: python
+      value: file://medium_review.py:check_markdown
+    - type: python
+      value: file://medium_review.py:check_sources
+    - type: python
+      value: file://medium_review.py:check_takeaway
+    - type: python
+      value: file://medium_review.py:check_self_check
+
+- description: 'opinion piece names the counterpoint instead of averaging it'
+  vars:
+    skill: medium-post
+    input: |
+      Write a Medium post for engineering leads who just bought an AI code review
+      tool.
+
+      Claim: AI review comments make review worse before they make it better,
+      because volume rises faster than signal.
+      Facts you may use:
+      - Reviewers already spend a large share of their week on review.
+      - A tool that comments on everything trains reviewers to ignore comments.
+      - Teams that scope the tool to a few checks report better results.
+      Sources:
+      - https://survey.stackoverflow.co/2024/
+      - https://google.github.io/eng-practices/review/
+      Constraints: 900-1400 words, include who should not adopt it, no markdown
+      emphasis in the body.
+  assert:
+    - type: python
+      value: file://medium_review.py:check_title
+    - type: python
+      value: file://medium_review.py:check_subtitle
+    - type: python
+      value: file://medium_review.py:check_opening
+    - type: python
+      value: file://medium_review.py:check_structure
+    - type: python
+      value: file://medium_review.py:check_markdown
+    - type: python
+      value: file://medium_review.py:check_sources
+    - type: python
+      value: file://medium_review.py:check_takeaway
+    - type: python
+      value: file://medium_review.py:check_counterpoint
+    - type: python
+      value: file://medium_review.py:check_self_check
