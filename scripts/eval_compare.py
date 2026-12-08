@@ -60,8 +60,9 @@ def compare(baseline: dict, current: dict, tolerance: int) -> tuple[list[dict], 
             regressions.append(skill)
 
     overall_delta = current["passed"] - baseline["passed"]
-    errors_rose = current["errors"] > baseline["errors"]
-    ok = overall_delta >= -tolerance and not regressions and not errors_rose
+    # A current run with transport errors proves nothing, even when the
+    # baseline errored the same way. Baseline errors alone are not a regression.
+    ok = overall_delta >= -tolerance and not regressions and current["errors"] == 0
     return rows, ok
 
 

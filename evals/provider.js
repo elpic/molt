@@ -12,6 +12,8 @@
 //   MOLT_EVAL_TRANSPORT   "cli" (default locally) or "http" (OpenCode Zen API)
 //   MOLT_EVAL_API_URL     chat completions URL for the http transport
 //   OPENCODE_API_KEY      bearer token for the http transport
+//   MOLT_EVAL_RETRIES     retries for an empty or failed HTTP response (default 2)
+//   MOLT_EVAL_RETRY_DELAY_MS  base delay between retries (default 2000)
 //   MOLT_EVAL_TIMEOUT_MS  per-case timeout (default 180000)
 
 const { execFileSync } = require('node:child_process');
@@ -117,15 +119,7 @@ function runCli(task) {
   return textFromJsonLines(stdout);
 }
 
-async function runHttp(task) {
-  const key = process.env.OPENCODE_API_KEY;
-  const model = process.env.MOLT_EVAL_MODEL;
-  if (!key) {
-    throw new Error('OPENCODE_API_KEY is required for the http transport');
-  }
-  if (!model) {
-    throw new Error('MOLT_EVAL_MODEL is required for the http transport');
-  }
+async function httpOnce(task, key, model) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT);
   try {
@@ -147,14 +141,43 @@ async function runHttp(task) {
       throw new Error(`HTTP ${response.status}: ${body.slice(0, 200)}`);
     }
     const data = JSON.parse(body);
-    const content = data.choices && data.choices[0] && data.choices[0].message.content;
+    const choice = data.choices && data.choices[0];
+    const content = choice && choice.message && choice.message.content;
     if (!content) {
-      throw new Error('the response had no content');
+      const finish = (choice && choice.finish_reason) || 'unknown';
+      throw new Error(`the response had no content (finish_reason: ${finish})`);
     }
     return String(content).trim();
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function runHttp(task) {
+  const key = process.env.OPENCODE_API_KEY;
+  const model = process.env.MOLT_EVAL_MODEL;
+  if (!key) {
+    throw new Error('OPENCODE_API_KEY is required for the http transport');
+  }
+  if (!model) {
+    throw new Error('MOLT_EVAL_MODEL is required for the http transport');
+  }
+
+  const retries = Number(process.env.MOLT_EVAL_RETRIES || 2);
+  const baseDelay = Number(process.env.MOLT_EVAL_RETRY_DELAY_MS || 2000);
+  let lastError;
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    try {
+      return await httpOnce(task, key, model);
+    } catch (error) {
+      lastError = error;
+      if (attempt < retries) {
+        const wait = baseDelay * (attempt + 1);
+        await new Promise((resolve) => setTimeout(resolve, wait));
+      }
+    }
+  }
+  throw new Error(`${lastError.message} after ${retries + 1} attempts`);
 }
 
 class OpenCodeProvider {
