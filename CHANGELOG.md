@@ -8,6 +8,10 @@ All notable changes are documented here. The format follows
 
 ### Fixed
 
+- The nightly behavior suite uses `evals/nightly.yaml` and excludes
+  `medium-post`. The Zen models cap long output and return
+  `finish_reason: length` for a 1,400-word draft; medium-post is validated by its
+  local suite and `scripts/compare_medium.py` instead.
 - The behavior HTTP transport allows 6,000 output tokens. The 2,000 cap
   truncated long drafts with `finish_reason: length`, which surfaced as empty
   responses for medium-post and some long answers.

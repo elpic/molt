@@ -18,6 +18,7 @@ LABEL="${MOLT_EVAL_LABEL:-manual}"
 REF="${MOLT_PROMPT_REF:-}"
 CONCURRENCY="${MOLT_EVAL_CONCURRENCY:-2}"
 RESULTS_DIR="${MOLT_EVAL_RESULTS_DIR:-$ROOT/evals/results}"
+CONFIG="${MOLT_EVAL_CONFIG:-$ROOT/evals/promptfooconfig.yaml}"
 
 # Python assertions run through `python`; use python3 where that is the only name.
 export PROMPTFOO_PYTHON="${PROMPTFOO_PYTHON:-python3}"
@@ -36,7 +37,7 @@ echo "behavior evals · label $LABEL · ref ${REF:-working tree}"
 
 status=0
 npx --yes "promptfoo@$VERSION" eval \
-  -c "$ROOT/evals/promptfooconfig.yaml" \
+  -c "$CONFIG" \
   --no-cache --no-progress-bar \
   --max-concurrency "$CONCURRENCY" \
   -o "$out" "$@" || status=$?
