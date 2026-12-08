@@ -43,6 +43,14 @@ All notable changes are documented here. The format follows
 
 ### Added
 
+- The OpenCode `molt-status` plugin now ships in the pack and announces every
+  skill as `Using molt <skill> — N active, M probation`, with the pack version
+  and the rules' last-updated date. It discovers skills from the pack instead of
+  a hardcoded list, so `medium-post` and future skills appear without a plugin
+  change.
+- `scripts/status.py` reports version, update state, store, skill count, and
+  rules not updated in 30 days. The installer prints the version; `doctor` runs
+  the status.
 - `medium-post`, a portable Medium drafting skill: one claim, a hook with a
   concrete turn, sourced claims, a "who should not use this" section, a "what to
   do this week" ending, paste-ready packaging, and a self-check. It has two

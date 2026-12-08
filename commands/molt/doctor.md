@@ -5,7 +5,7 @@ disable-model-invocation: true
 
 Verify the molt install. Report a short table, then a verdict.
 
-1. Pack: the install directory exists, is a git clone of `elpic/molt`, and how far it is behind `origin/main`.
+1. Pack: run `python3 <pack>/scripts/status.py` and report its version, update, store, skills, and stale lines. Also confirm the install directory is a git clone of `elpic/molt`.
 2. Skills: every `<pack>/skills/*/SKILL.md`, `EVAL.md`, and `LEARNING.md` exists. Also check `<pack>/../.molt-local/skills` when it exists.
 3. Links: the Claude Code and OpenCode skills directories contain symlinks into the pack.
 4. Commands: the Claude Code and OpenCode command directories contain the `molt/` files.

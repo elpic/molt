@@ -8,10 +8,12 @@ For Claude Code and OpenCode:
 curl -fsSL https://elpic.github.io/molt/install.sh | bash
 ```
 
-It clones into `~/.molt`, symlinks the skills and commands into both harnesses, creates a
+It clones into `~/.molt`, symlinks the skills, commands, and the OpenCode status
+plugin into both harnesses, creates a
 secret gist if `gh` is authenticated, seeds every skill file from its `SKILL.md`
 seed rules as Probation, and writes the `STORE:` pointer into
-`~/.claude/CLAUDE.md` and `~/.config/opencode/AGENTS.md`.
+`~/.claude/CLAUDE.md` and `~/.config/opencode/AGENTS.md`. The status plugin
+shows `Using molt <skill> — N active, M probation` when a skill loads.
 
 ```bash
 # reuse an existing gist (id or URL)

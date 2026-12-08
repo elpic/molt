@@ -32,6 +32,18 @@ indexed by `topics.yml` once a topic exists); harness memory is the offline fall
 Paths move between versions. If a harness changes its directory, the fix is a
 path in the router or a symlink — not a code change.
 
+## Visibility
+
+| Harness | When a molt skill loads | Version and update |
+|---|---|---|
+| OpenCode | the `molt-status` TUI plugin shows `Using molt <skill> — N active, M probation` | the toast title carries the pack version; `scripts/status.py` reports update state |
+| Claude Code | the model prints the one-line announcement from `SKILL.md` | `/molt:doctor` |
+| Others | the model prints the one-line announcement | `scripts/status.py` or the router |
+
+The model line is the portable fallback. A harness that can run a TUI plugin or
+a hook can also enforce the announcement, but no harness can make the agent
+write evidence it does not have.
+
 ## Reaching the gist
 
 | Harness | How it reaches the gist | Fallback memory slot |

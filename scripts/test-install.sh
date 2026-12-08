@@ -169,6 +169,7 @@ test_default_install() {
   [ -L "$home/opencode/skills/debugging" ] || fail "OpenCode skill link missing"
   [ -L "$home/claude/commands/molt/sync.md" ] || fail "Claude sync command missing"
   [ -L "$home/opencode/commands/molt/sync.md" ] || fail "OpenCode sync command missing"
+  [ -L "$home/opencode/plugins/molt-status" ] || fail "OpenCode status plugin link missing"
   FAKE_GH_MODE=fail
   FAKE_GH_SEED_FAIL=0
   ok "default install, store reuse, links, unsynced reporting, and seed failure"

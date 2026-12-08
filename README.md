@@ -178,6 +178,15 @@ that harness loads, and fill in `STORE:` and `MEMORY SLOT:`.
 
 Full instructions: [`install.md`](install.md).
 
+### What you see
+
+When a skill loads, OpenCode shows `Using molt <skill> — N active, M probation`
+from the status plugin, with the pack version in the toast title. Every harness
+still prints the portable one-line announcement from `SKILL.md`.
+
+Run `python3 ~/.molt/scripts/status.py` (or `/molt:doctor`) for version, update
+state, store, skill count, and rules that have not changed in 30 days.
+
 ## Commands
 
 The prompt files in `commands/molt/` are linked into both harnesses:
