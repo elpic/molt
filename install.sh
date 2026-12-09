@@ -124,6 +124,11 @@ check_prereqs() {
 clone_or_update() {
   if [ -d "$MOLT_DIR/.git" ]; then
     say "==> updating $MOLT_DIR"
+    if [ -n "$(git -C "$MOLT_DIR" status --porcelain 2>/dev/null)" ]; then
+      say "==> local changes in the pack; refusing to update"
+      say "    move them to $MOLT_LOCAL_DIR or commit them on a branch"
+      exit 1
+    fi
     run git -C "$MOLT_DIR" pull --ff-only
   else
     say "==> cloning into $MOLT_DIR"

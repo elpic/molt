@@ -14,12 +14,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HISTORY = ROOT / "evals" / "history.jsonl"
+HISTORY = Path(os.environ.get("MOLT_EVAL_HISTORY") or ROOT / "evals" / "history.jsonl")
 
 
 def load_results(path: Path) -> dict:
@@ -69,9 +70,10 @@ def record(path: Path, label: str, ref: str) -> int:
     HISTORY.parent.mkdir(parents=True, exist_ok=True)
     with HISTORY.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(entry, sort_keys=True) + "\n")
+    shown = HISTORY.relative_to(ROOT) if HISTORY.is_relative_to(ROOT) else HISTORY
     print(
         f"recorded {entry['passed']}/{entry['total']} "
-        f"({entry['label'] or 'unlabeled'}, {entry['ref'] or 'HEAD'}) in {HISTORY.relative_to(ROOT)}"
+        f"({entry['label'] or 'unlabeled'}, {entry['ref'] or 'HEAD'}) in {shown}"
     )
     return 0
 

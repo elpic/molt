@@ -99,6 +99,19 @@ git ls-files 'skills/**/RULES.md' | grep . && echo "rule state must not be commi
 - Test with
   `uv run --no-project --with pyyaml python scripts/test_migrate_rule_store.py`.
 
+## Local layer
+
+- `~/.molt-local` is the only place for local edits: `skills/`, `evals/suites/`,
+  `evals/checks.py`, and (later) `plugins/`. It is outside the clone and survives
+  updates. See `protocol/local.md`.
+- Never edit `~/.molt` for a personal change. The installer refuses to update a
+  dirty pack and points at the local layer. Do not auto-stash a user's edits.
+- Local eval suites use `file://checks.py:<name>` and run with
+  `scripts/run-evals.sh --local`; their history is
+  `~/.molt-local/evals/history.jsonl`, separate from the pack's.
+- A local skill with a pack name shadows it; the installer links the pack first
+  and the local layer second.
+
 ## Visibility and status
 
 - `plugins/opencode/molt-status/` is a TUI plugin that announces every pack skill

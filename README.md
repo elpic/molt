@@ -178,6 +178,23 @@ that harness loads, and fill in `STORE:` and `MEMORY SLOT:`.
 
 Full instructions: [`install.md`](install.md).
 
+### Your local layer
+
+Personal changes live in `~/.molt-local`, outside the clone:
+
+```text
+~/.molt-local/
+├── skills/<name>/              local skills
+├── evals/suites/<skill>.yaml   local behavior cases
+├── evals/checks.py             local checker overrides
+└── evals/history.jsonl         local pass-rate history
+```
+
+They survive updates. `~/.molt` is read-only; the installer refuses to update a
+dirty clone and points here. Run local cases with
+`bash ~/.molt/scripts/run-evals.sh --local`. Details:
+[`protocol/local.md`](protocol/local.md).
+
 ### What you see
 
 When a skill loads, OpenCode shows `Using molt <skill> — N active, M probation`

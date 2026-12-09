@@ -43,6 +43,12 @@ All notable changes are documented here. The format follows
 
 ### Added
 
+- `~/.molt-local` is now a documented local layer for skills, eval suites,
+  checker overrides, and local history. `scripts/run-evals.sh --local` runs the
+  local suites with the pack provider and writes to the local layer, so personal
+  checks never live in the read-only clone.
+- The installer refuses to update a dirty `~/.molt` and points at the local
+  layer, instead of failing on `git pull` or stashing a user's edits.
 - The OpenCode `molt-status` plugin now ships in the pack and announces every
   skill as `Using molt <skill> — N active, M probation`, with the pack version
   and the rules' last-updated date. It discovers skills from the pack instead of
