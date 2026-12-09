@@ -201,6 +201,21 @@ test_new_store_holds_only_skill_files() {
   ok "a new store is created with molt.md and YAML rule files, no README.md or topic index"
 }
 
+test_dirty_pack_refused() {
+  local home="$WORK/dirty" out="$WORK/dirty.log"
+  make_pack "$home/pack"
+  make_fake_gh "$home/bin"
+  printf '\nlocal edit\n' >> "$home/pack/README.md"
+
+  if run_install "$home/pack" "$home" "$out"; then
+    cat "$out" >&2
+    fail "installer updated a pack with local changes"
+  fi
+  grep -q 'local changes in the pack' "$out" || fail "dirty pack was not reported"
+  grep -q 'move them to' "$out" || fail "dirty pack message did not point at the local layer"
+  ok "a dirty pack is refused with a pointer to the local layer"
+}
+
 test_file_store() {
   local home="$WORK/filestore" out="$WORK/filestore.log" store="$WORK/filestore-data"
   make_pack "$home/pack"
@@ -410,6 +425,7 @@ YAML
 
 test_default_install
 test_new_store_holds_only_skill_files
+test_dirty_pack_refused
 test_file_store
 test_prune_removes_extras
 test_legacy_rule_migration

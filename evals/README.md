@@ -51,6 +51,20 @@ rejects a suite with one case because that is a smoke test, not a suite.
 Keep expectations behavioral and specific. Do not loosen an assertion to make a
 run pass; change the prompt or retire the expectation with a reason.
 
+## Local cases
+
+Personal cases and checker overrides live in `~/.molt-local/evals/`, not in the
+pack. Run them with:
+
+```bash
+bash scripts/run-evals.sh --local
+```
+
+The local runner generates its config from `~/.molt-local/evals/suites/*.yaml`,
+uses `~/.molt-local/evals/checks.py` (which re-exports the pack checks and
+overrides the local ones), and records history in the local layer. Pack CI only
+validates the pack suites.
+
 ## Rules need cases
 
 A behavioral rule without a case is an untested instruction. When a run adds or

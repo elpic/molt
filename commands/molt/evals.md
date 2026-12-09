@@ -24,13 +24,16 @@ the expected output as assertions:
 ```
 
 1. Run the suite. It needs Node (`npx`) and a signed-in OpenCode model.
-2. Read the result table and the history line it appends to
+2. For local cases and checker overrides, run
+   `bash <pack>/scripts/run-evals.sh --local`. They live in `~/.molt-local/evals`
+   and keep their own history.
+3. Read the result table and the history line it appends to
    `evals/history.jsonl`. The history is how evolution becomes visible: the same
    cases run against different prompts produce comparable pass rates.
-3. To compare against a released prompt, set the ref:
+4. To compare against a released prompt, set the ref:
    `MOLT_PROMPT_REF=v0.7.0 bash <pack>/scripts/run-evals.sh`.
-4. To run against the live store rules, set `MOLT_EVAL_WITH_STORE=1`.
-5. A failing case is a finding, not a reason to loosen the assertion. Name the
+5. To run against the live store rules, set `MOLT_EVAL_WITH_STORE=1`.
+6. A failing case is a finding, not a reason to loosen the assertion. Name the
    prompt or rule that should change; do not edit the case to make it pass
    unless the expectation itself was wrong.
 

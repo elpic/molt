@@ -145,9 +145,14 @@ for f in ~/.molt/commands/molt/*.md; do
 done
 ```
 
-Local skills live in `~/.molt-local/skills/` and are linked by the installer, so
-they survive `git pull`. `/molt:new <name>` or `/molt/new <name>` scaffolds one
-there. It stays local until you contribute it to the pack.
+Local changes live in `~/.molt-local/`: `skills/` for local skills,
+`evals/suites/` and `evals/checks.py` for local behavior cases and checker
+overrides, and `evals/history.jsonl` for their pass rates. The installer links
+the skills, so they survive `git pull`. `/molt:new <name>` scaffolds one there.
+Local evals run with `scripts/run-evals.sh --local`.
+
+`~/.molt` is a read-only clone. The installer refuses to update if it has local
+changes and points at the local layer instead.
 
 ## 2. Create the shared artifact
 

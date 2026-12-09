@@ -22,6 +22,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const PACK = process.env.MOLT_PACK || path.resolve(__dirname, '..');
+const LOCAL = process.env.MOLT_LOCAL_DIR || path.join(os.homedir(), '.molt-local');
 const TIMEOUT = Number(process.env.MOLT_EVAL_TIMEOUT_MS || 180000);
 const API_URL =
   process.env.MOLT_EVAL_API_URL || 'https://opencode.ai/zen/v1/chat/completions';
@@ -39,13 +40,23 @@ function transport() {
 function readSkill(skill) {
   const ref = process.env.MOLT_PROMPT_REF;
   if (ref) {
-    return execFileSync(
-      'git',
-      ['-C', PACK, 'show', `${ref}:skills/${skill}/SKILL.md`],
-      { encoding: 'utf8', timeout: 30000 },
-    );
+    try {
+      return execFileSync(
+        'git',
+        ['-C', PACK, 'show', `${ref}:skills/${skill}/SKILL.md`],
+        { encoding: 'utf8', timeout: 30000 },
+      );
+    } catch {
+      // A local skill has no file at the tag; fall through to the working tree.
+    }
   }
-  return fs.readFileSync(path.join(PACK, 'skills', skill, 'SKILL.md'), 'utf8');
+  for (const file of [
+    path.join(PACK, 'skills', skill, 'SKILL.md'),
+    path.join(LOCAL, 'skills', skill, 'SKILL.md'),
+  ]) {
+    if (fs.existsSync(file)) return fs.readFileSync(file, 'utf8');
+  }
+  throw new Error(`no SKILL.md for skill: ${skill}`);
 }
 
 function readRules(skill) {
